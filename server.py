@@ -71,6 +71,13 @@ def _all_styles() -> list[dict]:
     return list(by_id.values())
 
 
+DEFAULT_MOTION_OPTIONS = {
+    "transition_override": "auto",
+    "fx_intensity": 1.0,
+    "spatial_satellites": True,
+}
+
+
 def _seed_projects() -> list[dict]:
     projects = list(_read_json(PROJECTS_FILE, []))  # type: ignore[arg-type]
     if not projects:
@@ -83,11 +90,16 @@ def _seed_projects() -> list[dict]:
             "aspect": "9:16",
             "fps": 30,
             "custom_audio_id": None,
+            "motion_options": dict(DEFAULT_MOTION_OPTIONS),
             "storyboard": default_sb,
             "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
         projects = [demo]
         _write_json(PROJECTS_FILE, projects)
+    else:
+        for p in projects:
+            if isinstance(p, dict) and not p.get("motion_options"):
+                p["motion_options"] = dict(DEFAULT_MOTION_OPTIONS)
     return projects
 
 
@@ -172,6 +184,7 @@ class StylePayload(BaseModel):
     name: str
     english_name: str = ""
     tagline: str = ""
+    transition_label: str = ""
     bpm: float = 128.0
     duration_sec: float = 26.25
     audio_profile: str = "minimal_tech"
@@ -186,6 +199,7 @@ class ProjectPayload(BaseModel):
     aspect: str = "9:16"
     fps: int = 30
     custom_audio_id: str | None = None
+    motion_options: dict | None = None
     storyboard: dict
 
 
@@ -196,6 +210,7 @@ class RenderRequest(BaseModel):
     aspect: str = "9:16"
     fps: int = 30
     custom_audio_id: str | None = None
+    motion_options: dict | None = None
     storyboard: dict
 
 
@@ -265,6 +280,7 @@ def create_project(payload: ProjectPayload) -> dict:
             "aspect": payload.aspect,
             "fps": payload.fps,
             "custom_audio_id": payload.custom_audio_id,
+            "motion_options": payload.motion_options or dict(DEFAULT_MOTION_OPTIONS),
             "storyboard": payload.storyboard,
             "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
@@ -373,8 +389,10 @@ def ai_storyboard(req: AIStoryboardRequest) -> dict:
     model = (req.model or os.environ.get("PROMO_LLM_MODEL") or "gpt-4o-mini").strip()
 
     if api_key:
+        cd_brief = (style.get("prompts") or {}).get("creative_director_prompt", "")[:420]
         prompt = (
             f"你是顶级商业宣传片导演。风格：{style['name']}（{style['tagline']}）。\n"
+            f"风格规范摘要：{cd_brief}\n"
             f"产品名：{req.product_name}\n产品介绍：{req.product_brief}\n\n"
             "请严格输出一个 JSON 对象，不要 markdown 代码块，键名必须完全匹配：\n"
             '{"brand_name":"2-6字","brand_subtitle":"4-10字","tagline":"6-12字",'
@@ -454,6 +472,7 @@ def _run_render_job(job_id: str, req: RenderRequest, style: dict) -> None:
 
         cfg = {
             "aspect": req.aspect,
+            "motion_options": req.motion_options or dict(DEFAULT_MOTION_OPTIONS),
             "style": style,
             "storyboard": req.storyboard,
         }

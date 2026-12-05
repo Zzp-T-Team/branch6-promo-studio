@@ -540,13 +540,22 @@
           <span id="time-readout" class="mono" style="font-size:12px; color:#cbd5e1; min-width:96px; text-align:right;">0.0s / 26.2s</span>
         </div>
         <div class="scene-pills" id="scene-pills">
-          <button class="scene-pill" data-u="0.02">01 频闪开场</button>
+          <button class="scene-pill" data-u="0.02">01 开场</button>
           <button class="scene-pill" data-u="0.16">02 主视觉/欢迎页</button>
           <button class="scene-pill" data-u="0.39">03 光标微距推镜</button>
-          <button class="scene-pill" data-u="0.52">04 7项Bento/看板</button>
+          <button class="scene-pill" data-u="0.52">04 7项Bento</button>
           <button class="scene-pill" data-u="0.68">05 对比/三卡融合</button>
           <button class="scene-pill" data-u="0.79">06 工作台/协作</button>
           <button class="scene-pill" data-u="0.90">07 品牌落版</button>
+        </div>
+        <div class="scene-pills" id="trans-pills" style="align-items:center;">
+          <span style="font-size:11px; color:var(--muted); margin-right:2px;">分镜转场预览:</span>
+          <button class="scene-pill" data-cut="0.132" style="color:#93c5fd;">⇄ T1→2</button>
+          <button class="scene-pill" data-cut="0.274" style="color:#93c5fd;">⇄ T2→3</button>
+          <button class="scene-pill" data-cut="0.417" style="color:#93c5fd;">⇄ T3→4</button>
+          <button class="scene-pill" data-cut="0.560" style="color:#93c5fd;">⇄ T4→5</button>
+          <button class="scene-pill" data-cut="0.738" style="color:#93c5fd;">⇄ T5→6</button>
+          <button class="scene-pill" data-cut="0.845" style="color:#93c5fd;">⇄ T6→7</button>
         </div>
       </div>
     </section>
@@ -611,28 +620,51 @@
         <div class="field"><label>暗底色</label><input type="text" id="pm-bgd" /></div>
         <div class="field"><label>亮底色</label><input type="text" id="pm-bgl" /></div>
         <div class="field"><label>强调色</label><input type="text" id="pm-acc" /></div>
-        <div class="field"><label>字体 / 边框</label><input type="text" id="pm-chrome" /></div>
+        <div class="field"><label>边框样式 (Chrome)</label><input type="text" id="pm-chrome" /></div>
       </div>
-      <div class="field">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>① 导演分镜固化 Prompt（可直接复制给大模型生成新分镜）</label>
-          <button class="mini-link" onclick="copyField('pm-p1')">一键复制</button>
-        </div>
-        <textarea id="pm-p1" rows="5"></textarea>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+        <div class="field"><label>背景着色器 (Shader)</label><input type="text" id="pm-shader" /></div>
+        <div class="field"><label>招牌转场 (Transition)</label><input type="text" id="pm-trans" /></div>
+        <div class="field"><label>开场模式 (Opener)</label><input type="text" id="pm-opener" /></div>
       </div>
-      <div class="field">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>② 动效代码复现 System Prompt（HTML5 / Remotion / SVG 规范）</label>
-          <button class="mini-link" onclick="copyField('pm-p2')">一键复制</button>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <div class="seg" id="pm-tabs">
+          <button type="button" data-pmtab="p1" class="active">① 导演分镜</button>
+          <button type="button" data-pmtab="p2">② 动效规范</button>
+          <button type="button" data-pmtab="p3">③ 7幕转场蓝图</button>
+          <button type="button" data-pmtab="p4">④ 视觉质检清单</button>
         </div>
-        <textarea id="pm-p2" rows="4"></textarea>
+        <button type="button" class="mini-link" id="pm-copy-all">📋 复制全套 4 份 Prompt</button>
       </div>
-      <div class="field">
+
+      <div class="field pm-pane" data-pmpane="p1">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>③ 视觉质检清单（Visual QA Checklist）</label>
-          <button class="mini-link" onclick="copyField('pm-p3')">一键复制</button>
+          <label>① 导演分镜固化 Prompt（可直接喂给大模型生成高审美品控方案）</label>
+          <button type="button" class="mini-link" onclick="copyField('pm-p1')">一键复制</button>
         </div>
-        <textarea id="pm-p3" rows="3"></textarea>
+        <textarea id="pm-p1" rows="9"></textarea>
+      </div>
+      <div class="field pm-pane" data-pmpane="p2" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>② 动效代码复现 System Prompt（Canvas Shader / 物理曲线 / 转场规范）</label>
+          <button type="button" class="mini-link" onclick="copyField('pm-p2')">一键复制</button>
+        </div>
+        <textarea id="pm-p2" rows="9"></textarea>
+      </div>
+      <div class="field pm-pane" data-pmpane="p3" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>③ 7 幕 14 小节分镜与转场蓝图（含小节时间点与镜头语言）</label>
+          <button type="button" class="mini-link" onclick="copyField('pm-p3')">一键复制</button>
+        </div>
+        <textarea id="pm-p3" rows="9"></textarea>
+      </div>
+      <div class="field pm-pane" data-pmpane="p4" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>④ 视觉质检清单（Visual QA Release Checklist）</label>
+          <button type="button" class="mini-link" onclick="copyField('pm-p4')">一键复制</button>
+        </div>
+        <textarea id="pm-p4" rows="9"></textarea>
       </div>
     </div>
     <div class="modal-foot">
@@ -766,6 +798,7 @@
     const st = activeStyle();
     const payload = {
       aspect: currentProject.aspect,
+      motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
       style: st,
       storyboard: currentProject.storyboard,
     };
@@ -816,7 +849,10 @@
           </div>
           <span class="mono" style="font-size:11px; color:var(--muted);">${s.bpm} BPM · ${Number(s.duration_sec).toFixed(1)}s</span>
         </div>
-        <div class="style-title">${s.name}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <div class="style-title">${s.name}</div>
+          <span style="font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.08); color:#e2e8f0; white-space:nowrap;">${s.transition_label || ""}</span>
+        </div>
         <div class="style-sub">${s.tagline}</div>
         <div class="style-foot">
           <span style="font-size:11px; color:var(--muted);">${s.english_name || s.id}</span>
@@ -909,9 +945,42 @@
 
   function renderStoryboardEditor() {
     const sb = currentProject.storyboard;
+    const mo = currentProject.motion_options || (currentProject.motion_options = { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true });
     const el = document.getElementById("tab-storyboard");
     const pairs = sb.contrast_pairs || [{ from: "", to: "" }, { from: "", to: "" }];
     el.innerHTML = `
+      <div style="padding:10px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:800; color:#93c5fd;">🎬 转场与视觉氛围引擎设置</div>
+        <div class="field">
+          <label>分镜转场模式（可混搭 6 大标志转场）</label>
+          <select id="mo-trans">
+            <option value="auto">跟随当前风格默认转场</option>
+            <option value="apple-sculpt">✦ 苹果雕塑虹膜 & 圆角卡展开</option>
+            <option value="linear-laser">⚡ Linear 霓虹激光扫描线切幕</option>
+            <option value="swiss-shutter">▦ 瑞士 5 栏朱红机械百叶窗</option>
+            <option value="aurora-liquid">〰 Framer 三层液态丝绸极光波</option>
+            <option value="cinema-anamorphic">◈ 宽银幕变形镜头琥珀光斑</option>
+            <option value="jitter-slash">⟋ Jitter 24° 四色撞色斜切带</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label>光影/背景强度</label>
+            <select id="mo-fx">
+              <option value="0.6">克制 0.6×</option>
+              <option value="1">标准 1.0×</option>
+              <option value="1.35">高能 1.35×</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>3D 空间多屏景深</label>
+            <select id="mo-sat">
+              <option value="1">开启（主屏 + 双副屏）</option>
+              <option value="0">关闭（纯单屏特写）</option>
+            </select>
+          </div>
+        </div>
+      </div>
       <div class="field"><label>项目名称</label><input type="text" id="sb-proj-name" value="${currentProject.name}" /></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="field"><label>品牌名</label><input type="text" data-k="brand_name" value="${sb.brand_name || ""}" /></div>
@@ -943,6 +1012,23 @@
       <div class="field"><label>第 5B 幕 · 三版抽卡标题（逗号隔开）</label><input type="text" id="sb-fusion" value="${(sb.fusion_cards || []).join("，")}" /></div>
       <div class="field"><label>第 6 幕 · 三拍快切标题（逗号隔开）</label><input type="text" id="sb-montage" value="${(sb.montage_beats || []).join("，")}" /></div>
     `;
+
+    el.querySelector("#mo-trans").value = mo.transition_override || "auto";
+    el.querySelector("#mo-fx").value = String(Number(mo.fx_intensity ?? 1));
+    el.querySelector("#mo-sat").value = mo.spatial_satellites === false ? "0" : "1";
+
+    el.querySelector("#mo-trans").addEventListener("change", (e) => {
+      mo.transition_override = e.target.value;
+      syncPlayer(true);
+    });
+    el.querySelector("#mo-fx").addEventListener("change", (e) => {
+      mo.fx_intensity = Number(e.target.value) || 1.0;
+      syncPlayer(true);
+    });
+    el.querySelector("#mo-sat").addEventListener("change", (e) => {
+      mo.spatial_satellites = e.target.value === "1";
+      syncPlayer(true);
+    });
 
     el.querySelector("#sb-proj-name").addEventListener("input", (e) => {
       currentProject.name = e.target.value;
@@ -1019,8 +1105,33 @@
   }
 
   // ---------------- Modals ----------------
+  function switchPromptTab(tabKey) {
+    document.querySelectorAll("#pm-tabs button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pmtab === tabKey);
+    });
+    document.querySelectorAll(".pm-pane").forEach((p) => {
+      p.style.display = p.dataset.pmpane === tabKey ? "flex" : "none";
+    });
+  }
+  document.querySelectorAll("#pm-tabs button").forEach((b) => {
+    b.addEventListener("click", () => switchPromptTab(b.dataset.pmtab));
+  });
+  document.getElementById("pm-copy-all").addEventListener("click", () => {
+    const full = [
+      "=== ① 导演分镜固化 Prompt ===",
+      document.getElementById("pm-p1").value,
+      "\n=== ② 动效代码复现 System Prompt ===",
+      document.getElementById("pm-p2").value,
+      "\n=== ③ 7 幕分镜与转场蓝图 ===",
+      document.getElementById("pm-p3").value,
+      "\n=== ④ 视觉质检清单 ===",
+      document.getElementById("pm-p4").value,
+    ].join("\n\n");
+    navigator.clipboard.writeText(full).then(() => toast("已复制全套 4 份大师级 Prompt 到剪贴板"));
+  });
+
   function openPromptModal(style) {
-    document.getElementById("pm-title").textContent = style ? `固化提示词库 · ${style.name}` : "新建自定义设计风格";
+    document.getElementById("pm-title").textContent = style ? `大师级固化提示词库 · ${style.name}` : "新建自定义设计风格";
     document.getElementById("pm-id").value = style ? style.id : `custom-${Date.now().toString(36).slice(-4)}`;
     document.getElementById("pm-id").disabled = !!style?.builtin;
     document.getElementById("pm-name").value = style ? style.name : "我的自定义大片风";
@@ -1028,13 +1139,19 @@
     document.getElementById("pm-bpm").value = style ? style.bpm : 128;
     document.getElementById("pm-dur").value = style ? style.duration_sec : 26.25;
     const tk = style ? style.tokens : activeStyle().tokens;
+    const pr = style ? style.prompts : activeStyle().prompts;
     document.getElementById("pm-bgd").value = tk.bg_dark;
     document.getElementById("pm-bgl").value = tk.bg_light;
     document.getElementById("pm-acc").value = tk.accent;
     document.getElementById("pm-chrome").value = tk.chrome || "apple-glass";
-    document.getElementById("pm-p1").value = style ? style.prompts.creative_director_prompt : activeStyle().prompts.creative_director_prompt;
-    document.getElementById("pm-p2").value = style ? style.prompts.motion_code_prompt : activeStyle().prompts.motion_code_prompt;
-    document.getElementById("pm-p3").value = style ? style.prompts.visual_qa_checklist : activeStyle().prompts.visual_qa_checklist;
+    document.getElementById("pm-shader").value = tk.bg_shader || "apple-halo";
+    document.getElementById("pm-trans").value = tk.transition_pack || "apple-sculpt";
+    document.getElementById("pm-opener").value = tk.opener_mode || "strobe-bloom";
+    document.getElementById("pm-p1").value = pr.creative_director_prompt || "";
+    document.getElementById("pm-p2").value = pr.motion_code_prompt || "";
+    document.getElementById("pm-p3").value = pr.storyboard_blueprint || "";
+    document.getElementById("pm-p4").value = pr.visual_qa_checklist || "";
+    switchPromptTab("p1");
     document.getElementById("modal-prompt").classList.add("open");
   }
 
@@ -1130,9 +1247,18 @@
     syncPlayer(false);
   });
 
-  document.querySelectorAll(".scene-pill").forEach((p) => {
+  document.querySelectorAll("#scene-pills .scene-pill").forEach((p) => {
     p.addEventListener("click", () => {
       currentFrame = Math.round(Number(p.dataset.u) * totalFrames());
+      syncPlayer(false);
+    });
+  });
+
+  document.querySelectorAll("#trans-pills .scene-pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      currentFrame = Math.round(Number(p.dataset.cut) * totalFrames());
+      playing = true;
+      document.getElementById("btn-play").textContent = "⏸ 暂停";
       syncPlayer(false);
     });
   });
@@ -1261,11 +1387,15 @@
         bg_light: document.getElementById("pm-bgl").value.trim(),
         accent: document.getElementById("pm-acc").value.trim(),
         chrome: document.getElementById("pm-chrome").value.trim(),
+        bg_shader: document.getElementById("pm-shader").value.trim(),
+        transition_pack: document.getElementById("pm-trans").value.trim(),
+        opener_mode: document.getElementById("pm-opener").value.trim(),
       },
       prompts: {
         creative_director_prompt: document.getElementById("pm-p1").value,
         motion_code_prompt: document.getElementById("pm-p2").value,
-        visual_qa_checklist: document.getElementById("pm-p3").value,
+        storyboard_blueprint: document.getElementById("pm-p3").value,
+        visual_qa_checklist: document.getElementById("pm-p4").value,
       },
     };
     const res = await fetch(`./api/styles/${encodeURIComponent(id)}`, {
@@ -1361,6 +1491,7 @@
         aspect: currentProject.aspect,
         fps: currentProject.fps || 30,
         custom_audio_id: currentProject.custom_audio_id || null,
+        motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
         storyboard: currentProject.storyboard,
       }),
     });
