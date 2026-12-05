@@ -125,10 +125,12 @@ SENSITIVE_PLATFORMS = ["reelshort", "dramabox", "goodshort", "moboreels", "stard
 def scan_storyboard_compliance(sb: dict) -> dict:
     findings: list[dict] = []
 
+    SKIP_ASSET_KEYS = {"assets", "asset_key", "asset_start", "asset_room", "sat_left_key", "sat_right_key"}
+
     def walk(obj: object, path: str = "") -> None:
         if isinstance(obj, dict):
             for k, v in obj.items():
-                if k == "assets":
+                if k in SKIP_ASSET_KEYS:
                     continue
                 walk(v, f"{path}.{k}" if path else str(k))
         elif isinstance(obj, list):
@@ -157,7 +159,7 @@ def scan_storyboard_compliance(sb: dict) -> dict:
         return re.sub(r"\s{2,}", " ", s).strip()
 
     def sanitize(obj: object, key: str = "") -> object:
-        if key == "assets":
+        if key in SKIP_ASSET_KEYS:
             return obj
         if isinstance(obj, dict):
             return {k: sanitize(v, k) for k, v in obj.items()}
@@ -218,6 +220,8 @@ class AIStoryboardRequest(BaseModel):
     product_name: str
     product_brief: str
     style_id: str = "apple-keynote"
+    content_type: str = "auto"
+    auto_style: bool = True
     api_key: str | None = None
     base_url: str | None = None
     model: str | None = None
@@ -243,6 +247,17 @@ def list_styles() -> dict:
     return {
         "styles": _all_styles(),
         "default_storyboard": pack.get("default_storyboard", {}),
+        "content_blueprints": pack.get("content_blueprints", []),
+        "scene_archetypes": pack.get("scene_archetypes", []),
+    }
+
+
+@app.get("/api/blueprints")
+def list_blueprints() -> dict:
+    pack = _builtin_pack()
+    return {
+        "content_blueprints": pack.get("content_blueprints", []),
+        "scene_archetypes": pack.get("scene_archetypes", []),
     }
 
 
@@ -379,38 +394,58 @@ def compliance_scan(storyboard: dict) -> dict:
     return scan_storyboard_compliance(storyboard)
 
 
+def _classify_blueprint(req: AIStoryboardRequest, pack: dict) -> tuple[dict, str, str]:
+    blueprints = list(pack.get("content_blueprints", []))
+    by_id = {b["id"]: b for b in blueprints if isinstance(b, dict) and b.get("id")}
+    text = f"{req.product_name} {req.product_brief}".lower()
+
+    if req.content_type and req.content_type != "auto" and req.content_type in by_id:
+        bp = by_id[req.content_type]
+        return bp, bp.get("recommended_style", req.style_id), f"按指定内容方向「{bp['name']}」生成结构化分镜"
+
+    rules = [
+        ("brand_cinema", ["电影", "预告", "剧情", "短剧", "纪录", "故事", "品牌片", "电影感", "cinema", "trailer", "film"], "检测到影视/品牌叙事语境，匹配电影级预告风格与宣言画廊结构"),
+        ("pain_to_wow", ["痛点", "对比", "前后", "熬夜", "低效", "种草", "爆款", "转化", "电商", "带货", "翻倍", "省时", "痛击"], "检测到痛点反转/高转化卖点，匹配高饱和撞色对比 + 数据暴击结构"),
+        ("design_portfolio", ["设计", "作品集", "摄影", "建筑", "画廊", "审美", "品牌视觉", "ui", "海报", "展览", "portfolio", "swiss"], "检测到设计/视觉展示需求，匹配瑞士国际主义画廊 + 模块网格结构"),
+        ("feature_deepdive", ["代码", "api", "引擎", "架构", "系统", "部署", "并发", "延迟", "毫秒", "工程", "开发", "saas", "cli", "sdk", "pipeline"], "检测到硬核系统/开发工具属性，匹配 Linear 深空 ⌘K + 性能对比结构"),
+    ]
+    for bp_id, kws, reason in rules:
+        if bp_id in by_id and any(k in text for k in kws):
+            bp = by_id[bp_id]
+            return bp, bp.get("recommended_style", req.style_id), reason
+
+    bp = by_id.get("saas_launch") or (blueprints[0] if blueprints else {"id": "saas_launch", "name": "旗舰发布", "storyboard": pack.get("default_storyboard", {})})
+    return bp, bp.get("recommended_style", "apple-keynote"), "匹配旗舰产品发布会节奏（开场破题 → 微距特写 → Bento → 落版）"
+
+
 @app.post("/api/ai/storyboard")
 def ai_storyboard(req: AIStoryboardRequest) -> dict:
-    style = next((s for s in _all_styles() if s["id"] == req.style_id), _all_styles()[0])
-    base_sb = dict(_builtin_pack().get("default_storyboard", {}))
+    pack = _builtin_pack()
+    bp, rec_style, reason = _classify_blueprint(req, pack)
+    chosen_style_id = rec_style if req.auto_style else req.style_id
+    style = next((s for s in _all_styles() if s["id"] == chosen_style_id), _all_styles()[0])
+    base_sb = json.loads(json.dumps(bp.get("storyboard") or pack.get("default_storyboard", {}), ensure_ascii=False))
 
     api_key = (req.api_key or os.environ.get("PROMO_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
     base_url = (req.base_url or os.environ.get("PROMO_LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
     model = (req.model or os.environ.get("PROMO_LLM_MODEL") or "gpt-4o-mini").strip()
 
     if api_key:
-        cd_brief = (style.get("prompts") or {}).get("creative_director_prompt", "")[:420]
+        arch_desc = ", ".join(a["type"] for a in pack.get("scene_archetypes", []))
+        cd_brief = (style.get("prompts") or {}).get("creative_director_prompt", "")[:320]
+        sample_scenes = json.dumps(base_sb.get("scenes", [])[:3], ensure_ascii=False)
         prompt = (
-            f"你是顶级商业宣传片导演。风格：{style['name']}（{style['tagline']}）。\n"
-            f"风格规范摘要：{cd_brief}\n"
-            f"产品名：{req.product_name}\n产品介绍：{req.product_brief}\n\n"
-            "请严格输出一个 JSON 对象，不要 markdown 代码块，键名必须完全匹配：\n"
-            '{"brand_name":"2-6字","brand_subtitle":"4-10字","tagline":"6-12字",'
-            '"strobe_words":["2字","2字","2字","2字"],"opener_punchline":"4-6字",'
-            '"hero_title":"2-6字","hero_sub":"4-10字","real_welcome_title":"4-8字","real_welcome_sub":"6-14字",'
-            '"metric_number":"如 10×","metric_label":"4-10字","deliver_pill":"8-16字",'
-            '"bento_title":"4-6字","bento_sub":"2-6字","bento_items":["4字","4字","4字","4字","4字","4字"],'
-            '"bento_exit":"6-10字","contrast_title":"4-6字","contrast_sub":"6-12字",'
-            '"contrast_pairs":[{"from":"4-8字","to":"English 2-4 words"},{"from":"4-8字","to":"English 2-4 words"}],'
-            '"fusion_title":"6-10字","fusion_sub":"6-14字","fusion_cards":["4字","4字","4字"],"fusion_result":"4-8字",'
-            '"montage_beats":["4-6字","4-6字","4-6字"],"montage_ai_line":"6-12字","montage_room_pill":"6-14字"}\n'
-            "要求：严禁出现任何网址、域名、手机号、微信号、第三方平台名。"
+            f"你是顶级商业视频导演。请根据内容自动选择最契合的视觉风格（6 选 1：apple-keynote, linear-obsidian, swiss-kinetic, framer-aurora, cinema-teaser, jitter-pop）与组合式分镜页面。\n"
+            f"产品名：{req.product_name}\n产品介绍：{req.product_brief}\n参考风格摘要：{cd_brief}\n"
+            f"可用分镜布局类型（12 种任选组合 5-7 页）：{arch_desc}\n参考 scenes 片段：{sample_scenes}\n\n"
+            '严格输出一个 JSON 对象，不要 markdown：{"recommended_style":"style_id","blueprint_id":"...","reason":"一句话理由","brand_name":"2-8字","brand_subtitle":"4-12字","tagline":"6-14字","scenes":[...]}\n'
+            "要求：不同页尽量使用不同的 type（如 before_after_split / metric_trio / quote_manifesto / gallery_carousel / spatial_showcase / macro_spotlight / bento_matrix），严禁出现网址、域名、手机号、微信号、第三方平台名。"
         )
         try:
             resp = httpx.post(
                 f"{base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7},
+                json={"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.75},
                 timeout=35.0,
             )
             resp.raise_for_status()
@@ -419,31 +454,98 @@ def ai_storyboard(req: AIStoryboardRequest) -> dict:
             parsed = json.loads(txt)
             merged = {**base_sb, **parsed, "assets": base_sb.get("assets", {})}
             comp = scan_storyboard_compliance(merged)
-            return {"mode": "llm", "storyboard": comp["sanitized_storyboard"], "compliance": comp}
+            return {
+                "mode": "llm",
+                "recommended_style": parsed.get("recommended_style") or style["id"],
+                "blueprint_id": parsed.get("blueprint_id") or bp.get("id", "saas_launch"),
+                "reason": parsed.get("reason") or reason,
+                "storyboard": comp["sanitized_storyboard"],
+                "compliance": comp,
+            }
         except Exception as exc:
-            # Explicit structured fallback if remote LLM fails
-            return _structured_plan(req, base_sb, note=f"LLM 调用失败已切换本地编排器: {exc}")
+            return _structured_plan(req, base_sb, style["id"], bp.get("id", "saas_launch"), reason, note=f"LLM 调用失败已切换智能内容编排器: {exc}")
 
-    return _structured_plan(req, base_sb, note="当前未配置大模型 Key，已使用导演结构化模板生成（可直接微调文案）")
+    return _structured_plan(req, base_sb, style["id"], bp.get("id", "saas_launch"), reason, note=f"智能内容编排器已自动匹配：{reason}")
 
 
-def _structured_plan(req: AIStoryboardRequest, base_sb: dict, note: str) -> dict:
-    name = req.product_name.strip()[:8] or "新产品"
+def _structured_plan(req: AIStoryboardRequest, base_sb: dict, style_id: str, blueprint_id: str, reason: str, note: str) -> dict:
+    name = req.product_name.strip()[:10] or "新产品"
     brief = req.product_brief.strip()
-    phrases = [p.strip() for p in re.split(r"[，。、；\s]+", brief) if len(p.strip()) >= 2]
-    bento = [(phrases[i][:6] if i < len(phrases) else d) for i, d in enumerate(base_sb.get("bento_items", []))]
-    sb = {
-        **base_sb,
-        "brand_name": name,
-        "brand_subtitle": (phrases[0][:12] if phrases else "新一代智能创作台"),
-        "tagline": f"{name}，更进一步。",
-        "hero_title": f"{name} 核心引擎",
-        "hero_sub": (phrases[1][:14] if len(phrases) > 1 else "极简设计 · 极致效率"),
-        "real_welcome_title": f"{name} · 一体化工作区",
-        "bento_items": bento,
-    }
+    phrases = [p.strip() for p in re.split(r"[，。、；\n]+", brief) if len(p.strip()) >= 2]
+    nums = re.findall(r"\d+(?:\.\d+)?[%×倍秒天路个种万+ms]+", brief)
+    short_tags = [re.sub(r"^(支持|实现|拥有|提供|一键)", "", p)[:10] for p in phrases]
+    short_tags = [t for t in short_tags if len(t) >= 2]
+
+    sb = json.loads(json.dumps(base_sb, ensure_ascii=False))
+    sb["blueprint_id"] = blueprint_id
+    sb["brand_name"] = name
+    sb["brand_subtitle"] = (phrases[0][:14] if phrases else sb.get("brand_subtitle", "新一代智能创作台"))
+    sb["tagline"] = f"{name}，{phrases[-1][:14]}" if phrases else f"{name}，更进一步。"
+
+    for sc in sb.get("scenes", []):
+        stype = sc.get("type")
+        d = sc.setdefault("data", {})
+        if stype == "kinetic_opener":
+            if len(short_tags) >= 4:
+                d["words"] = short_tags[:4]
+            elif len(short_tags) >= 2:
+                d["words"] = [short_tags[0], short_tags[1], name[:4], "一步到位"]
+            d["badge_text"] = f"{name} · {sb['brand_subtitle']}"
+        elif stype == "hero_reveal":
+            d["hero_title"] = f"{name} · 核心引擎"
+            d["hero_sub"] = phrases[0][:16] if phrases else d.get("hero_sub", "")
+            d["welcome_title"] = f"{name} 一体化工作台"
+            d["welcome_sub"] = phrases[1][:18] if len(phrases) > 1 else d.get("welcome_sub", "")
+        elif stype == "spatial_showcase":
+            d["title"] = phrases[1][:10] if len(phrases) > 1 else f"{name} 全景空间"
+            d["subtitle"] = " · ".join(phrases[:2])[:28] if phrases else d.get("subtitle", "")
+        elif stype == "macro_spotlight":
+            if nums:
+                d["metric_number"] = nums[0][:6]
+            if phrases:
+                d["metric_label"] = phrases[0][:14]
+            d["deliver_pill"] = f"{name} · 标准化成品一键交付 ✓"
+        elif stype == "bento_matrix":
+            orig = list(d.get("items", []))
+            if len(short_tags) >= 3:
+                d["items"] = [(short_tags[i] if i < len(short_tags) else orig[i]) for i in range(6)]
+            d["title"] = f"项{name[:4]}核心能力"
+        elif stype == "before_after_split":
+            if len(phrases) >= 2:
+                d["after_title"] = f"{name}：效率重塑"
+                d["after_points"] = [p[:16] + " ✓" for p in phrases[:3]]
+        elif stype == "metric_trio":
+            ms = list(d.get("metrics", []))
+            for idx, m in enumerate(ms[:3]):
+                if idx < len(nums):
+                    m["value"] = nums[idx][:6]
+                if idx < len(short_tags):
+                    m["label"] = short_tags[idx][:10]
+        elif stype == "quote_manifesto":
+            if len(phrases) >= 2:
+                d["lines"] = [f"关于 {name}", phrases[0][:14], phrases[1][:14]]
+                d["highlight_line"] = phrases[1][:8]
+                d["attribution"] = f"—— {name} 品牌呈献"
+        elif stype == "feature_montage":
+            if len(short_tags) >= 3:
+                d["beats"] = short_tags[:3]
+            if len(phrases) > 1:
+                d["ai_line"] = phrases[-1][:14]
+        elif stype == "brand_finale":
+            d["brand_name"] = name
+            d["brand_subtitle"] = sb["brand_subtitle"]
+            d["tagline"] = sb["tagline"]
+
     comp = scan_storyboard_compliance(sb)
-    return {"mode": "structured", "note": note, "storyboard": comp["sanitized_storyboard"], "compliance": comp}
+    return {
+        "mode": "structured",
+        "recommended_style": style_id,
+        "blueprint_id": blueprint_id,
+        "reason": reason,
+        "note": note,
+        "storyboard": comp["sanitized_storyboard"],
+        "compliance": comp,
+    }
 
 
 # ---------------- Async Server Render Queue ----------------

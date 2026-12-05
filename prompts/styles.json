@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "styles": [
     {
       "id": "apple-keynote",
@@ -194,7 +194,579 @@
       }
     }
   ],
+  "scene_archetypes": [
+    {
+      "type": "kinetic_opener",
+      "name": "风格专属开场",
+      "desc": "频闪 / ⌘K 指令板 / 瑞士分屏 / 液态胶囊 / 宽银幕序言 / 波普卡堆 + 破题金句",
+      "icon": "⚡",
+      "default_data": {
+        "words": ["快", "准", "稳", "强"],
+        "punchline": "一步到位。",
+        "badge_text": "PRO WORKBENCH"
+      }
+    },
+    {
+      "type": "hero_reveal",
+      "name": "主视觉扫描显影",
+      "desc": "像素扫描渐变高清显影 + 3D 欢迎主屏空间展示",
+      "icon": "✨",
+      "default_data": {
+        "hero_title": "AI 核心引擎",
+        "hero_sub": "重塑创作效率",
+        "welcome_title": "协同创作工作台",
+        "welcome_sub": "全流程能力一站直达",
+        "asset_key": "ui_welcome",
+        "window_tag": "LIVE // WORKSPACE"
+      }
+    },
+    {
+      "type": "spatial_showcase",
+      "name": "3D 空间多屏秀",
+      "desc": "主视角玻璃视窗 + 左右 Z 轴视差副屏 + 镜面扫光与亮点标签",
+      "icon": "🖥️",
+      "default_data": {
+        "title": "所见即所得",
+        "subtitle": "零学习门槛 · 打开即投入专业创作",
+        "asset_key": "ui_welcome",
+        "sat_left_key": "ui_docs",
+        "sat_right_key": "ui_breakdown",
+        "badge": "STUDIO 60FPS",
+        "window_tag": "SPATIAL // SHOWCASE"
+      }
+    },
+    {
+      "type": "macro_spotlight",
+      "name": "指标微距点击",
+      "desc": "巨型核心数字 + 12 路并行进度条 + Screen Studio 光标滑入点击放大",
+      "icon": "🔍",
+      "default_data": {
+        "metric_number": "12×",
+        "metric_label": "并行看片 · 自动成稿",
+        "deliver_pill": "标准分场剧本 · 一键导出交付 ✓",
+        "asset_key": "ui_docs"
+      }
+    },
+    {
+      "type": "bento_matrix",
+      "name": "Bento 能力矩阵",
+      "desc": "7 格动态 Bento 布局 + SVG 趋势路径描边 + 实景界面接力推进",
+      "icon": "🧩",
+      "default_data": {
+        "count_badge": "7",
+        "title": "项核心拆解",
+        "subtitle": "结构直出",
+        "items": ["故事大纲", "核心卖点", "关键钩子", "人物关系", "事件节点", "节奏曲线"],
+        "exit_text": "直通专业交付 →",
+        "caption": "真实工作台 · 一眼看透全局结构",
+        "asset_key": "ui_breakdown"
+      }
+    },
+    {
+      "type": "before_after_split",
+      "name": "痛点 vs 爽点对比",
+      "desc": "高反差双栏对照 + 动态能量分隔滑轨揭晓前后蜕变",
+      "icon": "⚖️",
+      "default_data": {
+        "title": "告别低效内耗",
+        "subtitle": "工作流前后对比",
+        "before_label": "传统模式 · BEFORE",
+        "before_title": "通宵扒片 · 人工手写",
+        "before_points": ["3 小时仅拆 1 集", "台词翻译生硬违和", "多版反复改稿内耗"],
+        "after_label": "全新引擎 · AFTER",
+        "after_title": "并行拆解 · 一步成稿",
+        "after_points": ["12 集并发秒级直出", "地道母语级本地重构", "三版融合自动定稿 ✓"]
+      }
+    },
+    {
+      "type": "quote_manifesto",
+      "name": "大片金句宣言",
+      "desc": "巨型引号 + 逐行遮罩切字高亮叙事 + 电影感签名落款",
+      "icon": "❝",
+      "default_data": {
+        "eyebrow": "MANIFESTO // 创作主张",
+        "lines": ["真正打动观众的", "不是堆砌辞藻", "而是分秒精准的戏剧张力"],
+        "highlight_line": "分秒精准",
+        "attribution": "—— 为下一代内容创作者而造"
+      }
+    },
+    {
+      "type": "metric_trio",
+      "name": "三栏数据暴击墙",
+      "desc": "3 组数字滚动递增 + 环形能量仪表盘，强有力背书交付价值",
+      "icon": "📊",
+      "default_data": {
+        "title": "实测效率跃迁",
+        "subtitle": "全链路性能基准",
+        "metrics": [
+          { "value": "12×", "label": "并行处理加速", "pct": 92 },
+          { "value": "98%", "label": "结构保留完整度", "pct": 98 },
+          { "value": "3s", "label": "平均响应延时", "pct": 85 }
+        ]
+      }
+    },
+    {
+      "type": "card_fusion",
+      "name": "三卡碰撞合一",
+      "desc": "双语对照翻牌 + 三版抽卡扇形展开碰撞融合激起冲击波",
+      "icon": "💥",
+      "default_data": {
+        "contrast_title": "本土化重构",
+        "contrast_sub": "地道出海，拒绝机翻",
+        "contrast_pairs": [
+          { "from": "豪门退婚", "to": "Prenup Fallout" },
+          { "from": "隐姓继承人", "to": "Undercover Heir" }
+        ],
+        "fusion_title": "三版抽卡 · 合一成稿",
+        "fusion_sub": "锁定精华脉络 · 自动融合出稿",
+        "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"],
+        "fusion_result": "爆款仿写正文"
+      }
+    },
+    {
+      "type": "gallery_carousel",
+      "name": "3D 作品胶片画廊",
+      "desc": "多张精选界面 / 视觉作品 3D Coverflow 推镜轮播展示",
+      "icon": "🖼️",
+      "default_data": {
+        "title": "核心场景全景预览",
+        "subtitle": "每一屏皆为旗舰设计细节",
+        "slides": [
+          { "asset_key": "ui_welcome", "caption": "AI 导演协同首页" },
+          { "asset_key": "ui_breakdown", "caption": "七维剧本结构拆解" },
+          { "asset_key": "ui_docs", "caption": "高精度分场编辑器" },
+          { "asset_key": "ui_room", "caption": "团队实时共创空间" }
+        ]
+      }
+    },
+    {
+      "type": "feature_montage",
+      "name": "三拍高能快剪",
+      "desc": "黑白/彩高燃 3 连切展示多界面与核心金句卡片",
+      "icon": "🎬",
+      "default_data": {
+        "beats": ["全链路工作台", "AI 润色", "团队共创"],
+        "ai_line": "台词张力，瞬间拉满",
+        "room_pill": "实时协作 · 全团队同步",
+        "asset_start": "ui_start",
+        "asset_room": "ui_room"
+      }
+    },
+    {
+      "type": "brand_finale",
+      "name": "品牌高光落版",
+      "desc": "Logo 玻璃框 25° 镜面扫光 + 品牌名 + 副标题 + Slogan 定格",
+      "icon": "🏁",
+      "default_data": {
+        "brand_name": "有剧",
+        "brand_subtitle": "AI 短剧创作台",
+        "tagline": "好剧本，更进一步。"
+      }
+    }
+  ],
+  "content_blueprints": [
+    {
+      "id": "saas_launch",
+      "name": "AI / 软件旗舰发布",
+      "tagline": "开场破题 → 像素显影 → 微距操作 → Bento 矩阵 → 三卡融合 → 协作落版",
+      "recommended_style": "apple-keynote",
+      "recommended_aspect": "9:16",
+      "storyboard": {
+        "blueprint_id": "saas_launch",
+        "brand_name": "有剧",
+        "brand_subtitle": "AI 短剧创作台",
+        "tagline": "好剧本，更进一步。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 开场破题",
+            "type": "kinetic_opener",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "auto",
+            "data": { "words": ["看片", "拆剧", "改写", "仿写"], "punchline": "一步到位。", "badge_text": "有剧 · AI 短剧创作台" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 AI 导演与欢迎页",
+            "type": "hero_reveal",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "auto",
+            "data": { "hero_title": "AI 导演", "hero_sub": "为短剧编剧而生", "welcome_title": "协同创作工作台", "welcome_sub": "像素显影 · 八大能力一站直达", "asset_key": "ui_welcome", "window_tag": "LIVE // WORKSPACE" }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 12× 并行微距",
+            "type": "macro_spotlight",
+            "theme": "light",
+            "duration_weight": 1.0,
+            "transition_out": "auto",
+            "data": { "metric_number": "12×", "metric_label": "并行看片 · 自动成稿", "deliver_pill": "标准分场剧本 · Word 一键交付 ✓", "asset_key": "ui_docs" }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 七项 Bento 解构",
+            "type": "bento_matrix",
+            "theme": "light",
+            "duration_weight": 1.0,
+            "transition_out": "auto",
+            "data": { "count_badge": "7", "title": "项剧本拆解", "subtitle": "结构直出", "items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"], "exit_text": "直通出海改编 →", "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表", "asset_key": "ui_breakdown" }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 本土化 + 三卡合一",
+            "type": "card_fusion",
+            "theme": "dark",
+            "duration_weight": 1.25,
+            "transition_out": "auto",
+            "data": { "contrast_title": "本土化重构", "contrast_sub": "地道出海，拒绝机翻", "contrast_pairs": [{ "from": "豪门退婚", "to": "Prenup Fallout" }, { "from": "隐姓继承人", "to": "Undercover Heir" }], "fusion_title": "三版抽卡 · 合一成稿", "fusion_sub": "锁定精华脉络 · 自动融合出稿", "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"], "fusion_result": "爆款仿写正文" }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 全链路三拍快剪",
+            "type": "feature_montage",
+            "theme": "auto",
+            "duration_weight": 0.8,
+            "transition_out": "auto",
+            "data": { "beats": ["全链路工作台", "AI 润色", "团队共创"], "ai_line": "台词张力，瞬间拉满", "room_pill": "实时协作 · 全团队同步", "asset_start": "ui_start", "asset_room": "ui_room" }
+          },
+          {
+            "id": "sc-7",
+            "title": "07 品牌高光落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pain_to_wow",
+      "name": "痛点反转 · 社媒爆款种草",
+      "tagline": "高能吸睛 → 痛点前后反转 → 数据暴击 → 3D 实景秀 → 落版转化",
+      "recommended_style": "jitter-pop",
+      "recommended_aspect": "9:16",
+      "storyboard": {
+        "blueprint_id": "pain_to_wow",
+        "brand_name": "有剧",
+        "brand_subtitle": "效率翻倍的短剧工作台",
+        "tagline": "把熬夜时间，还给好创意。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 痛点四连击",
+            "type": "kinetic_opener",
+            "theme": "dark",
+            "duration_weight": 0.95,
+            "transition_out": "auto",
+            "data": { "words": ["熬夜", "卡文", "返工", "慢半拍"], "punchline": "今天终结。", "badge_text": "创作者效率革命" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 传统 vs AI 对比",
+            "type": "before_after_split",
+            "theme": "light",
+            "duration_weight": 1.15,
+            "transition_out": "auto",
+            "data": { "title": "工作流前后对比", "subtitle": "同样的创意，效率天壤之别", "before_label": "过去 · BEFORE", "before_title": "人工通宵扒片", "before_points": ["1 集拉片耗时 3 小时", "翻来覆去重写梗概", "出海译文生硬水土不服"], "after_label": "现在 · AFTER", "after_title": "AI 并行直出成稿", "after_points": ["12 集并发极速拆解", "一键抽卡融合爆款脉络", "地道本土化剧本直接交付 ✓"] }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 三维数据暴击",
+            "type": "metric_trio",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "auto",
+            "data": { "title": "真实生产力跃迁", "subtitle": "每个数字都直击交付速度", "metrics": [{ "value": "12×", "label": "看片拆剧吞吐", "pct": 94 }, { "value": "85%", "label": "初稿耗时节省", "pct": 85 }, { "value": "100%", "label": "格式零错直出", "pct": 100 }] }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 3D 实景惊艳秀",
+            "type": "spatial_showcase",
+            "theme": "light",
+            "duration_weight": 1.1,
+            "transition_out": "auto",
+            "data": { "title": "打开就能直接用", "subtitle": "从看片拆解到文档排版，全在一个工作区完成", "asset_key": "ui_start", "sat_left_key": "ui_docs", "sat_right_key": "ui_room", "badge": "ZERO FRICTION", "window_tag": "ALL-IN-ONE // WORKBENCH" }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 团队同步交付",
+            "type": "feature_montage",
+            "theme": "auto",
+            "duration_weight": 0.9,
+            "transition_out": "auto",
+            "data": { "beats": ["秒级成稿", "张力拉满", "即时协作"], "ai_line": "每集结尾钩子精准踩拍", "room_pill": "编剧 · 制片 · 责编同屏共创", "asset_start": "ui_breakdown", "asset_room": "ui_room" }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 元气落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.95,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "灵感落地，快人一步。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "brand_cinema",
+      "name": "品牌大片 · 电影感叙事预告",
+      "tagline": "宽银幕序幕 → 哲学宣言 → 引擎觉醒 → 胶片画廊 → 金句升华 → 终幕定格",
+      "recommended_style": "cinema-teaser",
+      "recommended_aspect": "9:16",
+      "storyboard": {
+        "blueprint_id": "brand_cinema",
+        "brand_name": "有剧",
+        "brand_subtitle": "致敬每一位故事讲述者",
+        "tagline": "好剧本，经得起银幕检验。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 宽银幕序章",
+            "type": "kinetic_opener",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "cinema-anamorphic",
+            "data": { "words": ["光影", "结构", "节奏", "共鸣"], "punchline": "重新定义创作。", "badge_text": "ANAMORPHIC EDITION" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 创作主张宣言",
+            "type": "quote_manifesto",
+            "theme": "dark",
+            "duration_weight": 1.15,
+            "transition_out": "cinema-anamorphic",
+            "data": { "eyebrow": "CHAPTER I // THE CRAFT", "lines": ["每一部爆款短剧背后", "都是千百次结构推演", "与分秒精准的情绪落点"], "highlight_line": "分秒精准", "attribution": "—— 致敬专业剧本工程" }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 主视觉觉醒",
+            "type": "hero_reveal",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "cinema-anamorphic",
+            "data": { "hero_title": "AI 导演内核", "hero_sub": "深度理解戏剧冲突与节奏", "welcome_title": "沉浸式创作舞台", "welcome_sub": "用工业级系统承载灵光一现", "asset_key": "ui_welcome", "window_tag": "CINEMA // ENGINE" }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 胶片全景画廊",
+            "type": "gallery_carousel",
+            "theme": "dark",
+            "duration_weight": 1.25,
+            "transition_out": "cinema-anamorphic",
+            "data": { "title": "全流程银幕实景", "subtitle": "每一处交互都如胶片般克制精准", "slides": [{ "asset_key": "ui_welcome", "caption": "AI 导演指挥中枢" }, { "asset_key": "ui_breakdown", "caption": "七维拉片拆解面板" }, { "asset_key": "ui_docs", "caption": "电影级剧本成稿台" }, { "asset_key": "ui_room", "caption": "主创团队实时对戏厅" }] }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 终章宣言",
+            "type": "quote_manifesto",
+            "theme": "dark",
+            "duration_weight": 0.95,
+            "transition_out": "cinema-anamorphic",
+            "data": { "eyebrow": "FINALE // NEXT CHAPTER", "lines": ["让工具隐于幕后", "让好故事站到台前"], "highlight_line": "好故事", "attribution": "有剧工作室出品" }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 电影终幕定格",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "design_portfolio",
+      "name": "视觉作品集 · 创意设计画廊",
+      "tagline": "瑞士分屏开场 → 3D 作品画廊 → 能力 Bento 网格 → 空间细节 → 落版",
+      "recommended_style": "swiss-kinetic",
+      "recommended_aspect": "9:16",
+      "storyboard": {
+        "blueprint_id": "design_portfolio",
+        "brand_name": "有剧",
+        "brand_subtitle": "设计系统 & 视觉工作台",
+        "tagline": "秩序，造就美感。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 瑞士刊号分屏",
+            "type": "kinetic_opener",
+            "theme": "light",
+            "duration_weight": 0.95,
+            "transition_out": "swiss-shutter",
+            "data": { "words": ["秩序", "反差", "网格", "锋芒"], "punchline": "设计级呈现。", "badge_text": "PORTFOLIO 2026" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 3D 界面作品画廊",
+            "type": "gallery_carousel",
+            "theme": "light",
+            "duration_weight": 1.25,
+            "transition_out": "swiss-shutter",
+            "data": { "title": "多维界面作品展", "subtitle": "真实工作台精选视角巡礼", "slides": [{ "asset_key": "ui_start", "caption": "极简起始工作区" }, { "asset_key": "ui_breakdown", "caption": "结构化拆解视图" }, { "asset_key": "ui_docs", "caption": "分场正文排版器" }, { "asset_key": "ui_welcome", "caption": "暗调 AI 引导空间" }] }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 架构模块化网格",
+            "type": "bento_matrix",
+            "theme": "light",
+            "duration_weight": 1.1,
+            "transition_out": "swiss-shutter",
+            "data": { "count_badge": "6", "title": "大设计原则", "subtitle": "严丝合缝", "items": ["网格校准", "字体等级", "高对比色", "物理曲线", "零敏感词", "多画幅适配"], "exit_text": "跨端 9:16 / 16:9 / 1:1 →", "caption": "每一个组件都遵循国际主义视觉纪律", "asset_key": "ui_docs" }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 空间多屏焦点",
+            "type": "spatial_showcase",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "swiss-shutter",
+            "data": { "title": "深浅双态皆出众", "subtitle": "无论深空协作还是纸感阅读，视觉体验始终端庄利落", "asset_key": "ui_room", "sat_left_key": "ui_welcome", "sat_right_key": "ui_start", "badge": "DUAL THEME", "window_tag": "FIG. 04 // SYSTEM" }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 交付规格基准",
+            "type": "metric_trio",
+            "theme": "light",
+            "duration_weight": 0.9,
+            "transition_out": "swiss-shutter",
+            "data": { "title": "旗舰渲染规格", "subtitle": "60FPS 逐帧确定性输出", "metrics": [{ "value": "60fps", "label": "丝滑帧率基准", "pct": 100 }, { "value": "3 种", "label": "画幅一键适配", "pct": 90 }, { "value": "0 处", "label": "敏感信息泄露", "pct": 100 }] }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 典藏落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.9,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧", "brand_subtitle": "创意设计工坊", "tagline": "极简秩序 · 视觉锋芒。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "feature_deepdive",
+      "name": "硬核工程 · 极客效率拆解",
+      "tagline": "⌘K 指令开场 → 三栏性能指标 → 微距操作实录 → 前后对比 → 融合落版",
+      "recommended_style": "linear-obsidian",
+      "recommended_aspect": "16:9",
+      "storyboard": {
+        "blueprint_id": "feature_deepdive",
+        "brand_name": "有剧引擎",
+        "brand_subtitle": "HIGH-THROUGHPUT ENGINE",
+        "tagline": "毫秒调度，零延迟交付。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 ⌘K 指令启动",
+            "type": "kinetic_opener",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "linear-laser",
+            "data": { "words": ["解析管线", "并行引擎", "语义校验", "零错导出"], "punchline": "零延迟响应。", "badge_text": "SYS // KERNEL READY" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 工程性能矩阵",
+            "type": "metric_trio",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "linear-laser",
+            "data": { "title": "系统吞吐基准", "subtitle": "全异步流式管线架构", "metrics": [{ "value": "12路", "label": "并行视频分析", "pct": 95 }, { "value": "60fps", "label": "硬件加速预览", "pct": 100 }, { "value": "<2s", "label": "热重载响应", "pct": 88 }] }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 核心操作微距",
+            "type": "macro_spotlight",
+            "theme": "dark",
+            "duration_weight": 1.1,
+            "transition_out": "linear-laser",
+            "data": { "metric_number": "10×", "metric_label": "自动校准分场与交付格式", "deliver_pill": "一键导出标准化成品 ✓", "asset_key": "ui_docs" }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 架构前后对比",
+            "type": "before_after_split",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "linear-laser",
+            "data": { "title": "串行手工 vs 并行工程", "subtitle": "管线重构前后对比", "before_label": "LEGACY // 单线程手工", "before_title": "上下文割裂低效", "before_points": ["多窗口来回复制粘贴", "术语译名全集不统一", "导出排版需额外精修"], "after_label": "ENGINE V3 // 精密并行", "after_title": "全链路语义贯通", "after_points": ["全局人物库锁定一致性", "自动化合规扫描拦截风险", "确定性结构直出文档 ✓"] }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 多路合流锁定",
+            "type": "card_fusion",
+            "theme": "dark",
+            "duration_weight": 1.1,
+            "transition_out": "linear-laser",
+            "data": { "contrast_title": "跨语境精译", "contrast_sub": "锁定戏剧钩子 · 零机翻味", "contrast_pairs": [{ "from": "高能反转节点", "to": "High-Stakes Hook" }, { "from": "潜伏继承人", "to": "Covert Heir" }], "fusion_title": "多路推理 · 融合定稿", "fusion_sub": "并行生成 · 自动择优锁定", "fusion_cards": ["分支 A", "分支 B", "分支 C"], "fusion_result": "Production Ready" }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 极客落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.9,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧", "brand_subtitle": "ENGINEERING WORKBENCH", "tagline": "精密驱动想象力。" }
+          }
+        ]
+      }
+    }
+  ],
   "default_storyboard": {
+    "blueprint_id": "saas_launch",
     "brand_name": "有剧",
     "brand_subtitle": "AI 短剧创作台",
     "tagline": "好剧本，更进一步。",
@@ -232,6 +804,71 @@
       "ui_breakdown": "./defaults/ui_breakdown_light.png",
       "ui_start": "./defaults/ui_start_light.png",
       "ui_room": "./defaults/ui_room_dark.png"
-    }
+    },
+    "scenes": [
+      {
+        "id": "sc-1",
+        "title": "01 开场破题",
+        "type": "kinetic_opener",
+        "theme": "dark",
+        "duration_weight": 1.0,
+        "transition_out": "auto",
+        "data": { "words": ["看片", "拆剧", "改写", "仿写"], "punchline": "一步到位。", "badge_text": "有剧 · AI 短剧创作台" }
+      },
+      {
+        "id": "sc-2",
+        "title": "02 AI 导演与欢迎页",
+        "type": "hero_reveal",
+        "theme": "dark",
+        "duration_weight": 1.0,
+        "transition_out": "auto",
+        "data": { "hero_title": "AI 导演", "hero_sub": "为短剧编剧而生", "welcome_title": "协同创作工作台", "welcome_sub": "像素显影 · 八大能力一站直达", "asset_key": "ui_welcome", "window_tag": "LIVE // WORKSPACE" }
+      },
+      {
+        "id": "sc-3",
+        "title": "03 12× 并行微距",
+        "type": "macro_spotlight",
+        "theme": "light",
+        "duration_weight": 1.0,
+        "transition_out": "auto",
+        "data": { "metric_number": "12×", "metric_label": "并行看片 · 自动成稿", "deliver_pill": "标准分场剧本 · Word 一键交付 ✓", "asset_key": "ui_docs" }
+      },
+      {
+        "id": "sc-4",
+        "title": "04 七项 Bento 解构",
+        "type": "bento_matrix",
+        "theme": "light",
+        "duration_weight": 1.0,
+        "transition_out": "auto",
+        "data": { "count_badge": "7", "title": "项剧本拆解", "subtitle": "结构直出", "items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"], "exit_text": "直通出海改编 →", "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表", "asset_key": "ui_breakdown" }
+      },
+      {
+        "id": "sc-5",
+        "title": "05 本土化 + 三卡合一",
+        "type": "card_fusion",
+        "theme": "dark",
+        "duration_weight": 1.25,
+        "transition_out": "auto",
+        "data": { "contrast_title": "本土化重构", "contrast_sub": "地道出海，拒绝机翻", "contrast_pairs": [{ "from": "豪门退婚", "to": "Prenup Fallout" }, { "from": "隐姓继承人", "to": "Undercover Heir" }], "fusion_title": "三版抽卡 · 合一成稿", "fusion_sub": "锁定精华脉络 · 自动融合出稿", "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"], "fusion_result": "爆款仿写正文" }
+      },
+      {
+        "id": "sc-6",
+        "title": "06 全链路三拍快剪",
+        "type": "feature_montage",
+        "theme": "auto",
+        "duration_weight": 0.8,
+        "transition_out": "auto",
+        "data": { "beats": ["全链路工作台", "AI 润色", "团队共创"], "ai_line": "台词张力，瞬间拉满", "room_pill": "实时协作 · 全团队同步", "asset_start": "ui_start", "asset_room": "ui_room" }
+      },
+      {
+        "id": "sc-7",
+        "title": "07 品牌高光落版",
+        "type": "brand_finale",
+        "theme": "dark",
+        "duration_weight": 1.0,
+        "transition_out": "auto",
+        "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+      }
+    ]
   }
 }

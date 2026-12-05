@@ -683,7 +683,18 @@
     </div>
     <div class="modal-body">
       <div class="field"><label>产品 / 品牌名称</label><input type="text" id="ai-name" value="有剧" /></div>
-      <div class="field"><label>核心卖点与介绍（越具体越好）</label><textarea id="ai-brief" rows="4" placeholder="例如：短剧编剧工作台，支持12集并行看片出剧本、七项结构拆解、海外本土化改编、三版大纲抽卡仿写与实时协作导出Word。"></textarea></div>
+      <div class="field"><label>核心卖点与介绍（AI 将根据内容自动挑选风格与最匹配的分镜组合）</label><textarea id="ai-brief" rows="4" placeholder="例如：短剧编剧工作台，支持12集并行看片出剧本、七项结构拆解；或者写：高转化美妆种草痛点对比产品 / 独立设计师作品集 / 硬核开发者 CLI 工具…"></textarea></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
+        <div class="field">
+          <label>内容结构方向</label>
+          <select id="ai-content-type">
+            <option value="auto">✨ AI 根据文案自动判断最佳分镜</option>
+          </select>
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#cbd5e1; padding:8px 4px; cursor:pointer;">
+          <input type="checkbox" id="ai-autostyle" checked /> 自动切换到最匹配的视觉风格
+        </label>
+      </div>
       <details style="background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--border);">
         <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--muted);">可选：填写 OpenAI 兼容大模型接口（留空则用结构化导演模板）</summary>
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
@@ -741,10 +752,13 @@
   ];
 
   let styles = [];
+  let contentBlueprints = [];
+  let sceneArchetypes = [];
   let projects = [];
   let assets = [];
   let renders = [];
   let defaultStoryboard = {};
+  let expandedSceneIdx = 0;
 
   let currentProject = null;
   let playing = true;
@@ -943,16 +957,252 @@
     });
   }
 
+  function ensureScenesArray(sb) {
+    if (!sb) return [];
+    if (Array.isArray(sb.scenes) && sb.scenes.length > 0) return sb.scenes;
+    const base = structuredClone(defaultStoryboard.scenes || []);
+    if (base.length) {
+      sb.scenes = base;
+      return sb.scenes;
+    }
+    return [];
+  }
+
+  function renderTransportPills() {
+    const scList = ensureScenesArray(currentProject?.storyboard);
+    const weights = scList.map((s) => Math.max(0.25, Number(s.duration_weight) || 1.0));
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    let cur = 0;
+    const segs = scList.map((sc, i) => {
+      const len = weights[i] / total;
+      const startU = cur;
+      const endU = i === scList.length - 1 ? 1.0 : cur + len;
+      cur = endU;
+      return { idx: i, sc, startU, endU };
+    });
+
+    const spEl = document.getElementById("scene-pills");
+    spEl.innerHTML = segs.map((sg) => {
+      const arch = sceneArchetypes.find((a) => a.type === sg.sc.type);
+      const uTarget = (sg.startU + (sg.endU - sg.startU) * 0.28).toFixed(3);
+      return `<button class="scene-pill" data-u="${uTarget}" title="${arch?.name || sg.sc.type}">${sg.sc.title || `0${sg.idx + 1} ${arch?.name || sg.sc.type}`}</button>`;
+    }).join("");
+    spEl.querySelectorAll(".scene-pill").forEach((p) => {
+      p.addEventListener("click", () => {
+        currentFrame = Math.round(Number(p.dataset.u) * totalFrames());
+        syncPlayer(false);
+      });
+    });
+
+    const tpEl = document.getElementById("trans-pills");
+    tpEl.innerHTML = `<span style="font-size:11px; color:var(--muted); margin-right:2px;">分镜转场预览:</span>` +
+      segs.slice(0, -1).map((sg) => {
+        const cutU = Math.max(0, sg.endU - 0.011).toFixed(3);
+        return `<button class="scene-pill" data-cut="${cutU}" style="color:#93c5fd;">⇄ T${sg.idx + 1}→${sg.idx + 2}</button>`;
+      }).join("");
+    tpEl.querySelectorAll(".scene-pill").forEach((p) => {
+      p.addEventListener("click", () => {
+        currentFrame = Math.round(Number(p.dataset.cut) * totalFrames());
+        playing = true;
+        document.getElementById("btn-play").textContent = "⏸ 暂停";
+        syncPlayer(false);
+      });
+    });
+  }
+
   function renderStoryboardEditor() {
     const sb = currentProject.storyboard;
+    const scenes = ensureScenesArray(sb);
     const mo = currentProject.motion_options || (currentProject.motion_options = { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true });
     const el = document.getElementById("tab-storyboard");
-    const pairs = sb.contrast_pairs || [{ from: "", to: "" }, { from: "", to: "" }];
+
+    const assetKeys = ["ui_welcome", "ui_docs", "ui_breakdown", "ui_start", "ui_room", "hero_image", "brand_logo"];
+    const transOpts = [
+      ["auto", "跟随全局"],
+      ["apple-sculpt", "✦ 雕塑虹膜"],
+      ["linear-laser", "⚡ 激光扫描"],
+      ["swiss-shutter", "▦ 瑞士百叶"],
+      ["aurora-liquid", "〰 液态极光"],
+      ["cinema-anamorphic", "◈ 变形光斑"],
+      ["jitter-slash", "⟋ 撞色斜切"],
+    ];
+
+    const bpCardsHtml = contentBlueprints.map((bp) => {
+      const isAct = sb.blueprint_id === bp.id;
+      const types = (bp.storyboard?.scenes || []).map((s) => sceneArchetypes.find((a) => a.type === s.type)?.icon || "▪").join(" ");
+      return `
+        <div class="bp-pick" data-bp="${bp.id}" style="padding:8px 10px; border-radius:10px; border:1.5px solid ${isAct ? "var(--brand)" : "var(--border)"}; background:${isAct ? "rgba(217,78,42,0.12)" : "var(--card)"}; cursor:pointer;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:12px;">${bp.name}</strong>
+            <span class="mono" style="font-size:10px; color:#93c5fd;">${types}</span>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35;">${bp.tagline}</div>
+        </div>`;
+    }).join("");
+
+    const sceneCardsHtml = scenes.map((sc, idx) => {
+      const open = idx === expandedSceneIdx;
+      const d = sc.data || (sc.data = {});
+      const archOptions = sceneArchetypes.map((a) => `<option value="${a.type}" ${a.type === sc.type ? "selected" : ""}>${a.icon} ${a.name}</option>`).join("");
+      const transSelect = transOpts.map(([k, v]) => `<option value="${k}" ${(sc.transition_out || "auto") === k ? "selected" : ""}>${v}</option>`).join("");
+      const assetSelect = (field, cur) => `<select class="sc-df" data-idx="${idx}" data-df="${field}">${assetKeys.map((k) => `<option value="${k}" ${cur === k ? "selected" : ""}>${k}</option>`).join("")}</select>`;
+
+      let ctxFields = "";
+      if (sc.type === "kinetic_opener") {
+        ctxFields = `
+          <div class="field"><label>开场 4 词（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="words" value="${(d.words || []).join("，")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>破题金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="punchline" value="${d.punchline || ""}" /></div>
+            <div class="field"><label>顶部角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge_text" value="${d.badge_text || ""}" /></div>
+          </div>`;
+      } else if (sc.type === "hero_reveal") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>主视觉标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_title" value="${d.hero_title || ""}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_sub" value="${d.hero_sub || ""}" /></div>
+            <div class="field"><label>首屏标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="welcome_title" value="${d.welcome_title || ""}" /></div>
+            <div class="field"><label>绑定主屏图</label>${assetSelect("asset_key", d.asset_key || "ui_welcome")}</div>
+          </div>`;
+      } else if (sc.type === "spatial_showcase") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+            <div class="field"><label>角标胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge" value="${d.badge || ""}" /></div>
+          </div>
+          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <div class="field"><label>主屏</label>${assetSelect("asset_key", d.asset_key || "ui_welcome")}</div>
+            <div class="field"><label>左副屏</label>${assetSelect("sat_left_key", d.sat_left_key || "ui_docs")}</div>
+            <div class="field"><label>右副屏</label>${assetSelect("sat_right_key", d.sat_right_key || "ui_breakdown")}</div>
+          </div>`;
+      } else if (sc.type === "macro_spotlight") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
+            <div class="field"><label>巨型数字</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_number" value="${d.metric_number || ""}" /></div>
+            <div class="field"><label>能力说明</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_label" value="${d.metric_label || ""}" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
+            <div class="field"><label>交付胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="deliver_pill" value="${d.deliver_pill || ""}" /></div>
+            <div class="field"><label>界面截图</label>${assetSelect("asset_key", d.asset_key || "ui_docs")}</div>
+          </div>`;
+      } else if (sc.type === "bento_matrix") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
+            <div class="field"><label>数字徽章</label><input type="text" class="sc-df" data-idx="${idx}" data-df="count_badge" value="${d.count_badge || "7"}" /></div>
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+          </div>
+          <div class="field"><label>6 项能力卡片（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="items" value="${(d.items || []).join("，")}" /></div>
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
+            <div class="field"><label>底通条文案</label><input type="text" class="sc-df" data-idx="${idx}" data-df="exit_text" value="${d.exit_text || ""}" /></div>
+            <div class="field"><label>接力截图</label>${assetSelect("asset_key", d.asset_key || "ui_breakdown")}</div>
+          </div>`;
+      } else if (sc.type === "before_after_split") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>对比主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+            <div class="field"><label>Before 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="before_title" value="${d.before_title || ""}" /></div>
+            <div class="field"><label>After 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="after_title" value="${d.after_title || ""}" /></div>
+          </div>
+          <div class="field"><label>Before 痛点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="before_points" value="${(d.before_points || []).join("，")}" /></div>
+          <div class="field"><label>After 爽点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="after_points" value="${(d.after_points || []).join("，")}" /></div>`;
+      } else if (sc.type === "quote_manifesto") {
+        ctxFields = `
+          <div class="field"><label>宣言逐行文案（逗号或斜杠 / 隔开）</label><input type="text" class="sc-lines" data-idx="${idx}" value="${(d.lines || []).join("，")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>高亮关键词</label><input type="text" class="sc-df" data-idx="${idx}" data-df="highlight_line" value="${d.highlight_line || ""}" /></div>
+            <div class="field"><label>落款</label><input type="text" class="sc-df" data-idx="${idx}" data-df="attribution" value="${d.attribution || ""}" /></div>
+          </div>`;
+      } else if (sc.type === "metric_trio") {
+        const ms = d.metrics || [{ value: "12×", label: "效率", pct: 90 }, { value: "98%", label: "准确", pct: 98 }, { value: "3s", label: "响应", pct: 85 }];
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+          </div>
+          ${[0, 1, 2].map((mi) => `
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
+              <input type="text" class="sc-metric-val" data-idx="${idx}" data-mi="${mi}" value="${ms[mi]?.value || ""}" placeholder="数字如 12×" />
+              <input type="text" class="sc-metric-lbl" data-idx="${idx}" data-mi="${mi}" value="${ms[mi]?.label || ""}" placeholder="说明" />
+            </div>`).join("")}`;
+      } else if (sc.type === "card_fusion") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>对比标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="contrast_title" value="${d.contrast_title || ""}" /></div>
+            <div class="field"><label>融合标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_title" value="${d.fusion_title || ""}" /></div>
+          </div>
+          <div class="field"><label>三卡选项（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="fusion_cards" value="${(d.fusion_cards || []).join("，")}" /></div>
+          <div class="field"><label>合成正文</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_result" value="${d.fusion_result || ""}" /></div>`;
+      } else if (sc.type === "gallery_carousel") {
+        const slides = d.slides || [];
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>画廊标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+          </div>
+          ${slides.map((sl, si) => `
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
+              <select class="sc-slide-asset" data-idx="${idx}" data-si="${si}">${assetKeys.map((k) => `<option value="${k}" ${sl.asset_key === k ? "selected" : ""}>${k}</option>`).join("")}</select>
+              <input type="text" class="sc-slide-cap" data-idx="${idx}" data-si="${si}" value="${sl.caption || ""}" placeholder="说明" />
+            </div>`).join("")}`;
+      } else if (sc.type === "feature_montage") {
+        ctxFields = `
+          <div class="field"><label>3 拍快切标题（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="beats" value="${(d.beats || []).join("，")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>第2拍金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="ai_line" value="${d.ai_line || ""}" /></div>
+            <div class="field"><label>底部协作标签</label><input type="text" class="sc-df" data-idx="${idx}" data-df="room_pill" value="${d.room_pill || ""}" /></div>
+          </div>`;
+      } else if (sc.type === "brand_finale") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>品牌大名</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_name" value="${d.brand_name || sb.brand_name || ""}" /></div>
+            <div class="field"><label>品牌副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_subtitle" value="${d.brand_subtitle || sb.brand_subtitle || ""}" /></div>
+          </div>
+          <div class="field"><label>落版 Slogan</label><input type="text" class="sc-df" data-idx="${idx}" data-df="tagline" value="${d.tagline || sb.tagline || ""}" /></div>`;
+      }
+
+      return `
+        <div style="border-radius:11px; border:1px solid ${open ? "rgba(147,197,253,0.45)" : "var(--border)"}; background:var(--card); overflow:hidden;">
+          <div class="sc-head" data-idx="${idx}" style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; cursor:pointer; background:${open ? "rgba(59,130,246,0.10)" : "transparent"}; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+              <span class="mono" style="font-size:11px; color:#93c5fd; font-weight:800;">0${idx + 1}</span>
+              <span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sc.title || sc.type}</span>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
+              <button class="mini-link sc-up" data-idx="${idx}" title="上移">↑</button>
+              <button class="mini-link sc-dn" data-idx="${idx}" title="下移">↓</button>
+              <button class="mini-link sc-del" data-idx="${idx}" style="color:#fca5a5;" title="删除">✕</button>
+            </div>
+          </div>
+          ${open ? `
+            <div style="padding:10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <div class="field"><label>本页视觉模版</label><select class="sc-type" data-idx="${idx}">${archOptions}</select></div>
+                <div class="field"><label>退场转场</label><select class="sc-trans" data-idx="${idx}">${transSelect}</select></div>
+              </div>
+              <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:6px;">
+                <div class="field"><label>标签名</label><input type="text" class="sc-title" data-idx="${idx}" value="${sc.title || ""}" style="min-width:0; padding:6px 7px;" /></div>
+                <div class="field"><label>明暗</label><select class="sc-theme" data-idx="${idx}" style="min-width:0; padding:6px 5px;">
+                  <option value="auto" ${(sc.theme || "auto") === "auto" ? "selected" : ""}>自动</option>
+                  <option value="dark" ${sc.theme === "dark" ? "selected" : ""}>暗场</option>
+                  <option value="light" ${sc.theme === "light" ? "selected" : ""}>亮场</option>
+                </select></div>
+                <div class="field"><label>占比</label><select class="sc-w" data-idx="${idx}" style="min-width:0; padding:6px 5px;">
+                  <option value="0.7" ${Number(sc.duration_weight) === 0.7 ? "selected" : ""}>0.7×</option>
+                  <option value="1" ${Number(sc.duration_weight || 1) === 1 ? "selected" : ""}>1.0×</option>
+                  <option value="1.35" ${Number(sc.duration_weight) > 1.1 ? "selected" : ""}>1.3×</option>
+                </select></div>
+              </div>
+              ${ctxFields}
+            </div>` : ""}
+        </div>`;
+    }).join("");
+
     el.innerHTML = `
       <div style="padding:10px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <div style="font-size:12px; font-weight:800; color:#93c5fd;">🎬 转场与视觉氛围引擎设置</div>
         <div class="field">
-          <label>分镜转场模式（可混搭 6 大标志转场）</label>
+          <label>全局默认转场（可被单页退场转场覆盖）</label>
           <select id="mo-trans">
             <option value="auto">跟随当前风格默认转场</option>
             <option value="apple-sculpt">✦ 苹果雕塑虹膜 & 圆角卡展开</option>
@@ -981,88 +1231,164 @@
           </div>
         </div>
       </div>
-      <div class="field"><label>项目名称</label><input type="text" id="sb-proj-name" value="${currentProject.name}" /></div>
+
+      <div style="font-size:12px; font-weight:800; color:#fcd34d; margin-top:2px;">📚 内容分镜蓝图（一键换整片内容结构与页数）</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">${bpCardsHtml}</div>
+
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div class="field"><label>品牌名</label><input type="text" data-k="brand_name" value="${sb.brand_name || ""}" /></div>
-        <div class="field"><label>副标题</label><input type="text" data-k="brand_subtitle" value="${sb.brand_subtitle || ""}" /></div>
+        <div class="field"><label>项目名称</label><input type="text" id="sb-proj-name" value="${currentProject.name}" /></div>
+        <div class="field"><label>全局品牌名</label><input type="text" id="sb-brand" value="${sb.brand_name || ""}" /></div>
       </div>
-      <div class="field"><label>落版 Slogan</label><input type="text" data-k="tagline" value="${sb.tagline || ""}" /></div>
-      <div class="field"><label>第 1 幕 · 黑白频闪 4 词（逗号隔开）</label><input type="text" id="sb-strobe" value="${(sb.strobe_words || []).join("，")}" /></div>
-      <div class="field"><label>第 1 幕 · 破题金句</label><input type="text" data-k="opener_punchline" value="${sb.opener_punchline || ""}" /></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div class="field"><label>第 2 幕 · 主视觉标题</label><input type="text" data-k="hero_title" value="${sb.hero_title || ""}" /></div>
-        <div class="field"><label>第 2 幕 · 副标题</label><input type="text" data-k="hero_sub" value="${sb.hero_sub || ""}" /></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <span style="font-size:12px; font-weight:800; color:#86efac;">🧩 动态分镜序列（共 ${scenes.length} 页 · 点击展开修改排版与文案）</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px;">
-        <div class="field"><label>第 3 幕 · 巨型数字</label><input type="text" data-k="metric_number" value="${sb.metric_number || ""}" /></div>
-        <div class="field"><label>第 3 幕 · 能力说明</label><input type="text" data-k="metric_label" value="${sb.metric_label || ""}" /></div>
+      <div style="display:flex; flex-direction:column; gap:6px;">${sceneCardsHtml}</div>
+
+      <div style="display:flex; gap:6px; padding-top:4px;">
+        <select id="add-scene-type" style="flex:1;">
+          ${sceneArchetypes.map((a) => `<option value="${a.type}">${a.icon} ${a.name}</option>`).join("")}
+        </select>
+        <button class="btn btn-primary" id="btn-add-scene">+ 加一页</button>
       </div>
-      <div class="field"><label>第 3 幕 · 交付胶囊文案</label><input type="text" data-k="deliver_pill" value="${sb.deliver_pill || ""}" /></div>
-      <div class="field"><label>第 4 幕 · 6 项 Bento 词条（逗号隔开）</label><input type="text" id="sb-bento" value="${(sb.bento_items || []).join("，")}" /></div>
-      <div class="field"><label>第 5A 幕 · 对照转化 1（中文 -> 目标语）</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <input type="text" id="sb-p0f" value="${pairs[0]?.from || ""}" /><input type="text" id="sb-p0t" value="${pairs[0]?.to || ""}" />
-        </div>
-      </div>
-      <div class="field"><label>第 5A 幕 · 对照转化 2</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <input type="text" id="sb-p1f" value="${pairs[1]?.from || ""}" /><input type="text" id="sb-p1t" value="${pairs[1]?.to || ""}" />
-        </div>
-      </div>
-      <div class="field"><label>第 5B 幕 · 三版抽卡标题（逗号隔开）</label><input type="text" id="sb-fusion" value="${(sb.fusion_cards || []).join("，")}" /></div>
-      <div class="field"><label>第 6 幕 · 三拍快切标题（逗号隔开）</label><input type="text" id="sb-montage" value="${(sb.montage_beats || []).join("，")}" /></div>
     `;
 
+    // Wire Motion Options
     el.querySelector("#mo-trans").value = mo.transition_override || "auto";
     el.querySelector("#mo-fx").value = String(Number(mo.fx_intensity ?? 1));
     el.querySelector("#mo-sat").value = mo.spatial_satellites === false ? "0" : "1";
+    el.querySelector("#mo-trans").addEventListener("change", (e) => { mo.transition_override = e.target.value; syncPlayer(true); });
+    el.querySelector("#mo-fx").addEventListener("change", (e) => { mo.fx_intensity = Number(e.target.value) || 1.0; syncPlayer(true); });
+    el.querySelector("#mo-sat").addEventListener("change", (e) => { mo.spatial_satellites = e.target.value === "1"; syncPlayer(true); });
 
-    el.querySelector("#mo-trans").addEventListener("change", (e) => {
-      mo.transition_override = e.target.value;
-      syncPlayer(true);
-    });
-    el.querySelector("#mo-fx").addEventListener("change", (e) => {
-      mo.fx_intensity = Number(e.target.value) || 1.0;
-      syncPlayer(true);
-    });
-    el.querySelector("#mo-sat").addEventListener("change", (e) => {
-      mo.spatial_satellites = e.target.value === "1";
-      syncPlayer(true);
-    });
+    el.querySelector("#sb-proj-name").addEventListener("input", (e) => { currentProject.name = e.target.value; });
+    el.querySelector("#sb-brand").addEventListener("input", (e) => { sb.brand_name = e.target.value; syncPlayer(true); runComplianceCheck(); });
 
-    el.querySelector("#sb-proj-name").addEventListener("input", (e) => {
-      currentProject.name = e.target.value;
-    });
-    el.querySelectorAll("input[data-k]").forEach((inp) => {
-      inp.addEventListener("input", (e) => {
-        sb[e.target.dataset.k] = e.target.value;
+    // Wire Blueprint Switcher
+    el.querySelectorAll(".bp-pick").forEach((card) => {
+      card.addEventListener("click", () => {
+        const bp = contentBlueprints.find((b) => b.id === card.dataset.bp);
+        if (!bp) return;
+        const keptAssets = sb.assets || {};
+        currentProject.storyboard = { ...structuredClone(bp.storyboard), assets: keptAssets };
+        if (bp.recommended_style) currentProject.style_id = bp.recommended_style;
+        expandedSceneIdx = 0;
+        currentFrame = 0;
+        renderStylesList();
+        renderTransportPills();
+        renderStoryboardEditor();
         syncPlayer(true);
         runComplianceCheck();
+        toast(`已切换内容蓝图「${bp.name}」并匹配最佳风格`);
       });
     });
-    const bindCsv = (id, key, minLen) => {
-      el.querySelector(`#${id}`).addEventListener("input", (e) => {
-        const arr = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
-        while (arr.length < minLen) arr.push("");
-        sb[key] = arr;
-        syncPlayer(true);
-        runComplianceCheck();
-      });
-    };
-    bindCsv("sb-strobe", "strobe_words", 4);
-    bindCsv("sb-bento", "bento_items", 6);
-    bindCsv("sb-fusion", "fusion_cards", 3);
-    bindCsv("sb-montage", "montage_beats", 3);
 
-    ["sb-p0f", "sb-p0t", "sb-p1f", "sb-p1t"].forEach((id) => {
-      el.querySelector(`#${id}`).addEventListener("input", () => {
-        sb.contrast_pairs = [
-          { from: el.querySelector("#sb-p0f").value, to: el.querySelector("#sb-p0t").value },
-          { from: el.querySelector("#sb-p1f").value, to: el.querySelector("#sb-p1t").value },
-        ];
-        syncPlayer(true);
-        runComplianceCheck();
+    // Wire Scene Accordion & Sequence Controls
+    el.querySelectorAll(".sc-head").forEach((hd) => {
+      hd.addEventListener("click", () => {
+        const i = Number(hd.dataset.idx);
+        expandedSceneIdx = expandedSceneIdx === i ? -1 : i;
+        renderStoryboardEditor();
+        if (expandedSceneIdx >= 0) {
+          const pill = document.querySelectorAll("#scene-pills .scene-pill")[expandedSceneIdx];
+          if (pill) { currentFrame = Math.round(Number(pill.dataset.u) * totalFrames()); syncPlayer(false); }
+        }
       });
+    });
+    el.querySelectorAll(".sc-up").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.idx);
+      if (i > 0) {
+        [scenes[i - 1], scenes[i]] = [scenes[i], scenes[i - 1]];
+        expandedSceneIdx = i - 1;
+        renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+      }
+    }));
+    el.querySelectorAll(".sc-dn").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.idx);
+      if (i < scenes.length - 1) {
+        [scenes[i], scenes[i + 1]] = [scenes[i + 1], scenes[i]];
+        expandedSceneIdx = i + 1;
+        renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+      }
+    }));
+    el.querySelectorAll(".sc-del").forEach((b) => b.addEventListener("click", () => {
+      if (scenes.length <= 2) { toast("至少保留 2 个分镜页面"); return; }
+      const i = Number(b.dataset.idx);
+      scenes.splice(i, 1);
+      expandedSceneIdx = Math.max(0, Math.min(expandedSceneIdx, scenes.length - 1));
+      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-type").forEach((sel) => sel.addEventListener("change", () => {
+      const i = Number(sel.dataset.idx);
+      const arch = sceneArchetypes.find((a) => a.type === sel.value);
+      scenes[i].type = sel.value;
+      scenes[i].title = `0${i + 1} ${arch?.name || sel.value}`;
+      scenes[i].data = structuredClone(arch?.default_data || {});
+      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-trans").forEach((sel) => sel.addEventListener("change", () => {
+      scenes[Number(sel.dataset.idx)].transition_out = sel.value; syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-theme").forEach((sel) => sel.addEventListener("change", () => {
+      scenes[Number(sel.dataset.idx)].theme = sel.value; syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-w").forEach((sel) => sel.addEventListener("change", () => {
+      scenes[Number(sel.dataset.idx)].duration_weight = Number(sel.value) || 1.0;
+      renderTransportPills(); syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-title").forEach((inp) => inp.addEventListener("input", () => {
+      scenes[Number(inp.dataset.idx)].title = inp.value; renderTransportPills();
+    }));
+
+    // Contextual data field bindings
+    el.querySelectorAll(".sc-df").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)];
+      if (!sc.data) sc.data = {};
+      sc.data[inp.dataset.df] = inp.value;
+      if (sc.type === "brand_finale" && inp.dataset.df === "brand_name") sb.brand_name = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-csv").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)];
+      if (!sc.data) sc.data = {};
+      sc.data[inp.dataset.df] = inp.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-lines").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)];
+      sc.data.lines = inp.value.split(/[,，/]/).map((x) => x.trim()).filter(Boolean);
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-metric-val, .sc-metric-lbl").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)], mi = Number(inp.dataset.mi);
+      if (!Array.isArray(sc.data.metrics)) sc.data.metrics = [{ value: "12×", label: "效率", pct: 90 }, { value: "98%", label: "准确", pct: 98 }, { value: "3s", label: "极速", pct: 85 }];
+      while (sc.data.metrics.length <= mi) sc.data.metrics.push({ value: "99%", label: "指标", pct: 90 });
+      if (inp.classList.contains("sc-metric-val")) sc.data.metrics[mi].value = inp.value;
+      else sc.data.metrics[mi].label = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-slide-asset, .sc-slide-cap").forEach((inp) => inp.addEventListener("change", () => {
+      const sc = scenes[Number(inp.dataset.idx)], si = Number(inp.dataset.si);
+      if (inp.classList.contains("sc-slide-asset")) sc.data.slides[si].asset_key = inp.value;
+      else sc.data.slides[si].caption = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+
+    el.querySelector("#btn-add-scene").addEventListener("click", () => {
+      const tVal = el.querySelector("#add-scene-type").value;
+      const arch = sceneArchetypes.find((a) => a.type === tVal);
+      scenes.push({
+        id: `sc-${Date.now().toString(36).slice(-4)}`,
+        title: `0${scenes.length + 1} ${arch?.name || tVal}`,
+        type: tVal,
+        theme: "auto",
+        duration_weight: 1.0,
+        transition_out: "auto",
+        data: structuredClone(arch?.default_data || {}),
+      });
+      expandedSceneIdx = scenes.length - 1;
+      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+      toast(`已添加新分镜「${arch?.name || tVal}」`);
     });
   }
 
@@ -1202,12 +1528,20 @@
     const [stRes, prRes] = await Promise.all([fetch("./api/styles"), fetch("./api/projects")]);
     const stData = await stRes.json();
     styles = stData.styles || [];
+    contentBlueprints = stData.content_blueprints || [];
+    sceneArchetypes = stData.scene_archetypes || [];
     defaultStoryboard = stData.default_storyboard || {};
     projects = await prRes.json();
     currentProject = structuredClone(projects[0]);
+    ensureScenesArray(currentProject.storyboard);
+
+    const ctSel = document.getElementById("ai-content-type");
+    ctSel.innerHTML = `<option value="auto">✨ AI 根据文案自动判断最佳风格与分镜</option>` +
+      contentBlueprints.map((b) => `<option value="${b.id}">${b.name}</option>`).join("");
 
     renderStylesList();
     renderProjectSelector();
+    renderTransportPills();
     renderStoryboardEditor();
     await loadAssets();
     await loadRenders();
@@ -1267,9 +1601,12 @@
     const found = projects.find((p) => p.id === e.target.value);
     if (found) {
       currentProject = structuredClone(found);
+      ensureScenesArray(currentProject.storyboard);
+      expandedSceneIdx = 0;
       currentFrame = 0;
       renderStylesList();
       renderProjectSelector();
+      renderTransportPills();
       renderAssetsUI();
       renderStoryboardEditor();
       syncPlayer(true);
@@ -1299,6 +1636,7 @@
         style_id: currentProject.style_id,
         aspect: currentProject.aspect,
         fps: currentProject.fps || 30,
+        motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
         storyboard: structuredClone(defaultStoryboard),
       }),
     });
@@ -1306,6 +1644,7 @@
     projects.unshift(created);
     currentProject = structuredClone(created);
     renderProjectSelector();
+    renderTransportPills();
     renderAssetsUI();
     renderStoryboardEditor();
     syncPlayer(true);
@@ -1419,8 +1758,9 @@
   });
   document.getElementById("ai-go").addEventListener("click", async () => {
     const btn = document.getElementById("ai-go");
-    btn.textContent = "正在生成…";
+    btn.textContent = "正在智能编排…";
     try {
+      const autoStyle = document.getElementById("ai-autostyle").checked;
       const res = await fetch("./api/ai/storyboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1428,6 +1768,8 @@
           product_name: document.getElementById("ai-name").value,
           product_brief: document.getElementById("ai-brief").value,
           style_id: currentProject.style_id,
+          content_type: document.getElementById("ai-content-type").value || "auto",
+          auto_style: autoStyle,
           base_url: document.getElementById("ai-url").value,
           api_key: document.getElementById("ai-key").value,
           model: document.getElementById("ai-model").value,
@@ -1436,11 +1778,18 @@
       const data = await res.json();
       const keptAssets = currentProject.storyboard.assets || {};
       currentProject.storyboard = { ...data.storyboard, assets: keptAssets };
+      if (autoStyle && data.recommended_style) {
+        currentProject.style_id = data.recommended_style;
+      }
+      expandedSceneIdx = 0;
+      currentFrame = 0;
+      renderStylesList();
+      renderTransportPills();
       renderStoryboardEditor();
       syncPlayer(true);
       await runComplianceCheck();
       closeModals();
-      toast(data.mode === "llm" ? "AI 大模型已生成新分镜" : "已按导演模板生成结构化分镜");
+      toast(data.reason ? `✨ ${data.reason}` : (data.mode === "llm" ? "AI 大模型已生成定制分镜" : "已根据内容匹配风格与分镜"));
     } finally {
       btn.textContent = "生成并写入当前项目";
     }
