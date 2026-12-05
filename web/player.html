@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>Promo Studio Motion Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      font-family: 'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #000000;
+      transform-origin: top left;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+    }
+
+    .mono {
+      font-family: 'Noto Sans Mono CJK SC', 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .grad-text {
+      background: linear-gradient(100deg, var(--g1, #3b82f6) 0%, var(--g2, #8b5cf6) 50%, var(--g3, #ec4899) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      z-index: 82;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Style-specific overlays */
+    #overlay-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.075) 1px, transparent 1px);
+      background-size: 54px 54px;
+    }
+
+    #overlay-swiss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 75;
+      display: none;
+    }
+
+    #overlay-cinema {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 78;
+      display: none;
+    }
+
+    #overlay-hud {
+      position: absolute;
+      top: 44px;
+      left: 52px;
+      right: 52px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 76;
+      pointer-events: none;
+    }
+
+    .beam-shell {
+      position: relative;
+      padding: 2px;
+      overflow: hidden;
+      border-radius: 28px;
+    }
+    .beam-spin {
+      position: absolute;
+      inset: -130%;
+      pointer-events: none;
+      display: none;
+    }
+    .win-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 26px;
+    }
+  </style>
+</head>
+<body>
+<div id="stage">
+  <div id="overlay-grid"></div>
+
+  <!-- Linear / Cinema Corner HUD -->
+  <div id="overlay-hud" class="mono" style="font-size:20px; font-weight:700; letter-spacing:0.12em;">
+    <span id="hud-left">SYS // 01</span>
+    <span id="hud-right">LIVE ENGINE</span>
+  </div>
+
+  <!-- Swiss Grid Framing Overlay -->
+  <div id="overlay-swiss">
+    <div style="position:absolute; top:96px; left:48px; right:48px; height:2px; background:currentColor; opacity:0.22;"></div>
+    <div style="position:absolute; bottom:96px; left:48px; right:48px; height:2px; background:currentColor; opacity:0.22;"></div>
+    <div id="swiss-idx" class="mono" style="position:absolute; top:48px; left:48px; font-size:26px; font-weight:900; letter-spacing:0.14em; color:#e63926;">NO. 01</div>
+    <div id="swiss-tag" class="mono" style="position:absolute; top:52px; right:48px; font-size:20px; font-weight:700; letter-spacing:0.12em; opacity:0.65;">SWISS EDITION</div>
+  </div>
+
+  <!-- Cinema Letterbox Bars & Spotlight Overlay -->
+  <div id="overlay-cinema">
+    <div id="cin-bar-top" style="position:absolute; top:0; left:0; right:0; height:118px; background:#000000;"></div>
+    <div id="cin-bar-bot" style="position:absolute; bottom:0; left:0; right:0; height:118px; background:#000000;"></div>
+    <div id="cin-spot" style="position:absolute; inset:-200px; background:radial-gradient(560px 560px at 50% 42%, rgba(224,159,62,0.18), transparent 68%); mix-blend-mode:screen;"></div>
+  </div>
+
+  <!-- ==================== SCENE 1: STROBE OPENER + LOCKUP ==================== -->
+  <section id="scene1" class="scene">
+    <div id="s1-strobe-wrap" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 60px;">
+      <div id="s1-giant-word" style="font-size:220px; font-weight:900; letter-spacing:-0.03em; line-height:1.05; text-align:center;">看片</div>
+    </div>
+
+    <div id="s1-collapse" style="position:absolute; inset:0; display:none; align-items:center; justify-content:center;">
+      <div id="s1-aura-pill" style="padding:18px 46px; border-radius:999px; font-size:38px; font-weight:800; letter-spacing:0.08em; color:#ffffff; white-space:nowrap;">有剧 · AI 短剧创作台</div>
+    </div>
+    <div id="s1-beam" style="position:absolute; left:-320px; right:-320px; top:50%; height:14px; margin-top:-7px; background:linear-gradient(90deg, transparent, var(--g1, #3b82f6), var(--g2, #a855f7), #ffffff, var(--g3, #ec4899), transparent); box-shadow:0 0 70px 22px rgba(168,85,247,0.75); opacity:0;"></div>
+
+    <div id="s1-lockup" style="position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding:0 64px; text-align:center;">
+      <div id="s1-subpill" style="padding:12px 30px; border-radius:999px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); font-size:28px; font-weight:600; letter-spacing:0.12em; margin-bottom:40px;">有剧 · AI 短剧创作台</div>
+      <div id="s1-punch" style="font-size:146px; font-weight:900; line-height:1.08; letter-spacing:-0.03em; white-space:nowrap;">一步<span class="grad-text">到位</span>。</div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 2: HERO REVEAL -> REAL WELCOME 3D ==================== -->
+  <section id="scene2" class="scene">
+    <canvas id="s2-aurora" width="1080" height="1920" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+
+    <div id="s2-director-stage" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 60px;">
+      <div id="s2-portrait-wrap" style="position:relative; width:620px; height:620px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="s2-director-canvas" width="620" height="620" style="width:620px; height:620px; display:block;"></canvas>
+        <div id="s2-vignette" style="position:absolute; inset:-4px; background:radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 44%, rgba(0,0,0,0.68) 64%, #000000 76%); pointer-events:none;"></div>
+        <div id="s2-scanline" style="position:absolute; left:70px; right:70px; top:0; height:5px; border-radius:99px; background:linear-gradient(90deg, transparent, var(--g1, #60a5fa), #ffffff, var(--g3, #ec4899), transparent); box-shadow:0 0 36px 10px rgba(96,165,250,0.85);"></div>
+      </div>
+
+      <div id="s2-text" style="margin-top:46px; text-align:center;">
+        <div id="s2-hero-title" class="grad-text" style="font-size:112px; font-weight:900; letter-spacing:-0.02em; line-height:1.12;">AI 导演</div>
+        <div id="s2-hero-sub" style="margin-top:20px; font-size:36px; font-weight:500; letter-spacing:0.14em; opacity:0.78;">为短剧编剧而生</div>
+      </div>
+    </div>
+
+    <div id="s2-real-stage" style="position:absolute; inset:0; opacity:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 48px;">
+      <div id="s2-real-head" style="text-align:center; margin-bottom:38px;">
+        <div id="s2-rw-title" class="grad-text" style="font-size:78px; font-weight:900; line-height:1.12; letter-spacing:-0.02em;">协同创作工作台</div>
+        <div id="s2-rw-sub" style="margin-top:12px; font-size:28px; opacity:0.76;">像素显影 · 八大能力一站直达</div>
+      </div>
+      <div id="s2-win" class="beam-shell" style="width:960px; height:640px;">
+        <div id="s2-beam" class="beam-spin"></div>
+        <div class="win-inner" style="background:#0b111d;">
+          <img id="s2-img" src="./defaults/ui_welcome_dark.png" alt="Welcome UI" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 50%;" />
+          <div id="s2-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent); transform:rotate(24deg); pointer-events:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-iris" style="position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:999px; background:#ffffff; transform:scale(0); z-index:40;"></div>
+  </section>
+
+  <!-- ==================== SCENE 3: GIANT METRIC -> REAL DOCS SCREEN STUDIO ZOOM ==================== -->
+  <section id="scene3" class="scene">
+    <div id="s3-camera" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div id="s3-hero" style="position:absolute; left:0; right:0; top:34%; text-align:center; padding:0 64px;">
+        <div id="s3-num" style="font-size:270px; font-weight:900; line-height:0.95; letter-spacing:-0.05em;">12<span class="grad-text" style="font-size:220px;">×</span></div>
+        <div id="s3-sub" style="margin-top:26px; font-size:46px; font-weight:800; letter-spacing:-0.01em;">并行看片 · 自动成稿</div>
+      </div>
+
+      <div id="s3-bars" style="position:absolute; left:110px; right:110px; top:48%; display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; opacity:0;"></div>
+
+      <div id="s3-win-wrap" style="position:absolute; left:48px; right:48px; top:30%; display:flex; flex-direction:column; align-items:center; opacity:0;">
+        <div id="s3-win" class="beam-shell" style="width:960px; height:640px;">
+          <div id="s3-beam" class="beam-spin"></div>
+          <div class="win-inner" style="background:#ffffff;">
+            <img id="s3-img" src="./defaults/ui_docs_light.png" alt="Docs Editor" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:68% 42%;" />
+            <div id="s3-sheen" style="position:absolute; top:-220px; left:-320px; width:260px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.68), transparent); transform:rotate(24deg); pointer-events:none;"></div>
+          </div>
+        </div>
+        <div id="s3-deliver-pill" style="margin-top:36px; display:inline-flex; align-items:center; gap:14px; padding:16px 34px; border-radius:999px; color:#ffffff; font-size:26px; font-weight:800;">
+          标准分场剧本 · Word 一键交付 ✓
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 4: BENTO GRID -> REAL BREAKDOWN 3D ==================== -->
+  <section id="scene4" class="scene">
+    <div id="s4-header" style="position:absolute; top:146px; left:68px; right:68px; display:flex; align-items:baseline; justify-content:space-between;">
+      <div style="display:flex; align-items:baseline; gap:16px;">
+        <span class="grad-text" style="font-size:120px; font-weight:900; line-height:0.95;">7</span>
+        <span id="s4-title-text" style="font-size:68px; font-weight:900; letter-spacing:-0.03em;">项剧本拆解</span>
+      </div>
+      <span id="s4-sub-text" style="font-size:26px; font-weight:600; opacity:0.65;">结构直出</span>
+    </div>
+
+    <div id="s4-bento" style="position:absolute; top:340px; left:64px; right:64px; bottom:160px; display:grid; gap:20px;"></div>
+
+    <div id="s4-real-wrap" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:120px 48px 40px; opacity:0; z-index:20;">
+      <div id="s4-real-win" class="beam-shell" style="width:960px; height:640px;">
+        <div id="s4-beam" class="beam-spin"></div>
+        <div class="win-inner" style="background:#ffffff;">
+          <img id="s4-real-img" src="./defaults/ui_breakdown_light.png" alt="Breakdown UI" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:66% 58%;" />
+          <div id="s4-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent); transform:rotate(24deg); pointer-events:none;"></div>
+        </div>
+      </div>
+      <div id="s4-real-cap" style="margin-top:28px; text-align:center; font-size:28px; font-weight:700; opacity:0.78;">真实工作台 · 一眼看透大纲、框架、主支线与事件表</div>
+    </div>
+
+    <div id="s4-black-curtain" style="position:absolute; left:64px; right:64px; bottom:160px; height:220px; border-radius:36px; background:#000000; opacity:0; z-index:45;"></div>
+  </section>
+
+  <!-- ==================== SCENE 5: LOCALIZATION + 3-TO-1 FUSION ==================== -->
+  <section id="scene5" class="scene">
+    <div id="s5-bg-glow" style="position:absolute; inset:0; background:radial-gradient(680px 680px at 50% 54%, rgba(122,78,244,0.18), transparent 70%);"></div>
+
+    <div id="s5-header" style="position:absolute; top:160px; left:64px; right:64px; text-align:center;">
+      <div id="s5-title" style="font-size:80px; font-weight:900; letter-spacing:-0.03em; line-height:1.1;">本土化重构</div>
+      <div id="s5-sub" style="margin-top:16px; font-size:30px; font-weight:500; opacity:0.72;">地道出海，拒绝机翻</div>
+    </div>
+
+    <div id="s5-loc-stage" style="position:absolute; inset:280px 72px 140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:44px;">
+      <div id="s5-cn-card" style="width:100%; max-width:920px; border-radius:34px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); padding:44px 40px; text-align:center;">
+        <div class="mono" style="font-size:20px; opacity:0.65; letter-spacing:0.16em; margin-bottom:14px;">SOURCE TROPE</div>
+        <div id="s5-cn-text" style="font-size:62px; font-weight:900;">豪门退婚</div>
+      </div>
+
+      <div style="position:relative; width:8px; height:104px; border-radius:99px; background:rgba(255,255,255,0.14); overflow:hidden;">
+        <div id="s5-beam-dot" style="position:absolute; left:-4px; width:16px; height:48px; border-radius:99px; background:linear-gradient(180deg, var(--g1, #3b82f6), var(--g3, #ec4899)); box-shadow:0 0 24px #a855f7;"></div>
+      </div>
+
+      <div id="s5-en-card" style="width:100%; max-width:920px; border-radius:34px; border:1.5px solid rgba(168,85,247,0.5); background:linear-gradient(135deg, rgba(40,120,240,0.24), rgba(236,72,153,0.18)); padding:46px 40px; text-align:center;">
+        <div class="mono" style="font-size:20px; opacity:0.8; letter-spacing:0.16em; margin-bottom:14px;">TARGET MARKET</div>
+        <div id="s5-en-text" style="font-size:56px; font-weight:900;">Prenup Fallout</div>
+      </div>
+    </div>
+
+    <div id="s5-rew-stage" style="position:absolute; inset:320px 64px 120px; display:flex; align-items:center; justify-content:center; opacity:0;">
+      <div id="s5-cards-wrap" style="position:relative; width:952px; height:480px;"></div>
+      <div id="s5-shockwave" style="position:absolute; left:50%; top:50%; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:999px; border:4px solid #ffffff; opacity:0;"></div>
+      <div id="s5-fused-card" style="position:absolute; width:800px; max-width:90%; height:410px; border-radius:40px; background:linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03)); border:2px solid rgba(255,255,255,0.55); box-shadow:0 34px 100px rgba(122,78,244,0.45); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; opacity:0;">
+        <div id="s5-fused-badge" style="padding:10px 26px; border-radius:999px; font-size:23px; font-weight:800; color:#fff; margin-bottom:24px;">三版精华 · 融合锁定</div>
+        <div id="s5-fused-title" style="font-size:62px; font-weight:900; color:#ffffff; line-height:1.18;">爆款仿写正文</div>
+        <div style="margin-top:16px; font-size:30px; color:#c4b5fd; font-weight:600;">已成稿 ✓</div>
+      </div>
+    </div>
+
+    <div id="s5-flash" style="position:absolute; inset:0; background:#ffffff; opacity:0; z-index:45;"></div>
+  </section>
+
+  <!-- ==================== SCENE 6: REAL WORKBENCH & REAL CHAT ROOM MONTAGE ==================== -->
+  <section id="scene6" class="scene">
+    <div id="s6-stage" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 48px; text-align:center;">
+      <div id="s6-title" style="font-size:106px; font-weight:900; letter-spacing:-0.03em; line-height:1.08; margin-bottom:44px;">全链路工作台</div>
+
+      <div id="s6-start-wrap" class="beam-shell" style="display:none; width:960px; height:640px;">
+        <div class="win-inner" style="background:#ffffff;">
+          <img id="s6-start-img" src="./defaults/ui_start_light.png" alt="Workbench Home" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:88% 48%;" />
+        </div>
+      </div>
+
+      <div id="s6-ai-wrap" style="display:none; padding:44px 52px; border-radius:40px; background:linear-gradient(135deg, rgba(40,120,240,0.24), rgba(236,72,153,0.22)); border:1.5px solid rgba(168,85,247,0.55); box-shadow:0 28px 80px rgba(122,78,244,0.35);">
+        <div id="s6-ai-text" style="font-size:44px; font-weight:800; color:#ffffff;">台词张力，瞬间拉满</div>
+      </div>
+
+      <div id="s6-room-wrap" style="display:none; flex-direction:column; align-items:center;">
+        <div id="s6-room-win" class="beam-shell" style="width:960px; height:640px;">
+          <div class="win-inner" style="background:#0b111d;">
+            <img id="s6-room-img" src="./defaults/ui_room_dark.png" alt="Chat Room" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:52% 48%;" />
+          </div>
+        </div>
+        <div id="s6-room-pill" style="margin-top:32px; display:inline-flex; align-items:center; gap:12px; padding:14px 32px; border-radius:999px; background:#dcfce7; color:#15803d; font-size:26px; font-weight:800;">● 实时协作 · 全团队同步</div>
+      </div>
+    </div>
+    <div id="s6-iris" style="position:absolute; inset:0; background:#000000; opacity:0; z-index:45;"></div>
+  </section>
+
+  <!-- ==================== SCENE 7: BRAND FINALE ==================== -->
+  <section id="scene7" class="scene">
+    <canvas id="s7-aurora" width="1080" height="1920" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 72px; text-align:center;">
+      <div id="s7-logo-box" style="position:relative; width:236px; height:236px; border-radius:56px; padding:14px; background:linear-gradient(145deg, rgba(255,255,255,0.20), rgba(255,255,255,0.03)); border:1px solid rgba(255,255,255,0.24); box-shadow:0 36px 110px rgba(122,78,244,0.45); display:flex; align-items:center; justify-content:center; overflow:hidden; margin-top:-40px;">
+        <img id="s7-logo-img" src="./defaults/brand-icon.webp" alt="Logo" style="width:206px; height:206px; border-radius:44px; object-fit:cover;" />
+        <div id="s7-sheen" style="position:absolute; top:-80px; left:-220px; width:120px; height:420px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); transform:rotate(25deg); pointer-events:none;"></div>
+      </div>
+
+      <div id="s7-brand" style="margin-top:48px; font-size:150px; font-weight:900; letter-spacing:0.04em; line-height:1;">有剧</div>
+      <div id="s7-sub" class="grad-text" style="margin-top:26px; font-size:48px; font-weight:800; letter-spacing:0.06em;">AI 短剧创作台</div>
+      <div id="s7-tag" style="margin-top:42px; font-size:36px; font-weight:500; letter-spacing:0.12em; opacity:0.74;">好剧本，更进一步。</div>
+    </div>
+
+    <div id="s7-fadeout" style="position:absolute; inset:0; background:#000000; opacity:0; pointer-events:none;"></div>
+  </section>
+
+  <!-- ==================== GLOBAL CURSOR LAYER ==================== -->
+  <div id="cursor-layer" style="position:absolute; inset:0; pointer-events:none; z-index:90;">
+    <div id="cursor-ripple" style="position:absolute; width:96px; height:96px; margin:-48px 0 0 -48px; border-radius:999px; border:4px solid #d94e2a; opacity:0; transform:scale(0.2);"></div>
+    <svg id="cursor-svg" width="54" height="54" viewBox="0 0 32 32" style="position:absolute; left:0; top:0; opacity:0; filter:drop-shadow(0 8px 18px rgba(15,23,42,0.42));">
+      <path d="M5 3 L26 14 L16 17 L13 27 Z" fill="#ffffff" stroke="#09090b" stroke-width="2.4" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <div class="grain"></div>
+</div>
+
+<script src="./engine.js"></script>
+</body>
+</html>

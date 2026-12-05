@@ -1,0 +1,16 @@
+[Unit]
+Description=Branch #6 Promo Studio Workbench (有剧 · 视觉大片工坊)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/branch6-promo-studio
+Environment=PROMO_HOST=127.0.0.1
+Environment=PROMO_PORT=18498
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/branch6-promo-studio/.venv/bin/uvicorn server:app --host 127.0.0.1 --port 18498
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

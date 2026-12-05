@@ -1,0 +1,15 @@
+[project]
+name = "promo-studio"
+version = "0.1.0"
+description = "Youju Promo Studio Workbench: multi-style Apple/Linear/Swiss/Framer/Cinema/Jitter promo generator"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-multipart>=0.0.12",
+    "playwright>=1.49.0",
+    "pillow>=11.0.0",
+    "numpy>=2.1.0",
+    "scipy>=1.14.0",
+    "httpx>=0.28.0",
+]

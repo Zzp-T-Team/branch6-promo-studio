@@ -1,0 +1,201 @@
+{
+  "version": "1.0",
+  "styles": [
+    {
+      "id": "apple-keynote",
+      "name": "苹果发布会 · 极简黑白",
+      "english_name": "Apple Keynote",
+      "tagline": "黑白强反差 · 雕塑级大字 · Screen Studio 光标推镜",
+      "bpm": 128,
+      "duration_sec": 26.25,
+      "audio_profile": "minimal_tech",
+      "tokens": {
+        "bg_dark": "#000000",
+        "bg_light": "#ffffff",
+        "text_dark": "#ffffff",
+        "text_light": "#09090b",
+        "accent": "#d94e2a",
+        "grad_start": "#3b82f6",
+        "grad_mid": "#8b5cf6",
+        "grad_end": "#ec4899",
+        "font_mode": "sans",
+        "chrome": "apple-glass"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是 Apple Keynote 级品牌视觉导演。为产品【{product_name}】策划一支 26 秒 9:16 竖屏发布会短片（128 BPM，14 小节）。\n规则：\n1. 全片零网址、零手机号、零第三方平台敏感词，每屏只保留 1 个视觉焦点与 2–8 字巨型主标题。\n2. 前 2 秒用黑白频闪强卡点（4 个动词，每拍反色撞入），第 3 秒极光横扫落字。\n3. 真实产品截图放入无边框苹果玻璃悬浮窗，配合 Screen Studio 光标滑入点击与 1.68× 微距缩放。\n4. 用纯黑卡片全屏展开作为转场，后半段加入三卡碰撞冲击波合一片段，结尾纯黑画布加 Logo 高光扫光定格。",
+        "motion_code_prompt": "基于 60fps 确定性时间轴 window.renderAt(frame, fps) 编写纯 HTML5/SVG/Canvas 动效：\n- 禁止使用 CSS @keyframes 或 transition，全部位移、缩放、clip-path、SVG stroke-dashoffset 与 Canvas 极光网格由 t = frame/fps 数学插值驱动。\n- 使用指数衰减弹簧 springOut(t) 与三次贝塞尔缓动。\n- 黑白交替切幕使用圆环 Iris Wipe 与卡片全屏放大转场。\n- 真实 UI 截图需施加 perspective(1600px) rotateX/rotateY 轻微 3D 轨道与斜向高光扫光。",
+        "visual_qa_checklist": "1. 检查所有文字无换行断词、无裁切，安全边距 >= 64px。\n2. 确认无任何 URL、域名、微信号、平台名残留。\n3. 确认黑白切换帧无灰蒙过渡残留，Bento 淡出后不与上层浮窗文字重叠。\n4. 确认 Screen Studio 光标精确点击到真实 UI 的导出/核心按钮并触发波纹。"
+      }
+    },
+    {
+      "id": "linear-obsidian",
+      "name": "Linear / Vercel · 深空精密玻璃",
+      "english_name": "Linear Obsidian",
+      "tagline": "深空工程网格 · 流光边框 · 极客 3D 透视视窗",
+      "bpm": 122,
+      "duration_sec": 27.54,
+      "audio_profile": "obsidian_pulse",
+      "tokens": {
+        "bg_dark": "#05070e",
+        "bg_light": "#0b1020",
+        "text_dark": "#f8fafc",
+        "text_light": "#e2e8f0",
+        "accent": "#38bdf8",
+        "grad_start": "#38bdf8",
+        "grad_mid": "#6366f1",
+        "grad_end": "#a855f7",
+        "font_mode": "sans",
+        "chrome": "linear-beam"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是 Linear / Vercel 风格的软件产品片导演。为【{product_name}】打造 27.5 秒深色精密工程美学宣传片（122 BPM）。\n规则：\n1. 全片沉浸在 #05070e 深空黑底与 1px 极淡工程坐标网格中，辅以左上角极小等宽状态标识（如 SYSTEM // 01）。\n2. 界面卡片采用旋转圆锥渐变流光边框（Border Beam）与 1px 高光描边。\n3. 真实产品截图在 3D 空间内缓慢轨道平移与局部放大，配合精准光标与脉冲路径连线，呈现极致的「丝滑、精密、零延迟」高级感。",
+        "motion_code_prompt": "在确定性渲染器中启用 Linear 工程视觉层：\n- 叠加 54px 细线工程网格 + 动态旋转 conic-gradient Border Beam。\n- 所有主标使用冷银白到冰蓝渐变；数据指标使用等宽字体递增跳动。\n- 3D 视窗采用 perspective(1600px) rotateX(10deg->2deg) rotateY(-14deg->4deg) 长滑轨推镜，绝不用廉价弹跳。",
+        "visual_qa_checklist": "1. 深空网格透明度控制在 6%–8%，不可喧宾夺主。\n2. 旋转流光边框平滑无接缝。\n3. 浅色截图在深色画布中边缘加微弱暗角与高光内描边，避免刺眼生硬。"
+      }
+    },
+    {
+      "id": "swiss-kinetic",
+      "name": "瑞士国际主义 · 平面快闪",
+      "english_name": "Swiss Kinetic",
+      "tagline": "米白纸感 × 国际朱红 × 硬朗网格遮罩排版",
+      "bpm": 132,
+      "duration_sec": 25.45,
+      "audio_profile": "swiss_perc",
+      "tokens": {
+        "bg_dark": "#0c0c0c",
+        "bg_light": "#f4f1ea",
+        "text_dark": "#f4f1ea",
+        "text_light": "#0c0c0c",
+        "accent": "#e63926",
+        "grad_start": "#e63926",
+        "grad_mid": "#f4f1ea",
+        "grad_end": "#ff6b57",
+        "font_mode": "sans",
+        "chrome": "swiss-grid"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是瑞士国际主义平面动效设计师（参考 Pentagram / Dia Studio）。为【{product_name}】制作 25.5 秒快节奏排版海报短片（132 BPM）。\n规则：\n1. 核心三色：暖白纸感 #f4f1ea、国际朱红 #e63926、纯粹炭黑 #0c0c0c。\n2. 用 1.5px 实线分割画布成严格瑞士网格，大号索引数字（01 / 02 / 03）与超大粗体中文通过硬边矩形遮罩（clip-path）干脆切出。\n3. 真实界面去掉花哨光晕，采用锐利直角或极小圆角配高对比黑框海报裁切，节奏果断利落。",
+        "motion_code_prompt": "编写瑞士排版动效逻辑：\n- 转场多用水平/垂直硬边矩形 Wipe 与网格线伸展动画。\n- 文字进场用 translateY(110%->0) 配合 overflow:hidden 遮罩切出，不用模糊渐隐。\n- 强调色块只用高饱和朱红 #e63926，制造极强的平面设计张力。",
+        "visual_qa_checklist": "1. 网格分割线对齐严格，文字与线条留足呼吸内边距。\n2. 遮罩切出时不可出现半截残影。\n3. 朱红色块上的白字对比度清晰锐利。"
+      }
+    },
+    {
+      "id": "framer-aurora",
+      "name": "Framer / Raycast · 液态极光 3D",
+      "english_name": "Framer Aurora",
+      "tagline": "多色液态极光 · 磨砂玻璃 · 弹簧粒子碰撞",
+      "bpm": 126,
+      "duration_sec": 26.67,
+      "audio_profile": "aurora_arp",
+      "tokens": {
+        "bg_dark": "#090714",
+        "bg_light": "#f6f5ff",
+        "text_dark": "#ffffff",
+        "text_light": "#141029",
+        "accent": "#7c3aed",
+        "grad_start": "#2563eb",
+        "grad_mid": "#9333ea",
+        "grad_end": "#f43f5e",
+        "font_mode": "sans",
+        "chrome": "aurora-glass"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是 Framer / Raycast 发布片视觉总监。为【{product_name}】打造 26.6 秒「液态极光 × 灵动交互」宣传片（126 BPM）。\n规则：\n1. Canvas 实时绘制蓝/紫/品红三色丝绸状流动极光，配合高圆角（36px）磨砂质感浮窗。\n2. 每个组件进场都有明显的过冲回弹弹簧物理感（Spring Physics），配合斜向 24° 镜面高光扫光。\n3. 核心能力采用三卡扇形展开后高速碰撞融合成主卡片并激起极光冲击波环，视觉爽感极强。",
+        "motion_code_prompt": "编写液态极光引擎：\n- 每帧用 Canvas 径向渐变混合绘制 3 团正弦轨道漂移的极光云团。\n- 卡片使用 springOut(t) 过冲回弹 + 24° 高光 Sweep。\n- 碰撞融合阶段精确计算三卡向中心加速合拢并在撞击帧触发白/紫冲击波圆环扩张。",
+        "visual_qa_checklist": "1. 极光色彩饱和但文字区域保持足够暗/亮对比度。\n2. 卡片碰撞帧与冲击波圆环中心对齐。\n3. 斜向扫光边界自然不生硬。"
+      }
+    },
+    {
+      "id": "cinema-teaser",
+      "name": "电影级预告 · 宽银幕光影",
+      "english_name": "Cinema Teaser",
+      "tagline": "2.39:1 电影遮幅 · 宋体戏剧标题 · 聚光灯推镜",
+      "bpm": 104,
+      "duration_sec": 27.69,
+      "audio_profile": "cinema_swell",
+      "tokens": {
+        "bg_dark": "#060608",
+        "bg_light": "#121216",
+        "text_dark": "#f5efe6",
+        "text_light": "#f5efe6",
+        "accent": "#e09f3e",
+        "grad_start": "#f5d08a",
+        "grad_mid": "#e09f3e",
+        "grad_end": "#d94e2a",
+        "font_mode": "serif",
+        "chrome": "cinema-scope"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是 A24 / 苹果电影级产品预告片导演。为【{product_name}】策划 27.7 秒宽银幕戏剧感预告片（104 BPM）。\n规则：\n1. 全程保留电影上下黑边遮幅（Cinema Letterbox）与胶片颗粒感，主标题使用典雅宋体（Noto Serif CJK SC）配暖香槟金渐层光效。\n2. 节奏沉稳有压迫感：缓慢推进的聚光灯束、渐亮的核心人物/界面特写、低沉 Sub-Boom 转场重音。\n3. 真实软件画面如银幕投影般在暗场光束中浮现，适合品牌大片感与故事化宣发。",
+        "motion_code_prompt": "实现电影银幕动效层：\n- 顶部与底部叠加电影级遮幅框 + 缓慢横扫的暖金聚光灯束（Spotlight）。\n- 标题使用宽字距（letter-spacing: 0.14em）配合慢速推镜 scale(0.94->1.06)。\n- 转场采用深黑压暗 Cross-Fade 与光束扫屏。",
+        "visual_qa_checklist": "1. 上下电影遮幅不可遮挡标题或截图核心内容。\n2. 宋体字重与暖金色在高对比暗底上清晰可读。\n3. 镜头推进平滑稳重，无高频闪烁。"
+      }
+    },
+    {
+      "id": "jitter-pop",
+      "name": "Jitter / 社媒高能 · 撞色卡点",
+      "english_name": "Jitter Pop",
+      "tagline": "高饱和电光蓝 × 荧光黄 · 气泡标签狂飙",
+      "bpm": 136,
+      "duration_sec": 24.71,
+      "audio_profile": "jitter_pop",
+      "tokens": {
+        "bg_dark": "#1d4ed8",
+        "bg_light": "#ffffff",
+        "text_dark": "#ffffff",
+        "text_light": "#09090b",
+        "accent": "#facc15",
+        "grad_start": "#facc15",
+        "grad_mid": "#f43f5e",
+        "grad_end": "#38bdf8",
+        "font_mode": "sans",
+        "chrome": "jitter-pop"
+      },
+      "prompts": {
+        "creative_director_prompt": "你是 X / 小红书高转化社媒动效大师（Jitter 风格）。为【{product_name}】打造 24.7 秒高能量撞色卡点短片（136 BPM）。\n规则：\n1. 拒绝沉闷黑灰！采用纯白 × 电光蓝 #1d4ed8 × 柠檬黄 #facc15 × 珊瑚红 #f43f5e 的高饱和多巴胺撞色切换。\n2. 大量运用药丸气泡标签（Pill Badges）弹性弹出、微倾斜矢量卡片、超快 1 拍 1 切的视觉冲击，前 2 秒必抓眼球。\n3. 真实产品界面配醒目彩色描边与夸张动态光标点击，极适合社媒信息流投放。",
+        "motion_code_prompt": "编写 Jitter 高能节奏引擎：\n- 136 BPM 超快节奏，每拍配合弹性 overshoot 缩放与轻微 ±3° 倾斜动势。\n- 使用高亮色块胶囊标签与圆润大字体。\n- 界面展示加入强对比亮黄/电光蓝高亮框与快节奏弹出气泡。",
+        "visual_qa_checklist": "1. 高饱和撞色背景上的文字必须保持最高对比度（深字配亮黄/白，白字配深蓝）。\n2. 倾斜卡片四角不裁出安全区。\n3. 136 BPM 快速切换每幕仍保持信息清晰。"
+      }
+    }
+  ],
+  "default_storyboard": {
+    "brand_name": "有剧",
+    "brand_subtitle": "AI 短剧创作台",
+    "tagline": "好剧本，更进一步。",
+    "strobe_words": ["看片", "拆剧", "改写", "仿写"],
+    "opener_punchline": "一步到位。",
+    "hero_title": "AI 导演",
+    "hero_sub": "为短剧编剧而生",
+    "real_welcome_title": "协同创作工作台",
+    "real_welcome_sub": "像素显影 · 八大能力一站直达",
+    "metric_number": "12×",
+    "metric_label": "并行看片 · 自动成稿",
+    "deliver_pill": "标准分场剧本 · Word 一键交付 ✓",
+    "bento_title": "项剧本拆解",
+    "bento_sub": "结构直出",
+    "bento_items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"],
+    "bento_exit": "直通出海改编 →",
+    "contrast_title": "本土化重构",
+    "contrast_sub": "地道出海，拒绝机翻",
+    "contrast_pairs": [
+      { "from": "豪门退婚", "to": "Prenup Fallout" },
+      { "from": "隐姓继承人", "to": "Undercover Heir" }
+    ],
+    "fusion_title": "三版抽卡 · 合一成稿",
+    "fusion_sub": "锁定精华脉络 · 自动融合出稿",
+    "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"],
+    "fusion_result": "爆款仿写正文",
+    "montage_beats": ["全链路工作台", "AI 润色", "团队共创"],
+    "montage_ai_line": "台词张力，瞬间拉满",
+    "montage_room_pill": "实时协作 · 全团队同步",
+    "assets": {
+      "brand_logo": "./defaults/brand-icon.webp",
+      "hero_image": "./defaults/ai-director-bust.webp",
+      "ui_welcome": "./defaults/ui_welcome_dark.png",
+      "ui_docs": "./defaults/ui_docs_light.png",
+      "ui_breakdown": "./defaults/ui_breakdown_light.png",
+      "ui_start": "./defaults/ui_start_light.png",
+      "ui_room": "./defaults/ui_room_dark.png"
+    }
+  }
+}
