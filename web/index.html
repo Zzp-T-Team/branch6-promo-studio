@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>有剧 · 视觉大片工坊 (Promo Studio)</title>
+  <title>有剧 · 视觉大片工坊 v4 (Promo Studio)</title>
   <style>
     :root {
-      --bg: #080a10;
-      --panel: #0e121c;
-      --card: #141a28;
+      --bg: #07090f;
+      --panel: #0d111b;
+      --card: #131927;
+      --card-hi: #192235;
       --border: rgba(255, 255, 255, 0.09);
-      --border-hi: rgba(255, 255, 255, 0.20);
+      --border-hi: rgba(255, 255, 255, 0.22);
       --text: #f4f6fb;
       --muted: #94a3b8;
       --brand: #d94e2a;
       --accent: #3b82f6;
       --purple: #8b5cf6;
       --green: #22c55e;
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -32,7 +34,7 @@
 
     .app {
       display: grid;
-      grid-template-rows: 56px 1fr;
+      grid-template-rows: 58px 1fr;
       height: 100vh;
     }
 
@@ -42,9 +44,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 14px;
-      background: rgba(14, 18, 28, 0.92);
+      background: rgba(12, 16, 26, 0.94);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       gap: 10px;
+      z-index: 30;
     }
     .brand {
       display: flex;
@@ -54,20 +58,19 @@
       font-size: 14px;
       letter-spacing: -0.01em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .brand img { width: 26px; height: 26px; border-radius: 7px; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); }
     .pill-tag {
-      font-size: 11px;
-      padding: 2px 8px;
+      font-size: 10.5px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(139, 92, 246, 0.16);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #c4b5fd;
-      font-weight: 600;
+      background: linear-gradient(95deg, rgba(59,130,246,0.22), rgba(168,85,247,0.22));
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      color: #ddd6fe;
+      font-weight: 700;
     }
-    @media (max-width: 1520px) {
-      .pill-tag { display: none; }
-    }
+    @media (max-width: 1560px) { .pill-tag { display: none; } }
 
     .top-controls {
       display: flex;
@@ -75,7 +78,9 @@
       gap: 6px;
       flex-wrap: nowrap;
       overflow-x: auto;
+      scrollbar-width: none;
     }
+    .top-controls::-webkit-scrollbar { display: none; }
 
     .seg {
       display: inline-flex;
@@ -95,9 +100,10 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: .14s;
     }
     .seg button.active {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.13);
       color: #fff;
     }
 
@@ -116,49 +122,77 @@
       transition: 0.15s;
       white-space: nowrap;
       flex-shrink: 0;
+      font-family: inherit;
     }
-    .btn:hover { background: #1c2436; }
+    .btn:hover { background: var(--card-hi); }
     .btn-primary {
-      background: var(--brand);
+      background: linear-gradient(135deg, #d94e2a, #e8633f);
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 6px 20px rgba(217, 78, 42, 0.35);
+      box-shadow: 0 6px 20px rgba(217, 78, 42, 0.34);
     }
-    .btn-primary:hover { background: #e05a37; }
+    .btn-primary:hover { filter: brightness(1.06); }
     .btn-ai {
       background: linear-gradient(95deg, #2563eb, #7c3aed);
-      border-color: transparent;
+      border-color: rgba(167,139,250,0.4);
       color: #fff;
     }
-    .btn-ok {
-      border-color: rgba(34,197,94,0.4);
-      background: rgba(34,197,94,0.12);
-      color: #86efac;
-    }
-    .btn-warn {
-      border-color: rgba(245,158,11,0.5);
-      background: rgba(245,158,11,0.15);
-      color: #fcd34d;
+    .btn-ai:hover { filter: brightness(1.08); }
+    .btn-ok { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.12); color: #86efac; }
+    .btn-warn { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .btn-gold {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(217,119,6,0.14));
+      color: #fde68a;
     }
 
-    select, input[type="text"], textarea {
-      background: #0a0d15;
+    .agy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #cbd5e1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .agy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .agy-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    @media (max-width: 1380px) {
+      .agy-pill .agy-txt-long { display: none; }
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], textarea {
+      background: #090c14;
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 7px 10px;
       font-size: 12px;
       font-family: inherit;
       outline: none;
+      width: 100%;
     }
-    select:focus, input[type="text"]:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+    input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.14); }
+    .mono { font-family: "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     /* Main 3-Column Workspace */
     .workspace {
       display: grid;
-      grid-template-columns: 290px 1fr 370px;
+      grid-template-columns: 300px 1fr 390px;
       height: calc(100vh - 58px);
       overflow: hidden;
     }
@@ -169,20 +203,41 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-height: 0;
     }
     .col-right {
       border-right: 0;
       border-left: 1px solid var(--border);
     }
     .panel-head {
-      padding: 13px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 700;
       font-size: 13px;
+      flex-shrink: 0;
     }
+    .filter-strip {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px 0;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .f-chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-chip.active { background: rgba(255,255,255,0.12); color: #fff; border-color: var(--border-hi); }
+
     .panel-body {
       flex: 1;
       overflow-y: auto;
@@ -190,6 +245,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-height: 0;
     }
 
     /* Style Cards */
@@ -197,31 +253,42 @@
       border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--card);
-      padding: 12px;
+      padding: 11px 12px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.16s;
+      position: relative;
+      overflow: hidden;
     }
-    .style-card:hover { border-color: var(--border-hi); }
+    .style-card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
     .style-card.active {
       border-color: var(--brand);
-      background: linear-gradient(180deg, rgba(217,78,42,0.12), rgba(20,26,40,0.95));
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      background: linear-gradient(180deg, rgba(217,78,42,0.14), rgba(20,26,40,0.96));
+      box-shadow: 0 10px 26px rgba(0,0,0,0.38);
     }
-    .swatch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+    .style-grad-bar {
+      height: 4px;
+      border-radius: 99px;
+      margin-bottom: 9px;
     }
+    .swatch-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .swatches { display: flex; gap: 5px; }
-    .swatches span { width: 14px; height: 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.22); }
-    .style-title { font-weight: 800; font-size: 13.5px; }
-    .style-sub { color: var(--muted); font-size: 11.5px; margin-top: 4px; line-height: 1.45; }
+    .swatches span { width: 13px; height: 13px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.22); }
+    .style-title { font-weight: 800; font-size: 13px; }
+    .style-sub { color: var(--muted); font-size: 11px; margin-top: 4px; line-height: 1.42; }
+    .style-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .style-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: #cbd5e1;
+    }
     .style-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 10px;
+      margin-top: 9px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
     }
@@ -229,21 +296,23 @@
       background: transparent;
       border: 0;
       color: #93c5fd;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
     .mini-link:hover { text-decoration: underline; }
 
     /* Center Stage */
     .col-center {
-      background: radial-gradient(circle at 50% 42%, #131928 0%, #07090e 72%);
+      background: radial-gradient(circle at 50% 40%, #141c2f 0%, #07090f 74%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
+      padding: 12px 18px;
       overflow: hidden;
+      min-width: 0;
     }
     .stage-box {
       flex: 1;
@@ -256,47 +325,32 @@
     .iframe-shell {
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 28px 80px rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.68);
       background: #000;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    #player-frame {
-      border: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #player-frame { border: 0; width: 100%; height: 100%; display: block; }
 
     .transport {
       width: 100%;
-      max-width: 760px;
-      background: rgba(14, 18, 28, 0.92);
+      max-width: 780px;
+      background: rgba(13, 18, 28, 0.92);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       margin-top: 10px;
+      flex-shrink: 0;
     }
-    .transport-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--brand);
-      cursor: pointer;
-    }
-    .scene-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .transport-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--brand); cursor: pointer; }
+    .scene-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .scene-pill {
       border: 1px solid var(--border);
       background: var(--card);
@@ -308,21 +362,24 @@
     }
     .scene-pill:hover { color: #fff; border-color: var(--border-hi); }
 
-    /* Right Tabs */
+    /* Right Tabs (4 Tabs) */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .tab-btn {
       border: 0;
       background: transparent;
       color: var(--muted);
-      padding: 12px 6px;
-      font-size: 12.5px;
+      padding: 11px 4px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      font-family: inherit;
     }
     .tab-btn.active {
       color: #fff;
@@ -330,20 +387,62 @@
       background: rgba(255,255,255,0.03);
     }
 
-    .field {
+    /* FX Module Cards */
+    .fx-section {
+      padding: 11px;
+      border-radius: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 9px;
     }
-    .field label {
+    .fx-title { font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; }
+    .fx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .fx-card {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(9,13,22,0.75);
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: .14s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .fx-card:hover { border-color: var(--border-hi); background: rgba(22,30,48,0.85); }
+    .fx-card.active {
+      border-color: #60a5fa;
+      background: linear-gradient(135deg, rgba(59,130,246,0.20), rgba(168,85,247,0.16));
+      box-shadow: 0 0 0 1px rgba(96,165,250,0.28);
+    }
+    .fx-chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fx-chip {
+      border: 1px solid var(--border);
+      background: rgba(9,13,22,0.8);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
     }
+    .fx-chip.active {
+      border-color: var(--brand);
+      background: rgba(217,78,42,0.20);
+      color: #fff;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 600; color: var(--muted); }
     .dropzone {
       border: 1.5px dashed rgba(255,255,255,0.20);
       border-radius: 12px;
-      padding: 16px 12px;
+      padding: 15px 12px;
       text-align: center;
       color: var(--muted);
       cursor: pointer;
@@ -361,23 +460,12 @@
       border-radius: 11px;
       padding: 8px 10px;
     }
-    .slot-thumb {
-      width: 46px;
-      height: 36px;
-      border-radius: 7px;
-      object-fit: cover;
-      background: #000;
-      border: 1px solid var(--border);
-    }
+    .slot-thumb { width: 46px; height: 36px; border-radius: 7px; object-fit: cover; background: #000; border: 1px solid var(--border); }
     .slot-info { flex: 1; min-width: 0; }
     .slot-name { font-size: 12px; font-weight: 700; }
     .slot-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .asset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+    .asset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .asset-item {
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -388,13 +476,7 @@
       flex-direction: column;
       gap: 6px;
     }
-    .asset-item img {
-      width: 100%;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #000;
-    }
+    .asset-item img { width: 100%; height: 74px; object-fit: cover; border-radius: 6px; background: #000; }
 
     .render-card {
       border-radius: 12px;
@@ -405,23 +487,15 @@
       flex-direction: column;
       gap: 8px;
     }
-    .pbar {
-      height: 6px;
-      border-radius: 99px;
-      background: rgba(255,255,255,0.09);
-      overflow: hidden;
-    }
-    .pbar > div {
-      height: 100%;
-      background: linear-gradient(90deg, #3b82f6, #d94e2a);
-      transition: width 0.25s;
-    }
+    .pbar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.09); overflow: hidden; }
+    .pbar > div { height: 100%; background: linear-gradient(90deg, #3b82f6, #d94e2a); transition: width 0.25s; }
 
     /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -439,23 +513,23 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 32px 90px rgba(0,0,0,0.75);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.78);
     }
     .modal-head {
-      padding: 15px 20px;
+      padding: 14px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14.5px;
     }
     .modal-body {
       padding: 18px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .modal-foot {
       padding: 12px 20px;
@@ -464,6 +538,44 @@
       justify-content: flex-end;
       gap: 10px;
     }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-tab.active { background: rgba(255,255,255,0.12); color: #fff; }
+    .err-banner {
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(239,68,68,0.14);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #fca5a5;
+      font-size: 12px;
+      display: none;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-box {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .kpi-val { font-size: 20px; font-weight: 900; margin-top: 3px; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -476,9 +588,16 @@
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 600;
-      z-index: 200;
+      z-index: 260;
       display: none;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 12px 34px rgba(0,0,0,0.55);
+    }
+    @media (max-width: 1120px) {
+      body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .workspace { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .col-center { min-height: 620px; }
+      .col-left, .col-right { max-height: 620px; border: 0; border-top: 1px solid var(--border); }
     }
   </style>
 </head>
@@ -489,11 +608,11 @@
     <div class="brand">
       <img src="./defaults/brand-icon.webp" alt="有剧" />
       <span>有剧 · 视觉大片工坊</span>
-      <span class="pill-tag">多风格宣传片工作台</span>
+      <span class="pill-tag">v4 · 模块化特效引擎</span>
     </div>
 
     <div class="top-controls">
-      <select id="proj-select" title="切换项目" style="max-width:190px;"></select>
+      <div id="proj-dd-mount" style="width:176px; flex-shrink:0;"></div>
       <button class="btn" id="btn-save-proj">保存项目</button>
       <button class="btn" id="btn-new-proj">+ 新建</button>
 
@@ -504,23 +623,37 @@
       </div>
 
       <div class="seg" id="fps-seg">
-        <button data-fps="30" class="active">30fps 快速</button>
-        <button data-fps="60">60fps 旗舰</button>
+        <button data-fps="30" class="active">30fps · 1分</button>
+        <button data-fps="60" id="btn-fps-60">60fps · 2分 🔒</button>
       </div>
 
-      <button class="btn btn-ok" id="btn-compliance">✓ 合规零敏感</button>
-      <button class="btn btn-ai" id="btn-ai-plan">✨ AI 编排分镜</button>
-      <button class="btn btn-primary" id="btn-render">🎬 渲染导出 MP4</button>
+      <div class="agy-pill" id="agy-pill" title="仅使用 Zitong 的 Mac Antigravity Google Gemini，不走号池">
+        <span class="agy-dot" id="agy-dot"></span>
+        <span class="agy-txt-long" id="agy-txt">Gemini AGY 检测中…</span>
+      </div>
+
+      <button class="btn btn-ok" id="btn-compliance">✓ 合规</button>
+      <button class="btn btn-ai" id="btn-ai-plan">✨ Gemini 分镜</button>
+      <button class="btn btn-primary" id="btn-render">🎬 导出 MP4</button>
+
+      <div id="auth-bar" style="display:flex; align-items:center; gap:6px; flex-shrink:0;"></div>
     </div>
   </header>
 
   <!-- WORKSPACE -->
   <main class="workspace">
-    <!-- LEFT: 6 STYLES & CODIFIED PROMPTS -->
+    <!-- LEFT: 8 STYLES LIBRARY -->
     <aside class="col-left">
       <div class="panel-head">
-        <span>设计风格库（6 种复现风格）</span>
+        <span id="styles-head-title">设计风格库（8 套旗舰视觉）</span>
         <button class="mini-link" id="btn-new-style">+ 自定义</button>
+      </div>
+      <div class="filter-strip" id="style-filters">
+        <button class="f-chip active" data-cat="all">全部</button>
+        <button class="f-chip" data-cat="flagship">旗舰</button>
+        <button class="f-chip" data-cat="kawaii">萌系</button>
+        <button class="f-chip" data-cat="tech">科幻</button>
+        <button class="f-chip" data-cat="editorial">影视</button>
       </div>
       <div class="panel-body" id="styles-list"></div>
     </aside>
@@ -535,55 +668,41 @@
 
       <div class="transport">
         <div class="transport-row">
-          <button class="btn" id="btn-play" style="min-width:86px; justify-content:center;">▶ 播放</button>
+          <button class="btn" id="btn-play" style="min-width:82px; justify-content:center;">⏸ 暂停</button>
           <input type="range" id="scrubber" min="0" max="1575" value="0" />
           <span id="time-readout" class="mono" style="font-size:12px; color:#cbd5e1; min-width:96px; text-align:right;">0.0s / 26.2s</span>
         </div>
-        <div class="scene-pills" id="scene-pills">
-          <button class="scene-pill" data-u="0.02">01 开场</button>
-          <button class="scene-pill" data-u="0.16">02 主视觉/欢迎页</button>
-          <button class="scene-pill" data-u="0.39">03 光标微距推镜</button>
-          <button class="scene-pill" data-u="0.52">04 7项Bento</button>
-          <button class="scene-pill" data-u="0.68">05 对比/三卡融合</button>
-          <button class="scene-pill" data-u="0.79">06 工作台/协作</button>
-          <button class="scene-pill" data-u="0.90">07 品牌落版</button>
-        </div>
-        <div class="scene-pills" id="trans-pills" style="align-items:center;">
-          <span style="font-size:11px; color:var(--muted); margin-right:2px;">分镜转场预览:</span>
-          <button class="scene-pill" data-cut="0.132" style="color:#93c5fd;">⇄ T1→2</button>
-          <button class="scene-pill" data-cut="0.274" style="color:#93c5fd;">⇄ T2→3</button>
-          <button class="scene-pill" data-cut="0.417" style="color:#93c5fd;">⇄ T3→4</button>
-          <button class="scene-pill" data-cut="0.560" style="color:#93c5fd;">⇄ T4→5</button>
-          <button class="scene-pill" data-cut="0.738" style="color:#93c5fd;">⇄ T5→6</button>
-          <button class="scene-pill" data-cut="0.845" style="color:#93c5fd;">⇄ T6→7</button>
-        </div>
+        <div class="scene-pills" id="scene-pills"></div>
+        <div class="scene-pills" id="trans-pills"></div>
       </div>
     </section>
 
-    <!-- RIGHT: ASSETS / STORYBOARD / RENDERS -->
+    <!-- RIGHT: FX / ASSETS / STORYBOARD / RENDERS -->
     <aside class="col-right">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="assets">素材绑定</button>
-        <button class="tab-btn" data-tab="storyboard">分镜文案</button>
+        <button class="tab-btn active" data-tab="fx">特效模块</button>
+        <button class="tab-btn" data-tab="assets">素材绑定</button>
+        <button class="tab-btn" data-tab="storyboard">分镜编排</button>
         <button class="tab-btn" data-tab="renders">成品库 <span id="render-badge"></span></button>
       </div>
 
+      <!-- TAB 0: MODULAR FX -->
+      <div class="panel-body" id="tab-fx"></div>
+
       <!-- TAB 1: ASSETS -->
-      <div class="panel-body" id="tab-assets">
+      <div class="panel-body" id="tab-assets" style="display:none;">
         <div class="dropzone" id="dropzone">
           <div style="font-weight:700; color:#fff;">+ 上传本地图片 / 截图 / Logo / BGM</div>
-          <div style="font-size:11px; margin-top:4px;">支持 PNG / JPG / WEBP / MP3 / WAV（拖拽或点击选择）</div>
+          <div style="font-size:11px; margin-top:4px;">支持 PNG / JPG / WEBP / MP3 / WAV（拖拽或点击）</div>
           <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.mp3,.wav,.m4a,.ogg" style="display:none;" />
         </div>
 
         <div class="field">
           <label>背景配乐（BGM）</label>
-          <select id="bgm-select">
-            <option value="">内置程序合成（按当前风格 BPM 实时卡拍）</option>
-          </select>
+          <div id="bgm-dd-mount"></div>
         </div>
 
-        <div style="font-size:12px; font-weight:700; margin-top:4px;">画面槽位绑定（点击选择已上传素材或恢复默认）</div>
+        <div style="font-size:12px; font-weight:700; margin-top:4px;">画面槽位绑定（点击选择或恢复默认）</div>
         <div id="slot-list" style="display:flex; flex-direction:column; gap:8px;"></div>
 
         <div style="font-size:12px; font-weight:700; margin-top:6px;">我上传的素材库</div>
@@ -620,51 +739,40 @@
         <div class="field"><label>暗底色</label><input type="text" id="pm-bgd" /></div>
         <div class="field"><label>亮底色</label><input type="text" id="pm-bgl" /></div>
         <div class="field"><label>强调色</label><input type="text" id="pm-acc" /></div>
-        <div class="field"><label>边框样式 (Chrome)</label><input type="text" id="pm-chrome" /></div>
+        <div class="field"><label>边框样式</label><input type="text" id="pm-chrome" /></div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-        <div class="field"><label>背景着色器 (Shader)</label><input type="text" id="pm-shader" /></div>
-        <div class="field"><label>招牌转场 (Transition)</label><input type="text" id="pm-trans" /></div>
-        <div class="field"><label>开场模式 (Opener)</label><input type="text" id="pm-opener" /></div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+        <div class="field"><label>着色器 (Shader)</label><input type="text" id="pm-shader" /></div>
+        <div class="field"><label>粒子层 (Particle)</label><input type="text" id="pm-particle" /></div>
+        <div class="field"><label>转场 (Transition)</label><input type="text" id="pm-trans" /></div>
+        <div class="field"><label>开场 (Opener)</label><input type="text" id="pm-opener" /></div>
       </div>
 
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px;">
         <div class="seg" id="pm-tabs">
           <button type="button" data-pmtab="p1" class="active">① 导演分镜</button>
           <button type="button" data-pmtab="p2">② 动效规范</button>
-          <button type="button" data-pmtab="p3">③ 7幕转场蓝图</button>
+          <button type="button" data-pmtab="p3">③ 分镜转场蓝图</button>
           <button type="button" data-pmtab="p4">④ 视觉质检清单</button>
         </div>
         <button type="button" class="mini-link" id="pm-copy-all">📋 复制全套 4 份 Prompt</button>
       </div>
 
       <div class="field pm-pane" data-pmpane="p1">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>① 导演分镜固化 Prompt（可直接喂给大模型生成高审美品控方案）</label>
-          <button type="button" class="mini-link" onclick="copyField('pm-p1')">一键复制</button>
-        </div>
-        <textarea id="pm-p1" rows="9"></textarea>
+        <div style="display:flex; justify-content:space-between;"><label>① 导演分镜固化 Prompt</label><button type="button" class="mini-link" onclick="copyField('pm-p1')">一键复制</button></div>
+        <textarea id="pm-p1" rows="8"></textarea>
       </div>
       <div class="field pm-pane" data-pmpane="p2" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>② 动效代码复现 System Prompt（Canvas Shader / 物理曲线 / 转场规范）</label>
-          <button type="button" class="mini-link" onclick="copyField('pm-p2')">一键复制</button>
-        </div>
-        <textarea id="pm-p2" rows="9"></textarea>
+        <div style="display:flex; justify-content:space-between;"><label>② 动效代码复现 System Prompt</label><button type="button" class="mini-link" onclick="copyField('pm-p2')">一键复制</button></div>
+        <textarea id="pm-p2" rows="8"></textarea>
       </div>
       <div class="field pm-pane" data-pmpane="p3" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>③ 7 幕 14 小节分镜与转场蓝图（含小节时间点与镜头语言）</label>
-          <button type="button" class="mini-link" onclick="copyField('pm-p3')">一键复制</button>
-        </div>
-        <textarea id="pm-p3" rows="9"></textarea>
+        <div style="display:flex; justify-content:space-between;"><label>③ 分镜与转场蓝图</label><button type="button" class="mini-link" onclick="copyField('pm-p3')">一键复制</button></div>
+        <textarea id="pm-p3" rows="8"></textarea>
       </div>
       <div class="field pm-pane" data-pmpane="p4" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label>④ 视觉质检清单（Visual QA Release Checklist）</label>
-          <button type="button" class="mini-link" onclick="copyField('pm-p4')">一键复制</button>
-        </div>
-        <textarea id="pm-p4" rows="9"></textarea>
+        <div style="display:flex; justify-content:space-between;"><label>④ 视觉质检清单</label><button type="button" class="mini-link" onclick="copyField('pm-p4')">一键复制</button></div>
+        <textarea id="pm-p4" rows="8"></textarea>
       </div>
     </div>
     <div class="modal-foot">
@@ -674,39 +782,206 @@
   </div>
 </div>
 
-<!-- MODAL: AI STORYBOARD -->
+<!-- MODAL: AI STORYBOARD (GOOGLE GEMINI VIA ZITONG MAC AGY) -->
 <div class="modal-bg" id="modal-ai">
   <div class="modal" style="max-width:560px;">
     <div class="modal-head">
-      <span>✨ AI 一键编排宣传片分镜</span>
+      <span>✨ Google Gemini (Zitong Mac AGY) 智能编排分镜</span>
       <button class="btn" onclick="closeModals()">关闭</button>
     </div>
     <div class="modal-body">
+      <div id="ai-agy-banner" style="padding:10px 12px; border-radius:11px; background:rgba(37,99,235,0.12); border:1px solid rgba(96,165,250,0.34); font-size:12px; color:#dbeafe; line-height:1.5;">
+        模型通道：<strong>Google Gemini · Zitong Mac Antigravity (agy)</strong>（严禁使用号池）。每次成功生成实扣 <strong>0.5 积分</strong>；若通道离线或失败则自动使用本地编排器且<strong>零扣费</strong>。
+      </div>
       <div class="field"><label>产品 / 品牌名称</label><input type="text" id="ai-name" value="有剧" /></div>
-      <div class="field"><label>核心卖点与介绍（AI 将根据内容自动挑选风格与最匹配的分镜组合）</label><textarea id="ai-brief" rows="4" placeholder="例如：短剧编剧工作台，支持12集并行看片出剧本、七项结构拆解；或者写：高转化美妆种草痛点对比产品 / 独立设计师作品集 / 硬核开发者 CLI 工具…"></textarea></div>
+      <div class="field"><label>核心卖点与介绍（自动匹配 8 种风格与 14 种分镜布局）</label><textarea id="ai-brief" rows="4" placeholder="例如：软萌可爱手账打卡 App，樱花贴纸，一秒出片；或：全息量子算力工作台，毫秒级多卡并行…"></textarea></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
         <div class="field">
-          <label>内容结构方向</label>
-          <select id="ai-content-type">
-            <option value="auto">✨ AI 根据文案自动判断最佳分镜</option>
-          </select>
+          <label>内容结构蓝图</label>
+          <div id="ai-content-dd-mount"></div>
         </div>
         <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#cbd5e1; padding:8px 4px; cursor:pointer;">
           <input type="checkbox" id="ai-autostyle" checked /> 自动切换到最匹配的视觉风格
         </label>
       </div>
-      <details style="background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--border);">
-        <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--muted);">可选：填写 OpenAI 兼容大模型接口（留空则用结构化导演模板）</summary>
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-          <input type="text" id="ai-url" placeholder="Base URL（例如 https://api.openai.com/v1）" />
-          <input type="text" id="ai-key" placeholder="API Key（仅本次请求使用，不落盘）" />
-          <input type="text" id="ai-model" placeholder="Model（例如 gpt-4o-mini）" />
-        </div>
-      </details>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModals()">取消</button>
-      <button class="btn btn-ai" id="ai-go">生成并写入当前项目</button>
+      <button class="btn btn-ai" id="ai-go">✨ 调用 Gemini 生成（0.5 积分）</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AUTH (YOUJU COMPATIBLE) -->
+<div class="modal-bg" id="modal-auth">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <span>成员登录与注册（与有剧工作台一致）</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs" id="auth-tabs">
+        <button class="auth-tab active" data-atab="pw">密码登录</button>
+        <button class="auth-tab" data-atab="sms">短信登录</button>
+        <button class="auth-tab" data-atab="reg">注册送5分</button>
+        <button class="auth-tab" data-atab="reset">找回密码</button>
+        <button class="auth-tab" data-atab="admin">管理员</button>
+      </div>
+      <div class="err-banner" id="auth-err"></div>
+
+      <!-- Password Login -->
+      <div class="auth-pane" data-apane="pw" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field"><label>手机号或用户名</label><input type="text" id="pw-ident" placeholder="11 位手机号或用户名" /></div>
+        <div class="field"><label>登录密码</label><input type="password" id="pw-pass" placeholder="请输入密码" /></div>
+        <button class="btn btn-primary" id="btn-do-pw" style="justify-content:center; padding:9px;">登录工作台</button>
+      </div>
+
+      <!-- SMS Login -->
+      <div class="auth-pane" data-apane="sms" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field"><label>手机号</label><input type="text" id="sms-phone" placeholder="11 位中国大陆手机号" /></div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+          <div class="field"><label>短信验证码</label><input type="text" id="sms-code" placeholder="6 位验证码" /></div>
+          <button class="btn" id="btn-sms-send">发送验证码</button>
+        </div>
+        <button class="btn btn-primary" id="btn-do-sms" style="justify-content:center; padding:9px;">短信验证登录</button>
+      </div>
+
+      <!-- Register -->
+      <div class="auth-pane" data-apane="reg" style="display:none; flex-direction:column; gap:10px;">
+        <div style="padding:8px 11px; border-radius:9px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); color:#86efac; font-size:12px;">
+          🎁 新用户完成手机号验证即自动获赠 <strong>5 积分</strong>（可立即生成 AI 分镜与导出 30FPS 成片）
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label>用户名</label><input type="text" id="reg-user" placeholder="3-32 位字母/中文/数字" /></div>
+          <div class="field"><label>手机号</label><input type="text" id="reg-phone" placeholder="11 位手机号" /></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+          <div class="field"><label>短信验证码</label><input type="text" id="reg-code" placeholder="6 位验证码" /></div>
+          <button class="btn" id="btn-reg-send">发送验证码</button>
+        </div>
+        <div class="field"><label>设置密码（至少 6 位）</label><input type="password" id="reg-pass" placeholder="请设置登录密码" /></div>
+        <button class="btn btn-primary" id="btn-do-reg" style="justify-content:center; padding:9px;">注册并领取 5 积分</button>
+      </div>
+
+      <!-- Reset Password -->
+      <div class="auth-pane" data-apane="reset" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field"><label>注册手机号</label><input type="text" id="rst-phone" placeholder="11 位手机号" /></div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+          <div class="field"><label>短信验证码</label><input type="text" id="rst-code" placeholder="6 位验证码" /></div>
+          <button class="btn" id="btn-rst-send">发送验证码</button>
+        </div>
+        <div class="field"><label>新密码（至少 6 位）</label><input type="password" id="rst-pass" placeholder="设置新密码" /></div>
+        <button class="btn btn-primary" id="btn-do-rst" style="justify-content:center; padding:9px;">重置密码并登录</button>
+      </div>
+
+      <!-- Admin Login -->
+      <div class="auth-pane" data-apane="admin" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field"><label>管理员账号</label><input type="text" id="adm-user" value="admin" /></div>
+        <div class="field"><label>管理员密码</label><input type="password" id="adm-pass" placeholder="管理员口令" /></div>
+        <button class="btn btn-primary" id="btn-do-adm" style="justify-content:center; padding:9px;">管理员登录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CREDITS & RECHARGE -->
+<div class="modal-bg" id="modal-credits">
+  <div class="modal" style="max-width:660px;">
+    <div class="modal-head">
+      <span>🪙 积分账户、卡密兑换与账单明细</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="kpi-grid">
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">当前可用积分</div><div class="kpi-val" id="cr-bal" style="color:#fde68a;">--</div></div>
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计发放 / 充值</div><div class="kpi-val" id="cr-grant" style="color:#86efac;">--</div></div>
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计消耗</div><div class="kpi-val" id="cr-used" style="color:#93c5fd;">--</div></div>
+      </div>
+
+      <div id="cr-trial-box" style="padding:11px 13px; border-radius:11px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); display:flex; flex-direction:column; gap:7px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <strong style="color:#fcd34d;" id="cr-trial-title">试用体验版（30FPS 与 AI 分镜可用）</strong>
+          <span class="mono" id="cr-trial-num" style="color:#fde68a;">0 / 10 积分</span>
+        </div>
+        <div class="pbar"><div id="cr-trial-bar" style="width:0%"></div></div>
+        <div style="font-size:11px; color:#cbd5e1;">累计付费充值满 10 积分，立即解锁 60FPS 旗舰导出版！</div>
+      </div>
+
+      <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:12.5px;">🎟 兑换充值卡密（兼容有剧工作台 WB- 卡密 &amp; 工坊 PM- 卡密）</strong>
+          <a id="shop-link" href="https://wzyp.cn/shop/261BN7IY" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="text-decoration:none;">🛒 前往链动小铺购卡</a>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="redeem-code" placeholder="输入 WB- 或 PM- 开头兑换码（如 WB-XXXX...）" />
+          <button class="btn btn-primary" id="btn-redeem" style="padding:7px 16px;">立即兑换</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted);">计费透明标准：Google Gemini 分镜 <strong>0.5 积分/次</strong> · 30FPS 导出 <strong>1 积分/条</strong> · 60FPS 旗舰导出 <strong>2 积分/条</strong> · 离线或渲染失败 <strong>0 扣费</strong></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">充值与赠金流水</div>
+          <div id="cr-grants-list" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">扣费消费明细</div>
+          <div id="cr-usages-list" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADMIN CONSOLE -->
+<div class="modal-bg" id="modal-admin">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-head">
+      <span>🛡 管理员计费与卡密总控台</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="kpi-grid">
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">注册成员 / 在线</div><div class="kpi-val" id="adm-u-cnt">--</div></div>
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计积分发放</div><div class="kpi-val" id="adm-g-cnt" style="color:#86efac;">--</div></div>
+        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">待核销 PM 卡密</div><div class="kpi-val" id="adm-c-cnt" style="color:#93c5fd;">--</div></div>
+      </div>
+
+      <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+        <strong style="font-size:12.5px;">批量签发 PM- 积分卡密</strong>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <div id="adm-yuan-dd-mount" style="width:150px;"></div>
+          <input type="number" id="adm-card-cnt" value="3" min="1" max="50" style="width:86px;" />
+          <button class="btn btn-primary" id="btn-adm-issue">生成 PM- 卡密</button>
+        </div>
+        <textarea id="adm-issued-out" rows="3" readonly placeholder="生成的 PM- 卡密将显示在这里，可直接复制发放给用户" style="display:none;"></textarea>
+      </div>
+
+      <div>
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">成员列表（点击 +10 / -5 实时调账）</div>
+        <div id="adm-users-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ACCOUNT MENU -->
+<div class="modal-bg" id="modal-account">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <span id="acc-title">账号设置</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="acc-info" style="font-size:12.5px; color:#cbd5e1; line-height:1.6;"></div>
+      <div id="acc-pw-box" style="display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+        <div class="field"><label>当前密码</label><input type="password" id="chg-cur-pw" /></div>
+        <div class="field"><label>新密码（至少 6 位）</label><input type="password" id="chg-new-pw" /></div>
+        <button class="btn" id="btn-chg-pw">修改登录密码</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-warn" id="btn-logout">退出登录</button>
     </div>
   </div>
 </div>
@@ -739,21 +1014,47 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="./ui-controls.js"></script>
 <script>
 (() => {
   const SLOTS = [
     { key: "brand_logo", label: "品牌 Logo", desc: "片尾品牌落版图标", def: "./defaults/brand-icon.webp" },
-    { key: "hero_image", label: "第 2 幕 · 主视觉", desc: "像素显影雕塑/产品主图", def: "./defaults/ai-director-bust.webp" },
-    { key: "ui_welcome", label: "第 2 幕 · 欢迎页截图", desc: "3D 透视悬浮首屏图", def: "./defaults/ui_welcome_dark.png" },
-    { key: "ui_docs", label: "第 3 幕 · 微距放大截图", desc: "Screen Studio 光标点击界面", def: "./defaults/ui_docs_light.png" },
-    { key: "ui_breakdown", label: "第 4 幕 · 分析看板截图", desc: "Bento 接力平移界面", def: "./defaults/ui_breakdown_light.png" },
-    { key: "ui_start", label: "第 6 幕 · 工作台首页", desc: "快切第 1 拍展示图", def: "./defaults/ui_start_light.png" },
-    { key: "ui_room", label: "第 6 幕 · 协作聊天室", desc: "快切第 3 拍展示图", def: "./defaults/ui_room_dark.png" },
+    { key: "hero_image", label: "主视觉主图", desc: "像素显影雕塑/产品主图", def: "./defaults/ai-director-bust.webp" },
+    { key: "ui_welcome", label: "欢迎页主屏", desc: "3D 透视悬浮首屏图", def: "./defaults/ui_welcome_dark.png" },
+    { key: "ui_docs", label: "微距放大截图", desc: "光标点击高亮界面", def: "./defaults/ui_docs_light.png" },
+    { key: "ui_breakdown", label: "分析看板截图", desc: "Bento 接力平移界面", def: "./defaults/ui_breakdown_light.png" },
+    { key: "ui_start", label: "工作台首页", desc: "快切第 1 拍展示图", def: "./defaults/ui_start_light.png" },
+    { key: "ui_room", label: "协作聊天室", desc: "快切第 3 拍展示图", def: "./defaults/ui_room_dark.png" },
   ];
 
+  const ASSET_KEYS = [
+    { value: "ui_welcome", label: "欢迎页主屏 (ui_welcome)" },
+    { value: "ui_docs", label: "微距界面 (ui_docs)" },
+    { value: "ui_breakdown", label: "分析看板 (ui_breakdown)" },
+    { value: "ui_start", label: "工作台首页 (ui_start)" },
+    { value: "ui_room", label: "协作空间 (ui_room)" },
+    { value: "hero_image", label: "主视觉图 (hero_image)" },
+    { value: "brand_logo", label: "品牌图标 (brand_logo)" },
+  ];
+
+  const STYLE_CATS = {
+    "apple-keynote": "flagship",
+    "framer-aurora": "flagship",
+    "kawaii-candy": "kawaii",
+    "jitter-pop": "kawaii",
+    "cyber-holo": "tech",
+    "linear-obsidian": "tech",
+    "swiss-kinetic": "editorial",
+    "cinema-teaser": "editorial",
+  };
+
   let styles = [];
+  let styleFilter = "all";
   let contentBlueprints = [];
   let sceneArchetypes = [];
+  let particlePresets = [];
+  let transitionPresets = [];
+  let entrancePresets = [];
   let projects = [];
   let assets = [];
   let renders = [];
@@ -766,17 +1067,33 @@
   let lastRaf = 0;
   let lastCompliance = { clean: true, findings: [], sanitized_storyboard: null };
 
+  // Auth / Billing / AGY State
+  let sessionState = { user: null, credit: null, configured: false, voucher_configured: false, shop_url: "https://wzyp.cn/shop/261BN7IY" };
+  let agyState = { ok: false, online: false, model_display: "Google Gemini (Zitong Mac)" };
+  const smsChallenges = { sms: "", reg: "", rst: "" };
+
+  // Dropdown instances
+  let ddProj = null;
+  let ddBgm = null;
+  let ddAiBp = null;
+  let ddFxTrans = null;
+  let ddAdmYuan = null;
+  let ddAddScene = null;
+  const sceneDropdowns = [];
+
   const playerFrame = document.getElementById("player-frame");
+  const { createDropdown, formatPoints, escapeHtml } = window.PromoUI;
 
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    toast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
   }
 
   window.closeModals = () => {
+    window.PromoUI.closeAll();
     document.querySelectorAll(".modal-bg").forEach((m) => m.classList.remove("open"));
   };
   window.copyField = (id) => {
@@ -785,7 +1102,7 @@
   };
 
   function activeStyle() {
-    return styles.find((s) => s.id === currentProject.style_id) || styles[0];
+    return styles.find((s) => s.id === currentProject?.style_id) || styles[0];
   }
 
   function totalFrames() {
@@ -797,8 +1114,8 @@
   function resizePlayerShell() {
     const box = document.getElementById("stage-box");
     const shell = document.getElementById("iframe-shell");
-    const bw = box.clientWidth - 16;
-    const bh = box.clientHeight - 10;
+    const bw = Math.max(220, box.clientWidth - 16);
+    const bh = Math.max(220, box.clientHeight - 10);
     const asp = currentProject?.aspect || "9:16";
     const ratio = asp === "16:9" ? 16 / 9 : asp === "1:1" ? 1 : 9 / 16;
     let w = bw, h = bw / ratio;
@@ -812,7 +1129,7 @@
     const st = activeStyle();
     const payload = {
       aspect: currentProject.aspect,
-      motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
+      motion_options: currentProject.motion_options || { transition_override: "auto", particle_preset: "auto", entrance_fx: "auto", fx_intensity: 1.0, spatial_satellites: true },
       style: st,
       storyboard: currentProject.storyboard,
     };
@@ -837,23 +1154,77 @@
     const btn = document.getElementById("btn-compliance");
     if (lastCompliance.clean) {
       btn.className = "btn btn-ok";
-      btn.textContent = "✓ 合规零敏感";
+      btn.textContent = "✓ 合规";
     } else {
       btn.className = "btn btn-warn";
-      btn.textContent = `⚠ 发现 ${lastCompliance.count} 处敏感词`;
+      btn.textContent = `⚠ ${lastCompliance.count} 处敏感`;
     }
   }
 
-  // ---------------- Render UI Lists ----------------
+  // ---------------- Auth, Credits & AGY Status ----------------
+  async function loadSession() {
+    const r = await fetch("./api/auth/session", { cache: "no-store" });
+    sessionState = await r.json();
+    renderAuthBar();
+    renderProjectSelector();
+  }
+
+  async function loadAgyStatus() {
+    try {
+      const r = await fetch("./api/ai/status", { cache: "no-store" });
+      agyState = await r.json();
+    } catch {
+      agyState = { ok: false, online: false };
+    }
+    const dot = document.getElementById("agy-dot");
+    const txt = document.getElementById("agy-txt");
+    dot.classList.toggle("online", !!agyState.online);
+    txt.textContent = agyState.online ? "Gemini AGY 在线" : "AGY 待机 · 本地编排";
+  }
+
+  function renderAuthBar() {
+    const bar = document.getElementById("auth-bar");
+    const u = sessionState.user;
+    const cr = sessionState.credit;
+    if (!u) {
+      bar.innerHTML = `<button class="btn btn-gold" id="btn-open-auth">登录 / 注册领 5 积分</button>`;
+      bar.querySelector("#btn-open-auth").addEventListener("click", () => openAuthModal("pw"));
+      return;
+    }
+    const balTxt = cr?.exempt ? "免计费" : `${formatPoints(cr?.balance_micro)} 积分`;
+    const adminBtn = u.can_admin ? `<button class="btn" id="btn-open-admin" style="border-color:rgba(139,92,246,0.45); color:#ddd6fe;">后台</button>` : "";
+    bar.innerHTML = `
+      <button class="btn btn-gold" id="btn-open-credits">🪙 ${balTxt} · 充值</button>
+      ${adminBtn}
+      <button class="btn" id="btn-open-account" title="账号设置">👤 ${escapeHtml(u.username || u.phone || "成员")}</button>
+    `;
+    bar.querySelector("#btn-open-credits").addEventListener("click", openCreditsModal);
+    bar.querySelector("#btn-open-account").addEventListener("click", openAccountModal);
+    const ab = bar.querySelector("#btn-open-admin");
+    if (ab) ab.addEventListener("click", openAdminModal);
+  }
+
+  function requireLoginOrToast() {
+    if (sessionState.user) return true;
+    toast("请先登录或注册（新用户免费领 5 积分）");
+    openAuthModal("pw");
+    return false;
+  }
+
+  // ---------------- Styles & FX Modules ----------------
   function renderStylesList() {
     const list = document.getElementById("styles-list");
     list.innerHTML = "";
-    styles.forEach((s) => {
+    const filtered = styles.filter((s) => styleFilter === "all" || (STYLE_CATS[s.id] || "flagship") === styleFilter);
+    document.getElementById("styles-head-title").textContent = `设计风格库（${styles.length} 套视觉）`;
+
+    filtered.forEach((s) => {
       const tk = s.tokens || {};
       const active = currentProject?.style_id === s.id;
       const card = document.createElement("div");
       card.className = `style-card ${active ? "active" : ""}`;
       card.innerHTML = `
+        <div class="style-grad-bar" style="background:linear-gradient(90deg, ${tk.grad_start || "#3b82f6"}, ${tk.grad_mid || "#a855f7"}, ${tk.grad_end || "#ec4899"});"></div>
         <div class="swatch-row">
           <div class="swatches">
             <span style="background:${tk.bg_dark}"></span>
@@ -861,16 +1232,20 @@
             <span style="background:${tk.accent}"></span>
             <span style="background:${tk.grad_start}"></span>
           </div>
-          <span class="mono" style="font-size:11px; color:var(--muted);">${s.bpm} BPM · ${Number(s.duration_sec).toFixed(1)}s</span>
+          <span class="mono" style="font-size:10.5px; color:var(--muted);">${s.bpm} BPM · ${Number(s.duration_sec).toFixed(1)}s</span>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-          <div class="style-title">${s.name}</div>
-          <span style="font-size:10.5px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.08); color:#e2e8f0; white-space:nowrap;">${s.transition_label || ""}</span>
+          <div class="style-title">${escapeHtml(s.name)}</div>
+          <span style="font-size:10px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.08); color:#e2e8f0; white-space:nowrap;">${escapeHtml(s.transition_label || "")}</span>
         </div>
-        <div class="style-sub">${s.tagline}</div>
+        <div class="style-sub">${escapeHtml(s.tagline)}</div>
+        <div class="style-badges">
+          <span class="style-badge">✦ ${escapeHtml(tk.particle_preset || "none")}</span>
+          <span class="style-badge">◈ ${escapeHtml(tk.entrance_fx || "spring-pop")}</span>
+        </div>
         <div class="style-foot">
-          <span style="font-size:11px; color:var(--muted);">${s.english_name || s.id}</span>
-          <button class="mini-link" data-prompt="${s.id}">查看/编辑固化 Prompt</button>
+          <span style="font-size:10.5px; color:var(--muted);">${escapeHtml(s.english_name || s.id)}</span>
+          <button class="mini-link" data-prompt="${escapeHtml(s.id)}">查看/编辑 Prompt</button>
         </div>`;
       card.addEventListener("click", (e) => {
         if (e.target.dataset.prompt) {
@@ -881,6 +1256,7 @@
         currentProject.style_id = s.id;
         currentFrame = 0;
         renderStylesList();
+        renderFxTab();
         syncPlayer(true);
         toast(`已切换风格：${s.name}`);
       });
@@ -888,17 +1264,178 @@
     });
   }
 
+  function renderFxTab() {
+    const el = document.getElementById("tab-fx");
+    if (!currentProject) return;
+    const mo = currentProject.motion_options || (currentProject.motion_options = {
+      transition_override: "auto",
+      particle_preset: "auto",
+      entrance_fx: "auto",
+      fx_intensity: 1.0,
+      spatial_satellites: true,
+    });
+    const curParticle = mo.particle_preset || "auto";
+    const curTrans = mo.transition_override || "auto";
+    const curEntrance = mo.entrance_fx || "auto";
+    const curIntensity = Number(mo.fx_intensity ?? 1.0);
+    const curSat = mo.spatial_satellites !== false;
+
+    const pCards = particlePresets.map((p) => {
+      const act = curParticle === p.id;
+      return `
+        <button type="button" class="fx-card ${act ? "active" : ""}" data-pid="${escapeHtml(p.id)}">
+          <div style="font-size:12px; font-weight:800;">${escapeHtml(p.icon || "✦")} ${escapeHtml(p.name)}</div>
+          <div style="font-size:10.5px; color:var(--muted); line-height:1.3;">${escapeHtml(p.desc || "")}</div>
+        </button>`;
+    }).join("");
+
+    const eChips = entrancePresets.map((ef) => {
+      const act = curEntrance === ef.id;
+      return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-eid="${escapeHtml(ef.id)}" title="${escapeHtml(ef.desc || "")}">${escapeHtml(ef.name)}</button>`;
+    }).join("");
+
+    const quickTransIds = ["auto", "kawaii-bubble", "glitch-rgb", "pixel-dissolve", "prism-fold", "starburst-iris"];
+    const qTransHtml = quickTransIds.map((tid) => {
+      const tp = transitionPresets.find((x) => x.id === tid);
+      if (!tp) return "";
+      const act = curTrans === tid;
+      return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-tid="${escapeHtml(tid)}">${escapeHtml(tp.icon || "")} ${escapeHtml(tp.name)}</button>`;
+    }).join("");
+
+    el.innerHTML = `
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>✨ 粒子氛围层（Canvas 前景层）</span>
+          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curParticle)}</span>
+        </div>
+        <div class="fx-grid">${pCards}</div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>🎬 全局转场特效引擎（11 种任选）</span>
+          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curTrans)}</span>
+        </div>
+        <div id="mo-trans-dd-mount"></div>
+        <div class="fx-chip-row">${qTransHtml}</div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>⚡ 元素入场动效曲线</span>
+          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curEntrance)}</span>
+        </div>
+        <div class="fx-chip-row">${eChips}</div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>🎛 背景与粒子光效强度</span>
+          <span class="mono" id="fx-int-val" style="color:#fde68a;">${Math.round(curIntensity * 100)}%</span>
+        </div>
+        <input type="range" id="fx-int-slider" min="0" max="1.6" step="0.05" value="${curIntensity}" />
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px; font-weight:700;">3D 空间双副屏景深</div>
+            <div style="font-size:10.5px; color:var(--muted);">主屏周边悬浮多机位截图</div>
+          </div>
+          <button type="button" class="btn ${curSat ? "btn-ok" : ""}" id="btn-fx-sat">${curSat ? "✓ 已开启" : "已关闭"}</button>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll("[data-pid]").forEach((b) => b.addEventListener("click", () => {
+      mo.particle_preset = b.dataset.pid;
+      renderFxTab();
+      syncPlayer(true);
+      toast(`粒子效果已切换：${b.dataset.pid}`);
+    }));
+
+    el.querySelectorAll("[data-eid]").forEach((b) => b.addEventListener("click", () => {
+      mo.entrance_fx = b.dataset.eid;
+      renderFxTab();
+      syncPlayer(true);
+    }));
+
+    el.querySelectorAll("[data-tid]").forEach((b) => b.addEventListener("click", () => {
+      mo.transition_override = b.dataset.tid;
+      renderFxTab();
+      syncPlayer(true);
+    }));
+
+    if (ddFxTrans) ddFxTrans.destroy();
+    ddFxTrans = createDropdown(el.querySelector("#mo-trans-dd-mount"), {
+      value: curTrans,
+      options: transitionPresets.map((t) => ({
+        value: t.id,
+        label: `${t.icon || "✦"} ${t.name}`,
+        desc: t.desc || "",
+      })),
+      onChange(v) {
+        mo.transition_override = v;
+        renderFxTab();
+        syncPlayer(true);
+      },
+    });
+
+    el.querySelector("#fx-int-slider").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      mo.fx_intensity = val;
+      el.querySelector("#fx-int-val").textContent = `${Math.round(val * 100)}%`;
+      syncPlayer(true);
+    });
+
+    el.querySelector("#btn-fx-sat").addEventListener("click", () => {
+      mo.spatial_satellites = !curSat;
+      renderFxTab();
+      syncPlayer(true);
+    });
+  }
+
   function renderProjectSelector() {
-    const sel = document.getElementById("proj-select");
-    sel.innerHTML = projects.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
-    if (currentProject) sel.value = currentProject.id;
+    const mount = document.getElementById("proj-dd-mount");
+    const opts = projects.map((p) => ({
+      value: p.id,
+      label: p.name,
+      desc: `${p.style_id} · ${p.aspect}`,
+    }));
+    const curVal = currentProject?.id || opts[0]?.value || "";
+    if (!ddProj) {
+      ddProj = createDropdown(mount, {
+        compact: true,
+        value: curVal,
+        options: opts,
+        onChange(val) {
+          const found = projects.find((p) => p.id === val);
+          if (!found) return;
+          currentProject = structuredClone(found);
+          ensureScenesArray(currentProject.storyboard);
+          expandedSceneIdx = 0;
+          currentFrame = 0;
+          renderStylesList();
+          renderFxTab();
+          renderProjectSelector();
+          renderTransportPills();
+          renderAssetsUI();
+          renderStoryboardEditor();
+          syncPlayer(true);
+          runComplianceCheck();
+        },
+      });
+    } else {
+      ddProj.setOptions(opts, curVal);
+    }
 
     document.querySelectorAll("#aspect-seg button").forEach((b) => {
-      b.classList.toggle("active", b.dataset.aspect === currentProject.aspect);
+      b.classList.toggle("active", b.dataset.aspect === currentProject?.aspect);
     });
+    const fps = Number(currentProject?.fps || 30);
     document.querySelectorAll("#fps-seg button").forEach((b) => {
-      b.classList.toggle("active", Number(b.dataset.fps) === Number(currentProject.fps || 30));
+      b.classList.toggle("active", Number(b.dataset.fps) === fps);
     });
+    const trialLocked = !!sessionState.credit?.trial?.active && !sessionState.user?.can_admin;
+    const btn60 = document.getElementById("btn-fps-60");
+    if (btn60) btn60.textContent = trialLocked ? "60fps · 2分 🔒" : "60fps · 2分";
     resizePlayerShell();
   }
 
@@ -906,14 +1443,22 @@
     const sb = currentProject.storyboard;
     if (!sb.assets) sb.assets = {};
 
-    // BGM select
-    const bgmSel = document.getElementById("bgm-select");
     const audioAssets = assets.filter((a) => a.kind === "audio");
-    bgmSel.innerHTML = `<option value="">内置程序合成（按当前风格 BPM 实时卡拍）</option>` +
-      audioAssets.map((a) => `<option value="${a.id}">${a.name}</option>`).join("");
-    bgmSel.value = currentProject.custom_audio_id || "";
+    const bgmOpts = [
+      { value: "", label: "内置程序合成（按当前风格 BPM 实时卡拍）", desc: "无需上传音频" },
+      ...audioAssets.map((a) => ({ value: a.id, label: a.name, desc: "自定义 BGM" })),
+    ];
+    const bgmMount = document.getElementById("bgm-dd-mount");
+    if (!ddBgm) {
+      ddBgm = createDropdown(bgmMount, {
+        value: currentProject.custom_audio_id || "",
+        options: bgmOpts,
+        onChange(v) { currentProject.custom_audio_id = v || null; },
+      });
+    } else {
+      ddBgm.setOptions(bgmOpts, currentProject.custom_audio_id || "");
+    }
 
-    // Slot list
     const slotList = document.getElementById("slot-list");
     slotList.innerHTML = "";
     SLOTS.forEach((sl) => {
@@ -931,11 +1476,10 @@
       slotList.appendChild(row);
     });
 
-    // Gallery
     const gal = document.getElementById("asset-gallery");
     const imgAssets = assets.filter((a) => a.kind === "image");
     if (imgAssets.length === 0) {
-      gal.innerHTML = `<div style="grid-column:span 2; color:var(--muted); font-size:11.5px; padding:10px; text-align:center;">暂无自定义上传，当前正使用内置「有剧」演示素材。</div>`;
+      gal.innerHTML = `<div style="grid-column:span 2; color:var(--muted); font-size:11.5px; padding:10px; text-align:center;">暂无自定义上传，当前正使用内置演示素材。</div>`;
       return;
     }
     gal.innerHTML = "";
@@ -945,10 +1489,11 @@
       item.innerHTML = `
         <img src="${a.url}" />
         <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-          <span style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.name}</span>
+          <span style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.name)}</span>
           <button class="mini-link" style="color:#fca5a5;">删</button>
         </div>`;
       item.querySelector("button").addEventListener("click", async () => {
+        if (!requireLoginOrToast()) return;
         await fetch(`./api/assets/${a.id}`, { method: "DELETE" });
         await loadAssets();
         toast("素材已删除");
@@ -961,11 +1506,8 @@
     if (!sb) return [];
     if (Array.isArray(sb.scenes) && sb.scenes.length > 0) return sb.scenes;
     const base = structuredClone(defaultStoryboard.scenes || []);
-    if (base.length) {
-      sb.scenes = base;
-      return sb.scenes;
-    }
-    return [];
+    if (base.length) sb.scenes = base;
+    return sb.scenes || [];
   }
 
   function renderTransportPills() {
@@ -985,7 +1527,7 @@
     spEl.innerHTML = segs.map((sg) => {
       const arch = sceneArchetypes.find((a) => a.type === sg.sc.type);
       const uTarget = (sg.startU + (sg.endU - sg.startU) * 0.28).toFixed(3);
-      return `<button class="scene-pill" data-u="${uTarget}" title="${arch?.name || sg.sc.type}">${sg.sc.title || `0${sg.idx + 1} ${arch?.name || sg.sc.type}`}</button>`;
+      return `<button class="scene-pill" data-u="${uTarget}">${escapeHtml(sg.sc.title || `0${sg.idx + 1} ${arch?.name || sg.sc.type}`)}</button>`;
     }).join("");
     spEl.querySelectorAll(".scene-pill").forEach((p) => {
       p.addEventListener("click", () => {
@@ -995,7 +1537,7 @@
     });
 
     const tpEl = document.getElementById("trans-pills");
-    tpEl.innerHTML = `<span style="font-size:11px; color:var(--muted); margin-right:2px;">分镜转场预览:</span>` +
+    tpEl.innerHTML = `<span style="font-size:11px; color:var(--muted); margin-right:2px;">转场预览:</span>` +
       segs.slice(0, -1).map((sg) => {
         const cutU = Math.max(0, sg.endU - 0.011).toFixed(3);
         return `<button class="scene-pill" data-cut="${cutU}" style="color:#93c5fd;">⇄ T${sg.idx + 1}→${sg.idx + 2}</button>`;
@@ -1011,154 +1553,215 @@
   }
 
   function renderStoryboardEditor() {
+    while (sceneDropdowns.length) sceneDropdowns.pop().destroy();
+    if (ddAddScene) { ddAddScene.destroy(); ddAddScene = null; }
+
     const sb = currentProject.storyboard;
     const scenes = ensureScenesArray(sb);
-    const mo = currentProject.motion_options || (currentProject.motion_options = { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true });
     const el = document.getElementById("tab-storyboard");
-
-    const assetKeys = ["ui_welcome", "ui_docs", "ui_breakdown", "ui_start", "ui_room", "hero_image", "brand_logo"];
-    const transOpts = [
-      ["auto", "跟随全局"],
-      ["apple-sculpt", "✦ 雕塑虹膜"],
-      ["linear-laser", "⚡ 激光扫描"],
-      ["swiss-shutter", "▦ 瑞士百叶"],
-      ["aurora-liquid", "〰 液态极光"],
-      ["cinema-anamorphic", "◈ 变形光斑"],
-      ["jitter-slash", "⟋ 撞色斜切"],
-    ];
 
     const bpCardsHtml = contentBlueprints.map((bp) => {
       const isAct = sb.blueprint_id === bp.id;
       const types = (bp.storyboard?.scenes || []).map((s) => sceneArchetypes.find((a) => a.type === s.type)?.icon || "▪").join(" ");
       return `
-        <div class="bp-pick" data-bp="${bp.id}" style="padding:8px 10px; border-radius:10px; border:1.5px solid ${isAct ? "var(--brand)" : "var(--border)"}; background:${isAct ? "rgba(217,78,42,0.12)" : "var(--card)"}; cursor:pointer;">
+        <div class="bp-pick" data-bp="${escapeHtml(bp.id)}" style="padding:8px 10px; border-radius:10px; border:1.5px solid ${isAct ? "var(--brand)" : "var(--border)"}; background:${isAct ? "rgba(217,78,42,0.12)" : "var(--card)"}; cursor:pointer;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <strong style="font-size:12px;">${bp.name}</strong>
+            <strong style="font-size:12px;">${escapeHtml(bp.name)}</strong>
             <span class="mono" style="font-size:10px; color:#93c5fd;">${types}</span>
           </div>
-          <div style="font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35;">${bp.tagline}</div>
+          <div style="font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35;">${escapeHtml(bp.tagline)}</div>
         </div>`;
     }).join("");
 
+    const ddRequests = [];
     const sceneCardsHtml = scenes.map((sc, idx) => {
       const open = idx === expandedSceneIdx;
       const d = sc.data || (sc.data = {});
-      const archOptions = sceneArchetypes.map((a) => `<option value="${a.type}" ${a.type === sc.type ? "selected" : ""}>${a.icon} ${a.name}</option>`).join("");
-      const transSelect = transOpts.map(([k, v]) => `<option value="${k}" ${(sc.transition_out || "auto") === k ? "selected" : ""}>${v}</option>`).join("");
-      const assetSelect = (field, cur) => `<select class="sc-df" data-idx="${idx}" data-df="${field}">${assetKeys.map((k) => `<option value="${k}" ${cur === k ? "selected" : ""}>${k}</option>`).join("")}</select>`;
+      const assetMount = (field, cur) => {
+        const mid = `sc-dd-asset-${idx}-${field}`;
+        ddRequests.push({
+          id: mid,
+          value: cur,
+          options: ASSET_KEYS,
+          onChange(v) { d[field] = v; syncPlayer(true); },
+        });
+        return `<div id="${mid}"></div>`;
+      };
 
       let ctxFields = "";
       if (sc.type === "kinetic_opener") {
         ctxFields = `
-          <div class="field"><label>开场 4 词（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="words" value="${(d.words || []).join("，")}" /></div>
+          <div class="field"><label>开场 4 词（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="words" value="${escapeHtml((d.words || []).join("，"))}" /></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>破题金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="punchline" value="${d.punchline || ""}" /></div>
-            <div class="field"><label>顶部角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge_text" value="${d.badge_text || ""}" /></div>
+            <div class="field"><label>破题金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="punchline" value="${escapeHtml(d.punchline || "")}" /></div>
+            <div class="field"><label>顶部角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge_text" value="${escapeHtml(d.badge_text || "")}" /></div>
           </div>`;
       } else if (sc.type === "hero_reveal") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>主视觉标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_title" value="${d.hero_title || ""}" /></div>
-            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_sub" value="${d.hero_sub || ""}" /></div>
-            <div class="field"><label>首屏标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="welcome_title" value="${d.welcome_title || ""}" /></div>
-            <div class="field"><label>绑定主屏图</label>${assetSelect("asset_key", d.asset_key || "ui_welcome")}</div>
+            <div class="field"><label>主视觉标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_title" value="${escapeHtml(d.hero_title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="hero_sub" value="${escapeHtml(d.hero_sub || "")}" /></div>
+            <div class="field"><label>首屏标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="welcome_title" value="${escapeHtml(d.welcome_title || "")}" /></div>
+            <div class="field"><label>绑定主屏图</label>${assetMount("asset_key", d.asset_key || "ui_welcome")}</div>
           </div>`;
       } else if (sc.type === "spatial_showcase") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
-            <div class="field"><label>角标胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge" value="${d.badge || ""}" /></div>
+            <div class="field"><label>主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>角标胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge" value="${escapeHtml(d.badge || "")}" /></div>
           </div>
-          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-            <div class="field"><label>主屏</label>${assetSelect("asset_key", d.asset_key || "ui_welcome")}</div>
-            <div class="field"><label>左副屏</label>${assetSelect("sat_left_key", d.sat_left_key || "ui_docs")}</div>
-            <div class="field"><label>右副屏</label>${assetSelect("sat_right_key", d.sat_right_key || "ui_breakdown")}</div>
+            <div class="field"><label>主屏</label>${assetMount("asset_key", d.asset_key || "ui_welcome")}</div>
+            <div class="field"><label>左副屏</label>${assetMount("sat_left_key", d.sat_left_key || "ui_docs")}</div>
+            <div class="field"><label>右副屏</label>${assetMount("sat_right_key", d.sat_right_key || "ui_breakdown")}</div>
           </div>`;
       } else if (sc.type === "macro_spotlight") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
-            <div class="field"><label>巨型数字</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_number" value="${d.metric_number || ""}" /></div>
-            <div class="field"><label>能力说明</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_label" value="${d.metric_label || ""}" /></div>
+            <div class="field"><label>巨型数字</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_number" value="${escapeHtml(d.metric_number || "")}" /></div>
+            <div class="field"><label>能力说明</label><input type="text" class="sc-df" data-idx="${idx}" data-df="metric_label" value="${escapeHtml(d.metric_label || "")}" /></div>
           </div>
-          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
-            <div class="field"><label>交付胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="deliver_pill" value="${d.deliver_pill || ""}" /></div>
-            <div class="field"><label>界面截图</label>${assetSelect("asset_key", d.asset_key || "ui_docs")}</div>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px;">
+            <div class="field"><label>交付胶囊</label><input type="text" class="sc-df" data-idx="${idx}" data-df="deliver_pill" value="${escapeHtml(d.deliver_pill || "")}" /></div>
+            <div class="field"><label>界面截图</label>${assetMount("asset_key", d.asset_key || "ui_docs")}</div>
           </div>`;
       } else if (sc.type === "bento_matrix") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
-            <div class="field"><label>数字徽章</label><input type="text" class="sc-df" data-idx="${idx}" data-df="count_badge" value="${d.count_badge || "7"}" /></div>
-            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
+            <div class="field"><label>数字徽章</label><input type="text" class="sc-df" data-idx="${idx}" data-df="count_badge" value="${escapeHtml(d.count_badge || "7")}" /></div>
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
           </div>
-          <div class="field"><label>6 项能力卡片（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="items" value="${(d.items || []).join("，")}" /></div>
-          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
-            <div class="field"><label>底通条文案</label><input type="text" class="sc-df" data-idx="${idx}" data-df="exit_text" value="${d.exit_text || ""}" /></div>
-            <div class="field"><label>接力截图</label>${assetSelect("asset_key", d.asset_key || "ui_breakdown")}</div>
+          <div class="field"><label>6 项能力卡片（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="items" value="${escapeHtml((d.items || []).join("，"))}" /></div>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px;">
+            <div class="field"><label>底通条文案</label><input type="text" class="sc-df" data-idx="${idx}" data-df="exit_text" value="${escapeHtml(d.exit_text || "")}" /></div>
+            <div class="field"><label>接力截图</label>${assetMount("asset_key", d.asset_key || "ui_breakdown")}</div>
           </div>`;
       } else if (sc.type === "before_after_split") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>对比主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
-            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
-            <div class="field"><label>Before 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="before_title" value="${d.before_title || ""}" /></div>
-            <div class="field"><label>After 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="after_title" value="${d.after_title || ""}" /></div>
+            <div class="field"><label>对比主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+            <div class="field"><label>Before 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="before_title" value="${escapeHtml(d.before_title || "")}" /></div>
+            <div class="field"><label>After 标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="after_title" value="${escapeHtml(d.after_title || "")}" /></div>
           </div>
-          <div class="field"><label>Before 痛点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="before_points" value="${(d.before_points || []).join("，")}" /></div>
-          <div class="field"><label>After 爽点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="after_points" value="${(d.after_points || []).join("，")}" /></div>`;
+          <div class="field"><label>Before 痛点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="before_points" value="${escapeHtml((d.before_points || []).join("，"))}" /></div>
+          <div class="field"><label>After 爽点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="after_points" value="${escapeHtml((d.after_points || []).join("，"))}" /></div>`;
       } else if (sc.type === "quote_manifesto") {
         ctxFields = `
-          <div class="field"><label>宣言逐行文案（逗号或斜杠 / 隔开）</label><input type="text" class="sc-lines" data-idx="${idx}" value="${(d.lines || []).join("，")}" /></div>
+          <div class="field"><label>宣言逐行文案（逗号隔开）</label><input type="text" class="sc-lines" data-idx="${idx}" value="${escapeHtml((d.lines || []).join("，"))}" /></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>高亮关键词</label><input type="text" class="sc-df" data-idx="${idx}" data-df="highlight_line" value="${d.highlight_line || ""}" /></div>
-            <div class="field"><label>落款</label><input type="text" class="sc-df" data-idx="${idx}" data-df="attribution" value="${d.attribution || ""}" /></div>
+            <div class="field"><label>高亮关键词</label><input type="text" class="sc-df" data-idx="${idx}" data-df="highlight_line" value="${escapeHtml(d.highlight_line || "")}" /></div>
+            <div class="field"><label>落款</label><input type="text" class="sc-df" data-idx="${idx}" data-df="attribution" value="${escapeHtml(d.attribution || "")}" /></div>
           </div>`;
       } else if (sc.type === "metric_trio") {
-        const ms = d.metrics || [{ value: "12×", label: "效率", pct: 90 }, { value: "98%", label: "准确", pct: 98 }, { value: "3s", label: "响应", pct: 85 }];
+        const ms = d.metrics || [{ value: "12×", label: "效率" }, { value: "98%", label: "准确" }, { value: "3s", label: "响应" }];
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
-            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
           </div>
           ${[0, 1, 2].map((mi) => `
             <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
-              <input type="text" class="sc-metric-val" data-idx="${idx}" data-mi="${mi}" value="${ms[mi]?.value || ""}" placeholder="数字如 12×" />
-              <input type="text" class="sc-metric-lbl" data-idx="${idx}" data-mi="${mi}" value="${ms[mi]?.label || ""}" placeholder="说明" />
+              <input type="text" class="sc-metric-val" data-idx="${idx}" data-mi="${mi}" value="${escapeHtml(ms[mi]?.value || "")}" placeholder="数字" />
+              <input type="text" class="sc-metric-lbl" data-idx="${idx}" data-mi="${mi}" value="${escapeHtml(ms[mi]?.label || "")}" placeholder="说明" />
+            </div>`).join("")}`;
+      } else if (sc.type === "timeline_steps") {
+        const steps = d.steps || [{ num: "01", title: "第一步", desc: "说明", duration: "1s" }, { num: "02", title: "第二步", desc: "说明", duration: "2s" }, { num: "03", title: "第三步", desc: "说明", duration: "8s" }];
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>流程标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          </div>
+          ${steps.slice(0, 3).map((st, si) => `
+            <div style="display:grid; grid-template-columns:1fr 2fr 70px; gap:5px;">
+              <input type="text" class="sc-step-title" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.title || "")}" placeholder="步骤标题" />
+              <input type="text" class="sc-step-desc" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.desc || "")}" placeholder="描述" />
+              <input type="text" class="sc-step-dur" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.duration || "")}" placeholder="耗时" />
+            </div>`).join("")}`;
+      } else if (sc.type === "testimonial_wall") {
+        const qs = d.quotes || [{ author: "林导", role: "制片总监", quote: "效率翻倍" }, { author: "陈总", role: "增长负责", quote: "转化明显提升" }];
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>口碑标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          </div>
+          ${qs.slice(0, 3).map((q, qi) => `
+            <div style="display:grid; grid-template-columns:80px 1fr; gap:5px;">
+              <input type="text" class="sc-q-author" data-idx="${idx}" data-qi="${qi}" value="${escapeHtml(q.author || "")}" placeholder="姓名" />
+              <input type="text" class="sc-q-text" data-idx="${idx}" data-qi="${qi}" value="${escapeHtml(q.quote || "")}" placeholder="推荐评价" />
             </div>`).join("")}`;
       } else if (sc.type === "card_fusion") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>对比标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="contrast_title" value="${d.contrast_title || ""}" /></div>
-            <div class="field"><label>融合标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_title" value="${d.fusion_title || ""}" /></div>
+            <div class="field"><label>对比标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="contrast_title" value="${escapeHtml(d.contrast_title || "")}" /></div>
+            <div class="field"><label>融合标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_title" value="${escapeHtml(d.fusion_title || "")}" /></div>
           </div>
-          <div class="field"><label>三卡选项（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="fusion_cards" value="${(d.fusion_cards || []).join("，")}" /></div>
-          <div class="field"><label>合成正文</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_result" value="${d.fusion_result || ""}" /></div>`;
+          <div class="field"><label>三卡选项（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="fusion_cards" value="${escapeHtml((d.fusion_cards || []).join("，"))}" /></div>
+          <div class="field"><label>合成正文</label><input type="text" class="sc-df" data-idx="${idx}" data-df="fusion_result" value="${escapeHtml(d.fusion_result || "")}" /></div>`;
       } else if (sc.type === "gallery_carousel") {
         const slides = d.slides || [];
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>画廊标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${d.title || ""}" /></div>
-            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${d.subtitle || ""}" /></div>
+            <div class="field"><label>画廊标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
           </div>
-          ${slides.map((sl, si) => `
-            <div style="display:grid; grid-template-columns:1fr 2fr; gap:6px;">
-              <select class="sc-slide-asset" data-idx="${idx}" data-si="${si}">${assetKeys.map((k) => `<option value="${k}" ${sl.asset_key === k ? "selected" : ""}>${k}</option>`).join("")}</select>
-              <input type="text" class="sc-slide-cap" data-idx="${idx}" data-si="${si}" value="${sl.caption || ""}" placeholder="说明" />
-            </div>`).join("")}`;
+          ${slides.map((sl, si) => {
+            const sid = `sc-dd-sl-${idx}-${si}`;
+            ddRequests.push({ id: sid, value: sl.asset_key || "ui_welcome", options: ASSET_KEYS, onChange(v) { sl.asset_key = v; syncPlayer(true); } });
+            return `<div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;"><div id="${sid}"></div><input type="text" class="sc-slide-cap" data-idx="${idx}" data-si="${si}" value="${escapeHtml(sl.caption || "")}" placeholder="说明" /></div>`;
+          }).join("")}`;
       } else if (sc.type === "feature_montage") {
         ctxFields = `
-          <div class="field"><label>3 拍快切标题（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="beats" value="${(d.beats || []).join("，")}" /></div>
+          <div class="field"><label>3 拍快切标题（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="beats" value="${escapeHtml((d.beats || []).join("，"))}" /></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>第2拍金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="ai_line" value="${d.ai_line || ""}" /></div>
-            <div class="field"><label>底部协作标签</label><input type="text" class="sc-df" data-idx="${idx}" data-df="room_pill" value="${d.room_pill || ""}" /></div>
+            <div class="field"><label>第2拍金句</label><input type="text" class="sc-df" data-idx="${idx}" data-df="ai_line" value="${escapeHtml(d.ai_line || "")}" /></div>
+            <div class="field"><label>协作标签</label><input type="text" class="sc-df" data-idx="${idx}" data-df="room_pill" value="${escapeHtml(d.room_pill || "")}" /></div>
           </div>`;
       } else if (sc.type === "brand_finale") {
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div class="field"><label>品牌大名</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_name" value="${d.brand_name || sb.brand_name || ""}" /></div>
-            <div class="field"><label>品牌副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_subtitle" value="${d.brand_subtitle || sb.brand_subtitle || ""}" /></div>
+            <div class="field"><label>品牌大名</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_name" value="${escapeHtml(d.brand_name || sb.brand_name || "")}" /></div>
+            <div class="field"><label>品牌副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_subtitle" value="${escapeHtml(d.brand_subtitle || sb.brand_subtitle || "")}" /></div>
           </div>
-          <div class="field"><label>落版 Slogan</label><input type="text" class="sc-df" data-idx="${idx}" data-df="tagline" value="${d.tagline || sb.tagline || ""}" /></div>`;
+          <div class="field"><label>落版 Slogan</label><input type="text" class="sc-df" data-idx="${idx}" data-df="tagline" value="${escapeHtml(d.tagline || sb.tagline || "")}" /></div>`;
+      }
+
+      if (open) {
+        ddRequests.push({
+          id: `sc-dd-type-${idx}`,
+          compact: true,
+          value: sc.type,
+          options: sceneArchetypes.map((a) => ({ value: a.type, label: `${a.icon} ${a.name}` })),
+          onChange(v) {
+            const arch = sceneArchetypes.find((a) => a.type === v);
+            sc.type = v;
+            sc.title = `0${idx + 1} ${arch?.name || v}`;
+            sc.data = structuredClone(arch?.default_data || {});
+            renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+          },
+        });
+        ddRequests.push({
+          id: `sc-dd-trans-${idx}`,
+          compact: true,
+          value: sc.transition_out || "auto",
+          options: transitionPresets.map((t) => ({ value: t.id, label: `${t.icon || "✦"} ${t.name}` })),
+          onChange(v) { sc.transition_out = v; syncPlayer(true); },
+        });
+        ddRequests.push({
+          id: `sc-dd-theme-${idx}`,
+          compact: true,
+          value: sc.theme || "auto",
+          options: [{ value: "auto", label: "自动" }, { value: "dark", label: "暗场" }, { value: "light", label: "亮场" }],
+          onChange(v) { sc.theme = v; syncPlayer(true); },
+        });
+        ddRequests.push({
+          id: `sc-dd-w-${idx}`,
+          compact: true,
+          value: String(Number(sc.duration_weight) > 1.1 ? "1.35" : Number(sc.duration_weight) < 0.85 ? "0.7" : "1"),
+          options: [{ value: "0.7", label: "0.7×" }, { value: "1", label: "1.0×" }, { value: "1.35", label: "1.35×" }],
+          onChange(v) { sc.duration_weight = Number(v) || 1.0; renderTransportPills(); syncPlayer(true); },
+        });
       }
 
       return `
@@ -1166,9 +1769,9 @@
           <div class="sc-head" data-idx="${idx}" style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; cursor:pointer; background:${open ? "rgba(59,130,246,0.10)" : "transparent"}; gap:6px;">
             <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
               <span class="mono" style="font-size:11px; color:#93c5fd; font-weight:800;">0${idx + 1}</span>
-              <span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sc.title || sc.type}</span>
+              <span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sc.title || sc.type)}</span>
             </div>
-            <div style="display:flex; gap:4px; flex-shrink:0;" onclick="event.stopPropagation();">
+            <div style="display:flex; gap:5px; flex-shrink:0;" onclick="event.stopPropagation();">
               <button class="mini-link sc-up" data-idx="${idx}" title="上移">↑</button>
               <button class="mini-link sc-dn" data-idx="${idx}" title="下移">↓</button>
               <button class="mini-link sc-del" data-idx="${idx}" style="color:#fca5a5;" title="删除">✕</button>
@@ -1177,21 +1780,13 @@
           ${open ? `
             <div style="padding:10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                <div class="field"><label>本页视觉模版</label><select class="sc-type" data-idx="${idx}">${archOptions}</select></div>
-                <div class="field"><label>退场转场</label><select class="sc-trans" data-idx="${idx}">${transSelect}</select></div>
+                <div class="field"><label>本页视觉模版</label><div id="sc-dd-type-${idx}"></div></div>
+                <div class="field"><label>退场转场</label><div id="sc-dd-trans-${idx}"></div></div>
               </div>
-              <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:6px;">
-                <div class="field"><label>标签名</label><input type="text" class="sc-title" data-idx="${idx}" value="${sc.title || ""}" style="min-width:0; padding:6px 7px;" /></div>
-                <div class="field"><label>明暗</label><select class="sc-theme" data-idx="${idx}" style="min-width:0; padding:6px 5px;">
-                  <option value="auto" ${(sc.theme || "auto") === "auto" ? "selected" : ""}>自动</option>
-                  <option value="dark" ${sc.theme === "dark" ? "selected" : ""}>暗场</option>
-                  <option value="light" ${sc.theme === "light" ? "selected" : ""}>亮场</option>
-                </select></div>
-                <div class="field"><label>占比</label><select class="sc-w" data-idx="${idx}" style="min-width:0; padding:6px 5px;">
-                  <option value="0.7" ${Number(sc.duration_weight) === 0.7 ? "selected" : ""}>0.7×</option>
-                  <option value="1" ${Number(sc.duration_weight || 1) === 1 ? "selected" : ""}>1.0×</option>
-                  <option value="1.35" ${Number(sc.duration_weight) > 1.1 ? "selected" : ""}>1.3×</option>
-                </select></div>
+              <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:6px;">
+                <div class="field"><label>标签名</label><input type="text" class="sc-title" data-idx="${idx}" value="${escapeHtml(sc.title || "")}" style="padding:5px 7px;" /></div>
+                <div class="field"><label>明暗</label><div id="sc-dd-theme-${idx}"></div></div>
+                <div class="field"><label>占比</label><div id="sc-dd-w-${idx}"></div></div>
               </div>
               ${ctxFields}
             </div>` : ""}
@@ -1199,72 +1794,45 @@
     }).join("");
 
     el.innerHTML = `
-      <div style="padding:10px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:12px; font-weight:800; color:#93c5fd;">🎬 转场与视觉氛围引擎设置</div>
-        <div class="field">
-          <label>全局默认转场（可被单页退场转场覆盖）</label>
-          <select id="mo-trans">
-            <option value="auto">跟随当前风格默认转场</option>
-            <option value="apple-sculpt">✦ 苹果雕塑虹膜 & 圆角卡展开</option>
-            <option value="linear-laser">⚡ Linear 霓虹激光扫描线切幕</option>
-            <option value="swiss-shutter">▦ 瑞士 5 栏朱红机械百叶窗</option>
-            <option value="aurora-liquid">〰 Framer 三层液态丝绸极光波</option>
-            <option value="cinema-anamorphic">◈ 宽银幕变形镜头琥珀光斑</option>
-            <option value="jitter-slash">⟋ Jitter 24° 四色撞色斜切带</option>
-          </select>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div class="field">
-            <label>光影/背景强度</label>
-            <select id="mo-fx">
-              <option value="0.6">克制 0.6×</option>
-              <option value="1">标准 1.0×</option>
-              <option value="1.35">高能 1.35×</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>3D 空间多屏景深</label>
-            <select id="mo-sat">
-              <option value="1">开启（主屏 + 双副屏）</option>
-              <option value="0">关闭（纯单屏特写）</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div style="font-size:12px; font-weight:800; color:#fcd34d; margin-top:2px;">📚 内容分镜蓝图（一键换整片内容结构与页数）</div>
+      <div style="font-size:12px; font-weight:800; color:#fcd34d;">📚 内容分镜蓝图（${contentBlueprints.length} 套结构）</div>
       <div style="display:flex; flex-direction:column; gap:6px;">${bpCardsHtml}</div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div class="field"><label>项目名称</label><input type="text" id="sb-proj-name" value="${currentProject.name}" /></div>
-        <div class="field"><label>全局品牌名</label><input type="text" id="sb-brand" value="${sb.brand_name || ""}" /></div>
+        <div class="field"><label>项目名称</label><input type="text" id="sb-proj-name" value="${escapeHtml(currentProject.name)}" /></div>
+        <div class="field"><label>全局品牌名</label><input type="text" id="sb-brand" value="${escapeHtml(sb.brand_name || "")}" /></div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <span style="font-size:12px; font-weight:800; color:#86efac;">🧩 动态分镜序列（共 ${scenes.length} 页 · 点击展开修改排版与文案）</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
+        <span style="font-size:12px; font-weight:800; color:#86efac;">🧩 动态分镜序列（共 ${scenes.length} 页）</span>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px;">${sceneCardsHtml}</div>
 
-      <div style="display:flex; gap:6px; padding-top:4px;">
-        <select id="add-scene-type" style="flex:1;">
-          ${sceneArchetypes.map((a) => `<option value="${a.type}">${a.icon} ${a.name}</option>`).join("")}
-        </select>
+      <div style="display:flex; gap:6px; padding-top:4px; align-items:center;">
+        <div id="add-scene-dd-mount" style="flex:1;"></div>
         <button class="btn btn-primary" id="btn-add-scene">+ 加一页</button>
       </div>
     `;
 
-    // Wire Motion Options
-    el.querySelector("#mo-trans").value = mo.transition_override || "auto";
-    el.querySelector("#mo-fx").value = String(Number(mo.fx_intensity ?? 1));
-    el.querySelector("#mo-sat").value = mo.spatial_satellites === false ? "0" : "1";
-    el.querySelector("#mo-trans").addEventListener("change", (e) => { mo.transition_override = e.target.value; syncPlayer(true); });
-    el.querySelector("#mo-fx").addEventListener("change", (e) => { mo.fx_intensity = Number(e.target.value) || 1.0; syncPlayer(true); });
-    el.querySelector("#mo-sat").addEventListener("change", (e) => { mo.spatial_satellites = e.target.value === "1"; syncPlayer(true); });
+    ddRequests.forEach((req) => {
+      const mount = el.querySelector(`#${req.id}`);
+      if (mount) {
+        sceneDropdowns.push(createDropdown(mount, {
+          compact: req.compact !== false,
+          value: req.value,
+          options: req.options,
+          onChange: req.onChange,
+        }));
+      }
+    });
+
+    ddAddScene = createDropdown(el.querySelector("#add-scene-dd-mount"), {
+      value: sceneArchetypes[0]?.type || "kinetic_opener",
+      options: sceneArchetypes.map((a) => ({ value: a.type, label: `${a.icon} ${a.name}`, desc: a.desc || "" })),
+    });
 
     el.querySelector("#sb-proj-name").addEventListener("input", (e) => { currentProject.name = e.target.value; });
     el.querySelector("#sb-brand").addEventListener("input", (e) => { sb.brand_name = e.target.value; syncPlayer(true); runComplianceCheck(); });
 
-    // Wire Blueprint Switcher
     el.querySelectorAll(".bp-pick").forEach((card) => {
       card.addEventListener("click", () => {
         const bp = contentBlueprints.find((b) => b.id === card.dataset.bp);
@@ -1275,15 +1843,15 @@
         expandedSceneIdx = 0;
         currentFrame = 0;
         renderStylesList();
+        renderFxTab();
         renderTransportPills();
         renderStoryboardEditor();
         syncPlayer(true);
         runComplianceCheck();
-        toast(`已切换内容蓝图「${bp.name}」并匹配最佳风格`);
+        toast(`已切换内容蓝图「${bp.name}」`);
       });
     });
 
-    // Wire Scene Accordion & Sequence Controls
     el.querySelectorAll(".sc-head").forEach((hd) => {
       hd.addEventListener("click", () => {
         const i = Number(hd.dataset.idx);
@@ -1297,19 +1865,11 @@
     });
     el.querySelectorAll(".sc-up").forEach((b) => b.addEventListener("click", () => {
       const i = Number(b.dataset.idx);
-      if (i > 0) {
-        [scenes[i - 1], scenes[i]] = [scenes[i], scenes[i - 1]];
-        expandedSceneIdx = i - 1;
-        renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
-      }
+      if (i > 0) { [scenes[i - 1], scenes[i]] = [scenes[i], scenes[i - 1]]; expandedSceneIdx = i - 1; renderTransportPills(); renderStoryboardEditor(); syncPlayer(true); }
     }));
     el.querySelectorAll(".sc-dn").forEach((b) => b.addEventListener("click", () => {
       const i = Number(b.dataset.idx);
-      if (i < scenes.length - 1) {
-        [scenes[i], scenes[i + 1]] = [scenes[i + 1], scenes[i]];
-        expandedSceneIdx = i + 1;
-        renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
-      }
+      if (i < scenes.length - 1) { [scenes[i], scenes[i + 1]] = [scenes[i + 1], scenes[i]]; expandedSceneIdx = i + 1; renderTransportPills(); renderStoryboardEditor(); syncPlayer(true); }
     }));
     el.querySelectorAll(".sc-del").forEach((b) => b.addEventListener("click", () => {
       if (scenes.length <= 2) { toast("至少保留 2 个分镜页面"); return; }
@@ -1318,39 +1878,17 @@
       expandedSceneIdx = Math.max(0, Math.min(expandedSceneIdx, scenes.length - 1));
       renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
     }));
-    el.querySelectorAll(".sc-type").forEach((sel) => sel.addEventListener("change", () => {
-      const i = Number(sel.dataset.idx);
-      const arch = sceneArchetypes.find((a) => a.type === sel.value);
-      scenes[i].type = sel.value;
-      scenes[i].title = `0${i + 1} ${arch?.name || sel.value}`;
-      scenes[i].data = structuredClone(arch?.default_data || {});
-      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
-    }));
-    el.querySelectorAll(".sc-trans").forEach((sel) => sel.addEventListener("change", () => {
-      scenes[Number(sel.dataset.idx)].transition_out = sel.value; syncPlayer(true);
-    }));
-    el.querySelectorAll(".sc-theme").forEach((sel) => sel.addEventListener("change", () => {
-      scenes[Number(sel.dataset.idx)].theme = sel.value; syncPlayer(true);
-    }));
-    el.querySelectorAll(".sc-w").forEach((sel) => sel.addEventListener("change", () => {
-      scenes[Number(sel.dataset.idx)].duration_weight = Number(sel.value) || 1.0;
-      renderTransportPills(); syncPlayer(true);
-    }));
     el.querySelectorAll(".sc-title").forEach((inp) => inp.addEventListener("input", () => {
       scenes[Number(inp.dataset.idx)].title = inp.value; renderTransportPills();
     }));
-
-    // Contextual data field bindings
     el.querySelectorAll(".sc-df").forEach((inp) => inp.addEventListener("input", () => {
       const sc = scenes[Number(inp.dataset.idx)];
-      if (!sc.data) sc.data = {};
       sc.data[inp.dataset.df] = inp.value;
       if (sc.type === "brand_finale" && inp.dataset.df === "brand_name") sb.brand_name = inp.value;
       syncPlayer(true); runComplianceCheck();
     }));
     el.querySelectorAll(".sc-csv").forEach((inp) => inp.addEventListener("input", () => {
       const sc = scenes[Number(inp.dataset.idx)];
-      if (!sc.data) sc.data = {};
       sc.data[inp.dataset.df] = inp.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
       syncPlayer(true); runComplianceCheck();
     }));
@@ -1367,15 +1905,31 @@
       else sc.data.metrics[mi].label = inp.value;
       syncPlayer(true); runComplianceCheck();
     }));
-    el.querySelectorAll(".sc-slide-asset, .sc-slide-cap").forEach((inp) => inp.addEventListener("change", () => {
+    el.querySelectorAll(".sc-step-title, .sc-step-desc, .sc-step-dur").forEach((inp) => inp.addEventListener("input", () => {
       const sc = scenes[Number(inp.dataset.idx)], si = Number(inp.dataset.si);
-      if (inp.classList.contains("sc-slide-asset")) sc.data.slides[si].asset_key = inp.value;
-      else sc.data.slides[si].caption = inp.value;
+      if (!Array.isArray(sc.data.steps)) sc.data.steps = [];
+      while (sc.data.steps.length <= si) sc.data.steps.push({ num: `0${si + 1}`, title: "", desc: "", duration: "1s" });
+      if (inp.classList.contains("sc-step-title")) sc.data.steps[si].title = inp.value;
+      else if (inp.classList.contains("sc-step-desc")) sc.data.steps[si].desc = inp.value;
+      else sc.data.steps[si].duration = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-q-author, .sc-q-text").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)], qi = Number(inp.dataset.qi);
+      if (!Array.isArray(sc.data.quotes)) sc.data.quotes = [];
+      while (sc.data.quotes.length <= qi) sc.data.quotes.push({ author: "成员", role: "用户", quote: "" });
+      if (inp.classList.contains("sc-q-author")) sc.data.quotes[qi].author = inp.value;
+      else sc.data.quotes[qi].quote = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-slide-cap").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)], si = Number(inp.dataset.si);
+      if (sc.data.slides?.[si]) sc.data.slides[si].caption = inp.value;
       syncPlayer(true); runComplianceCheck();
     }));
 
     el.querySelector("#btn-add-scene").addEventListener("click", () => {
-      const tVal = el.querySelector("#add-scene-type").value;
+      const tVal = ddAddScene.getValue();
       const arch = sceneArchetypes.find((a) => a.type === tVal);
       scenes.push({
         id: `sc-${Date.now().toString(36).slice(-4)}`,
@@ -1397,7 +1951,7 @@
     const activeCnt = renders.filter((r) => r.status === "queued" || r.status === "running").length;
     document.getElementById("render-badge").textContent = activeCnt ? `(${activeCnt})` : "";
     if (!renders.length) {
-      box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:26px 10px; font-size:12px;">点击右上角「渲染导出 MP4」，服务端将为您逐帧渲染高画质带配乐成品视频。</div>`;
+      box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:26px 10px; font-size:12px;">${sessionState.user ? "点击右上角「导出 MP4」，服务端将逐帧合成带配乐成片（失败零扣费）。" : "登录后即可云端渲染导出 MP4（新用户注册即送 5 积分）。"}</div>`;
       return;
     }
     box.innerHTML = "";
@@ -1407,17 +1961,17 @@
       const pct = Math.round((r.progress || 0) * 100);
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:12.5px;">${r.project_name}</strong>
-          <span class="mono" style="font-size:11px; color:${r.status === "succeeded" ? "#86efac" : r.status === "failed" ? "#fca5a5" : "#93c5fd"};">${r.status.toUpperCase()}</span>
+          <strong style="font-size:12.5px;">${escapeHtml(r.project_name)}</strong>
+          <span class="mono" style="font-size:11px; color:${r.status === "succeeded" ? "#86efac" : r.status === "failed" ? "#fca5a5" : "#93c5fd"};">${escapeHtml(r.status.toUpperCase())}</span>
         </div>
-        <div style="font-size:11.5px; color:var(--muted);">${r.style_name} · ${r.aspect} · ${r.fps}fps</div>
+        <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(r.style_name)} · ${escapeHtml(r.aspect)} · ${r.fps}fps · ${r.cost_points ?? (r.fps >= 60 ? 2 : 1)} 积分</div>
         <div class="pbar"><div style="width:${pct}%"></div></div>
-        <div style="font-size:11px; color:#cbd5e1;">${r.message || ""}</div>
+        <div style="font-size:11px; color:#cbd5e1;">${escapeHtml(r.message || "")}</div>
         ${r.status === "succeeded" ? `
           <video controls preload="metadata" poster="${r.poster_url}" src="${r.download_url}" style="width:100%; max-height:240px; border-radius:8px; background:#000;"></video>
           <div style="display:flex; gap:8px;">
             <a href="${r.download_url}" download class="btn btn-primary" style="flex:1; justify-content:center; text-decoration:none;">⬇ 下载 MP4</a>
-            <button class="btn" data-del="${r.id}">删除</button>
+            <button class="btn" data-del="${escapeHtml(r.id)}">删除</button>
           </div>` : ""}`;
       const delBtn = card.querySelector("[data-del]");
       if (delBtn) {
@@ -1430,34 +1984,328 @@
     });
   }
 
-  // ---------------- Modals ----------------
-  function switchPromptTab(tabKey) {
-    document.querySelectorAll("#pm-tabs button").forEach((b) => {
-      b.classList.toggle("active", b.dataset.pmtab === tabKey);
-    });
-    document.querySelectorAll(".pm-pane").forEach((p) => {
-      p.style.display = p.dataset.pmpane === tabKey ? "flex" : "none";
-    });
+  // ---------------- Modals: Auth / Credits / Admin ----------------
+  function setAuthError(msg) {
+    const el = document.getElementById("auth-err");
+    if (!msg) { el.style.display = "none"; el.textContent = ""; }
+    else { el.style.display = "block"; el.textContent = msg; }
   }
-  document.querySelectorAll("#pm-tabs button").forEach((b) => {
-    b.addEventListener("click", () => switchPromptTab(b.dataset.pmtab));
+
+  function openAuthModal(tab = "pw") {
+    setAuthError("");
+    document.querySelectorAll("#auth-tabs .auth-tab").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
+    document.querySelectorAll(".auth-pane").forEach((p) => { p.style.display = p.dataset.apane === tab ? "flex" : "none"; });
+    document.getElementById("modal-auth").classList.add("open");
+  }
+
+  document.querySelectorAll("#auth-tabs .auth-tab").forEach((b) => {
+    b.addEventListener("click", () => openAuthModal(b.dataset.atab));
   });
+
+  async function requestSmsCode(phone, purpose, btn, key) {
+    setAuthError("");
+    btn.disabled = true;
+    try {
+      const r = await fetch("./api/auth/code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phone.trim(), purpose }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || "发送失败");
+      smsChallenges[key] = data.challenge;
+      if (data.dev_code) {
+        toast(`本地测试验证码：${data.dev_code}`);
+      } else {
+        toast("验证码已发送至手机，请查收");
+      }
+      let left = Number(data.retry_after || 60);
+      const tmr = setInterval(() => {
+        left -= 1;
+        if (left <= 0) { clearInterval(tmr); btn.disabled = false; btn.textContent = "发送验证码"; }
+        else btn.textContent = `${left}s`;
+      }, 1000);
+    } catch (err) {
+      btn.disabled = false;
+      setAuthError(err.message || "验证码发送失败");
+    }
+  }
+
+  document.getElementById("btn-sms-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("sms-phone").value, "login", e.target, "sms"));
+  document.getElementById("btn-reg-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("reg-phone").value, "register", e.target, "reg"));
+  document.getElementById("btn-rst-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("rst-phone").value, "reset", e.target, "rst"));
+
+  async function onAuthSuccess(msg) {
+    closeModals();
+    await Promise.all([loadSession(), loadProjects(), loadAssets(), loadRenders()]);
+    toast(msg);
+  }
+
+  document.getElementById("btn-do-pw").addEventListener("click", async () => {
+    setAuthError("");
+    const r = await fetch("./api/auth/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier: document.getElementById("pw-ident").value.trim(),
+        password: document.getElementById("pw-pass").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { setAuthError(d.detail || "登录失败"); return; }
+    await onAuthSuccess("欢迎回来");
+  });
+
+  document.getElementById("btn-do-sms").addEventListener("click", async () => {
+    setAuthError("");
+    const r = await fetch("./api/auth/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone: document.getElementById("sms-phone").value.trim(),
+        challenge: smsChallenges.sms,
+        code: document.getElementById("sms-code").value.trim(),
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { setAuthError(d.detail || "短信登录失败"); return; }
+    await onAuthSuccess("短信登录成功");
+  });
+
+  document.getElementById("btn-do-reg").addEventListener("click", async () => {
+    setAuthError("");
+    const r = await fetch("./api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: document.getElementById("reg-user").value.trim(),
+        phone: document.getElementById("reg-phone").value.trim(),
+        challenge: smsChallenges.reg,
+        code: document.getElementById("reg-code").value.trim(),
+        password: document.getElementById("reg-pass").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { setAuthError(d.detail || "注册失败"); return; }
+    await onAuthSuccess("注册成功！已赠 5 积分");
+  });
+
+  document.getElementById("btn-do-rst").addEventListener("click", async () => {
+    setAuthError("");
+    const r = await fetch("./api/auth/password/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone: document.getElementById("rst-phone").value.trim(),
+        challenge: smsChallenges.rst,
+        code: document.getElementById("rst-code").value.trim(),
+        password: document.getElementById("rst-pass").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { setAuthError(d.detail || "密码重置失败"); return; }
+    await onAuthSuccess("密码已重置并登录");
+  });
+
+  document.getElementById("btn-do-adm").addEventListener("click", async () => {
+    setAuthError("");
+    const r = await fetch("./api/auth/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: document.getElementById("adm-user").value.trim(),
+        password: document.getElementById("adm-pass").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { setAuthError(d.detail || "管理员认证失败"); return; }
+    await onAuthSuccess("管理员已登录");
+  });
+
+  async function openCreditsModal() {
+    if (!requireLoginOrToast()) return;
+    document.getElementById("shop-link").href = sessionState.shop_url || "https://wzyp.cn/shop/261BN7IY";
+    document.getElementById("modal-credits").classList.add("open");
+    await refreshCreditsModal();
+  }
+
+  async function refreshCreditsModal() {
+    const [meRes, redRes] = await Promise.all([fetch("./api/credits/me"), fetch("./api/credits/redemptions")]);
+    const me = await meRes.json();
+    const red = await redRes.json();
+    sessionState.credit = me;
+    renderAuthBar();
+    renderProjectSelector();
+
+    document.getElementById("cr-bal").textContent = me.exempt ? "管理员免扣费" : `${formatPoints(me.balance_micro)} 积分`;
+    document.getElementById("cr-grant").textContent = me.exempt ? "∞" : `${formatPoints(me.granted_micro)} 积分`;
+    document.getElementById("cr-used").textContent = me.exempt ? "0" : `${formatPoints(me.used_micro)} 积分`;
+
+    const tr = me.trial || {};
+    const paidPts = Number(tr.paid_micro || 0) / 1_000_000;
+    const unlPts = Number(tr.unlock_points || 10);
+    const pct = Math.min(100, Math.round((paidPts / unlPts) * 100));
+    document.getElementById("cr-trial-title").textContent = tr.active ? "试用体验版（累计充值 10 分解锁 60FPS）" : "✓ 已解锁全功能（含 60FPS 旗舰导出版）";
+    document.getElementById("cr-trial-num").textContent = `${paidPts.toFixed(1).replace(/\.0$/, "")} / ${unlPts} 积分`;
+    document.getElementById("cr-trial-bar").style.width = `${pct}%`;
+
+    const gList = document.getElementById("cr-grants-list");
+    gList.innerHTML = (red.grants || []).map((g) => `
+      <div style="padding:7px 9px; border-radius:8px; background:var(--card); border:1px solid var(--border); font-size:11px; display:flex; justify-content:space-between; gap:6px;">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.reason)}</span>
+        <strong style="color:${g.amount_micro >= 0 ? "#86efac" : "#fca5a5"};">${g.amount_micro >= 0 ? "+" : ""}${formatPoints(g.amount_micro)}</strong>
+      </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">暂无记录</div>`;
+
+    const uList = document.getElementById("cr-usages-list");
+    uList.innerHTML = (red.usages || []).map((u) => `
+      <div style="padding:7px 9px; border-radius:8px; background:var(--card); border:1px solid var(--border); font-size:11px; display:flex; justify-content:space-between; gap:6px;">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(u.detail || u.action)}</span>
+        <strong style="color:#93c5fd;">-${formatPoints(u.cost_micro)}</strong>
+      </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">暂无消费记录</div>`;
+  }
+
+  document.getElementById("btn-redeem").addEventListener("click", async () => {
+    const code = document.getElementById("redeem-code").value.trim();
+    if (!code) { toast("请输入 WB- 或 PM- 兑换码"); return; }
+    const r = await fetch("./api/credits/redemptions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.detail || "兑换失败"); return; }
+    document.getElementById("redeem-code").value = "";
+    toast(`🎉 兑换成功！到账 ${formatPoints(d.amount_micro)} 积分`);
+    await refreshCreditsModal();
+  });
+
+  function openAccountModal() {
+    const u = sessionState.user;
+    if (!u) return;
+    document.getElementById("acc-title").textContent = `账号设置 · ${u.username || "管理员"}`;
+    document.getElementById("acc-info").innerHTML = `
+      <div>用户名：<strong>${escapeHtml(u.username || "admin")}</strong></div>
+      <div>手机号：<strong>${escapeHtml(u.phone || "系统管理员")}</strong></div>
+      <div>角色：<strong>${escapeHtml(u.role)}</strong></div>`;
+    document.getElementById("acc-pw-box").style.display = u.role === "admin" ? "none" : "flex";
+    document.getElementById("modal-account").classList.add("open");
+  }
+
+  document.getElementById("btn-chg-pw").addEventListener("click", async () => {
+    const r = await fetch("./api/auth/password/change", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        current_password: document.getElementById("chg-cur-pw").value,
+        new_password: document.getElementById("chg-new-pw").value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.detail || "修改失败"); return; }
+    document.getElementById("chg-cur-pw").value = "";
+    document.getElementById("chg-new-pw").value = "";
+    closeModals();
+    toast("登录密码已修改");
+  });
+
+  document.getElementById("btn-logout").addEventListener("click", async () => {
+    await fetch("./api/auth/logout", { method: "POST" });
+    closeModals();
+    await Promise.all([loadSession(), loadProjects(), loadAssets(), loadRenders()]);
+    toast("已退出登录");
+  });
+
+  async function openAdminModal() {
+    if (!sessionState.user?.can_admin) return;
+    document.getElementById("modal-admin").classList.add("open");
+    if (!ddAdmYuan) {
+      ddAdmYuan = createDropdown(document.getElementById("adm-yuan-dd-mount"), {
+        value: "20",
+        options: [10, 20, 30, 50, 100].map((v) => ({ value: String(v), label: `${v} 元（${v} 积分）` })),
+      });
+    }
+    await refreshAdminConsole();
+  }
+
+  async function refreshAdminConsole() {
+    const [ovRes, uRes] = await Promise.all([fetch("./api/admin/overview"), fetch("./api/admin/users")]);
+    if (!ovRes.ok) return;
+    const ov = await ovRes.json();
+    const users = await uRes.json();
+    document.getElementById("adm-u-cnt").textContent = `${ov.users.total} / ${ov.users.online}`;
+    document.getElementById("adm-g-cnt").textContent = formatPoints(ov.granted_total_micro);
+    document.getElementById("adm-c-cnt").textContent = String(ov.cards_unused);
+
+    const list = document.getElementById("adm-users-list");
+    list.innerHTML = users.map((u) => `
+      <div style="padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div>
+          <strong style="font-size:12px;">${escapeHtml(u.username)}</strong>
+          <span class="mono" style="font-size:11px; color:var(--muted); margin-left:6px;">${escapeHtml(u.phone)}</span>
+          <div style="font-size:11px; color:#fde68a; margin-top:2px;">余额：${formatPoints(u.credit?.balance_micro)} 积分 · ${escapeHtml(u.status)}</div>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn" data-adj="+10" data-ph="${escapeHtml(u.phone)}">+10分</button>
+          <button class="btn" data-adj="-5" data-ph="${escapeHtml(u.phone)}">-5分</button>
+          <button class="btn ${u.disabled ? "btn-ok" : "btn-warn"}" data-tog="${u.disabled ? 0 : 1}" data-ph="${escapeHtml(u.phone)}">${u.disabled ? "解封" : "禁用"}</button>
+        </div>
+      </div>`).join("") || `<div style="color:var(--muted); font-size:12px;">暂无注册成员</div>`;
+
+    list.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", async () => {
+      const amt = Number(b.dataset.adj);
+      await fetch(`./api/admin/users/${b.dataset.ph}/credits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount_yuan: amt, note: `后台快捷调账 ${amt > 0 ? "+" : ""}${amt}` }),
+      });
+      await refreshAdminConsole();
+      toast(`已调账 ${amt} 积分`);
+    }));
+    list.querySelectorAll("[data-tog]").forEach((b) => b.addEventListener("click", async () => {
+      await fetch(`./api/admin/users/${b.dataset.ph}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ disabled: b.dataset.tog === "1" }),
+      });
+      await refreshAdminConsole();
+    }));
+  }
+
+  document.getElementById("btn-adm-issue").addEventListener("click", async () => {
+    const yuan = Number(ddAdmYuan?.getValue() || 20);
+    const count = Number(document.getElementById("adm-card-cnt").value || 1);
+    const r = await fetch("./api/admin/cards/issue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ yuan, count }),
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.detail || "制卡失败"); return; }
+    const out = document.getElementById("adm-issued-out");
+    out.style.display = "block";
+    out.value = (d.codes || []).join("\n");
+    await refreshAdminConsole();
+    toast(`已生成 ${(d.codes || []).length} 张 ${yuan} 积分 PM- 卡密`);
+  });
+
+  // ---------------- Modals: Prompt Vault & Slots ----------------
+  function switchPromptTab(tabKey) {
+    document.querySelectorAll("#pm-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.pmtab === tabKey));
+    document.querySelectorAll(".pm-pane").forEach((p) => { p.style.display = p.dataset.pmpane === tabKey ? "flex" : "none"; });
+  }
+  document.querySelectorAll("#pm-tabs button").forEach((b) => b.addEventListener("click", () => switchPromptTab(b.dataset.pmtab)));
   document.getElementById("pm-copy-all").addEventListener("click", () => {
     const full = [
-      "=== ① 导演分镜固化 Prompt ===",
       document.getElementById("pm-p1").value,
-      "\n=== ② 动效代码复现 System Prompt ===",
       document.getElementById("pm-p2").value,
-      "\n=== ③ 7 幕分镜与转场蓝图 ===",
       document.getElementById("pm-p3").value,
-      "\n=== ④ 视觉质检清单 ===",
       document.getElementById("pm-p4").value,
     ].join("\n\n");
-    navigator.clipboard.writeText(full).then(() => toast("已复制全套 4 份大师级 Prompt 到剪贴板"));
+    navigator.clipboard.writeText(full).then(() => toast("已复制全套 4 份 Prompt"));
   });
 
   function openPromptModal(style) {
-    document.getElementById("pm-title").textContent = style ? `大师级固化提示词库 · ${style.name}` : "新建自定义设计风格";
+    document.getElementById("pm-title").textContent = style ? `固化提示词库 · ${style.name}` : "新建自定义设计风格";
     document.getElementById("pm-id").value = style ? style.id : `custom-${Date.now().toString(36).slice(-4)}`;
     document.getElementById("pm-id").disabled = !!style?.builtin;
     document.getElementById("pm-name").value = style ? style.name : "我的自定义大片风";
@@ -1471,6 +2319,7 @@
     document.getElementById("pm-acc").value = tk.accent;
     document.getElementById("pm-chrome").value = tk.chrome || "apple-glass";
     document.getElementById("pm-shader").value = tk.bg_shader || "apple-halo";
+    document.getElementById("pm-particle").value = tk.particle_preset || "none";
     document.getElementById("pm-trans").value = tk.transition_pack || "apple-sculpt";
     document.getElementById("pm-opener").value = tk.opener_mode || "strobe-bloom";
     document.getElementById("pm-p1").value = pr.creative_director_prompt || "";
@@ -1491,66 +2340,73 @@
         ${imgs.map((a) => `
           <div class="asset-item" style="cursor:pointer;" data-url="${a.url}">
             <img src="${a.url}" />
-            <div style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${a.name}</div>
+            <div style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(a.name)}</div>
           </div>`).join("")}
       </div>
-      ${imgs.length === 0 ? `<div style="color:var(--muted); font-size:12px;">请先在右侧「素材绑定」上传图片。</div>` : ""}`;
+      ${imgs.length === 0 ? `<div style="color:var(--muted); font-size:12px;">请先在「素材绑定」上传图片。</div>` : ""}`;
     body.querySelector("#slot-restore").addEventListener("click", () => {
       currentProject.storyboard.assets[slot.key] = slot.def;
-      renderAssetsUI();
-      syncPlayer(true);
-      closeModals();
+      renderAssetsUI(); syncPlayer(true); closeModals();
     });
     body.querySelectorAll("[data-url]").forEach((card) => {
       card.addEventListener("click", () => {
         currentProject.storyboard.assets[slot.key] = card.dataset.url;
-        renderAssetsUI();
-        syncPlayer(true);
-        closeModals();
+        renderAssetsUI(); syncPlayer(true); closeModals();
         toast(`已将素材绑定到「${slot.label}」`);
       });
     });
     document.getElementById("modal-slot").classList.add("open");
   }
 
-  // ---------------- Data Loading & Events ----------------
+  // ---------------- Data Loaders & Init ----------------
+  async function loadProjects() {
+    projects = await (await fetch("./api/projects", { cache: "no-store" })).json();
+    if (!currentProject && projects.length) {
+      currentProject = structuredClone(projects[0]);
+      ensureScenesArray(currentProject.storyboard);
+    }
+    renderProjectSelector();
+  }
+
   async function loadAssets() {
-    assets = await (await fetch("./api/assets")).json();
+    assets = await (await fetch("./api/assets", { cache: "no-store" })).json();
     renderAssetsUI();
   }
 
   async function loadRenders() {
-    renders = await (await fetch("./api/renders")).json();
+    renders = await (await fetch("./api/renders", { cache: "no-store" })).json();
     renderRendersList();
   }
 
   async function init() {
-    const [stRes, prRes] = await Promise.all([fetch("./api/styles"), fetch("./api/projects")]);
+    const [stRes] = await Promise.all([fetch("./api/styles"), loadSession(), loadAgyStatus()]);
     const stData = await stRes.json();
     styles = stData.styles || [];
     contentBlueprints = stData.content_blueprints || [];
     sceneArchetypes = stData.scene_archetypes || [];
+    particlePresets = stData.particle_presets || [];
+    transitionPresets = stData.transition_presets || [];
+    entrancePresets = stData.entrance_fx_presets || [];
     defaultStoryboard = stData.default_storyboard || {};
-    projects = await prRes.json();
-    currentProject = structuredClone(projects[0]);
-    ensureScenesArray(currentProject.storyboard);
 
-    const ctSel = document.getElementById("ai-content-type");
-    ctSel.innerHTML = `<option value="auto">✨ AI 根据文案自动判断最佳风格与分镜</option>` +
-      contentBlueprints.map((b) => `<option value="${b.id}">${b.name}</option>`).join("");
+    await loadProjects();
+    ddAiBp = createDropdown(document.getElementById("ai-content-dd-mount"), {
+      value: "auto",
+      options: [
+        { value: "auto", label: "✨ AI 自动匹配最佳风格与蓝图" },
+        ...contentBlueprints.map((b) => ({ value: b.id, label: b.name, desc: b.tagline || "" })),
+      ],
+    });
 
     renderStylesList();
-    renderProjectSelector();
+    renderFxTab();
     renderTransportPills();
     renderStoryboardEditor();
-    await loadAssets();
-    await loadRenders();
-    await runComplianceCheck();
+    await Promise.all([loadAssets(), loadRenders(), runComplianceCheck()]);
 
     playerFrame.addEventListener("load", () => syncPlayer(true));
     setTimeout(() => syncPlayer(true), 250);
 
-    // Playback Loop
     function tick(now) {
       if (playing && currentProject) {
         if (!lastRaf) lastRaf = now;
@@ -1566,8 +2422,16 @@
     requestAnimationFrame(tick);
   }
 
-  // Controls Wiring
+  // ---------------- Event Wiring ----------------
   window.addEventListener("resize", resizePlayerShell);
+
+  document.querySelectorAll("#style-filters .f-chip").forEach((c) => {
+    c.addEventListener("click", () => {
+      styleFilter = c.dataset.cat;
+      document.querySelectorAll("#style-filters .f-chip").forEach((x) => x.classList.toggle("active", x === c));
+      renderStylesList();
+    });
+  });
 
   document.getElementById("btn-play").addEventListener("click", (e) => {
     playing = !playing;
@@ -1581,52 +2445,23 @@
     syncPlayer(false);
   });
 
-  document.querySelectorAll("#scene-pills .scene-pill").forEach((p) => {
-    p.addEventListener("click", () => {
-      currentFrame = Math.round(Number(p.dataset.u) * totalFrames());
-      syncPlayer(false);
-    });
-  });
-
-  document.querySelectorAll("#trans-pills .scene-pill").forEach((p) => {
-    p.addEventListener("click", () => {
-      currentFrame = Math.round(Number(p.dataset.cut) * totalFrames());
-      playing = true;
-      document.getElementById("btn-play").textContent = "⏸ 暂停";
-      syncPlayer(false);
-    });
-  });
-
-  document.getElementById("proj-select").addEventListener("change", (e) => {
-    const found = projects.find((p) => p.id === e.target.value);
-    if (found) {
-      currentProject = structuredClone(found);
-      ensureScenesArray(currentProject.storyboard);
-      expandedSceneIdx = 0;
-      currentFrame = 0;
-      renderStylesList();
-      renderProjectSelector();
-      renderTransportPills();
-      renderAssetsUI();
-      renderStoryboardEditor();
-      syncPlayer(true);
-      runComplianceCheck();
-    }
-  });
-
   document.getElementById("btn-save-proj").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
     const res = await fetch(`./api/projects/${currentProject.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(currentProject),
     });
     const saved = await res.json();
+    if (!res.ok) { toast(saved.detail || "保存失败"); return; }
+    currentProject = structuredClone(saved);
     projects = [saved, ...projects.filter((p) => p.id !== saved.id)];
     renderProjectSelector();
-    toast("项目已保存到工作台");
+    toast("项目已保存到云端工作台");
   });
 
   document.getElementById("btn-new-proj").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
     const name = `新宣传片 ${projects.length + 1}`;
     const res = await fetch("./api/projects", {
       method: "POST",
@@ -1636,11 +2471,12 @@
         style_id: currentProject.style_id,
         aspect: currentProject.aspect,
         fps: currentProject.fps || 30,
-        motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
+        motion_options: currentProject.motion_options,
         storyboard: structuredClone(defaultStoryboard),
       }),
     });
     const created = await res.json();
+    if (!res.ok) { toast(created.detail || "新建失败"); return; }
     projects.unshift(created);
     currentProject = structuredClone(created);
     renderProjectSelector();
@@ -1670,7 +2506,7 @@
     b.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
-      ["assets", "storyboard", "renders"].forEach((t) => {
+      ["fx", "assets", "storyboard", "renders"].forEach((t) => {
         document.getElementById(`tab-${t}`).style.display = b.dataset.tab === t ? "flex" : "none";
       });
     });
@@ -1693,6 +2529,7 @@
   });
 
   async function uploadFiles(files) {
+    if (!requireLoginOrToast()) return;
     for (const f of files) {
       const fd = new FormData();
       fd.append("file", f);
@@ -1700,16 +2537,13 @@
       if (!r.ok) { toast(`上传失败：${f.name}`); continue; }
     }
     await loadAssets();
-    toast("素材上传成功，可在槽位中绑定使用");
+    toast("素材上传成功，可在槽位中绑定");
   }
-
-  document.getElementById("bgm-select").addEventListener("change", (e) => {
-    currentProject.custom_audio_id = e.target.value || null;
-  });
 
   // Save Style Modal
   document.getElementById("btn-new-style").addEventListener("click", () => openPromptModal(null));
   document.getElementById("pm-save").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
     const id = document.getElementById("pm-id").value.trim();
     const base = styles.find((s) => s.id === id) || activeStyle();
     const payload = {
@@ -1727,6 +2561,7 @@
         accent: document.getElementById("pm-acc").value.trim(),
         chrome: document.getElementById("pm-chrome").value.trim(),
         bg_shader: document.getElementById("pm-shader").value.trim(),
+        particle_preset: document.getElementById("pm-particle").value.trim(),
         transition_pack: document.getElementById("pm-trans").value.trim(),
         opener_mode: document.getElementById("pm-opener").value.trim(),
       },
@@ -1743,6 +2578,7 @@
       body: JSON.stringify(payload),
     });
     const out = await res.json();
+    if (!res.ok) { toast(out.detail || "保存失败"); return; }
     const sRes = await (await fetch("./api/styles")).json();
     styles = sRes.styles;
     currentProject.style_id = out.style.id;
@@ -1754,11 +2590,14 @@
 
   // AI Storyboard Modal
   document.getElementById("btn-ai-plan").addEventListener("click", () => {
+    loadAgyStatus();
     document.getElementById("modal-ai").classList.add("open");
   });
   document.getElementById("ai-go").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
     const btn = document.getElementById("ai-go");
-    btn.textContent = "正在智能编排…";
+    btn.disabled = true;
+    btn.textContent = "正在请求 Google Gemini…";
     try {
       const autoStyle = document.getElementById("ai-autostyle").checked;
       const res = await fetch("./api/ai/storyboard", {
@@ -1768,30 +2607,32 @@
           product_name: document.getElementById("ai-name").value,
           product_brief: document.getElementById("ai-brief").value,
           style_id: currentProject.style_id,
-          content_type: document.getElementById("ai-content-type").value || "auto",
+          content_type: ddAiBp?.getValue() || "auto",
           auto_style: autoStyle,
-          base_url: document.getElementById("ai-url").value,
-          api_key: document.getElementById("ai-key").value,
-          model: document.getElementById("ai-model").value,
         }),
       });
       const data = await res.json();
+      if (res.status === 401) { openAuthModal("pw"); return; }
+      if (res.status === 402) { toast(data.detail || "积分不足，请充值"); openCreditsModal(); return; }
+      if (!res.ok) { toast(data.detail || "编排失败"); return; }
+
       const keptAssets = currentProject.storyboard.assets || {};
       currentProject.storyboard = { ...data.storyboard, assets: keptAssets };
-      if (autoStyle && data.recommended_style) {
-        currentProject.style_id = data.recommended_style;
-      }
+      if (autoStyle && data.recommended_style) currentProject.style_id = data.recommended_style;
+      if (data.credits) { sessionState.credit = data.credits; renderAuthBar(); }
       expandedSceneIdx = 0;
       currentFrame = 0;
       renderStylesList();
+      renderFxTab();
       renderTransportPills();
       renderStoryboardEditor();
       syncPlayer(true);
       await runComplianceCheck();
       closeModals();
-      toast(data.reason ? `✨ ${data.reason}` : (data.mode === "llm" ? "AI 大模型已生成定制分镜" : "已根据内容匹配风格与分镜"));
+      toast(data.note || data.reason || "分镜编排完成");
     } finally {
-      btn.textContent = "生成并写入当前项目";
+      btn.disabled = false;
+      btn.textContent = "✨ 调用 Gemini 生成（0.5 积分）";
     }
   });
 
@@ -1805,8 +2646,8 @@
     } else {
       body.innerHTML = lastCompliance.findings.map((f) => `
         <div style="padding:10px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35);">
-          <div style="font-weight:700; color:#fcd34d;">命中：${f.match}</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">位置：${f.field} · ${f.tip}</div>
+          <div style="font-weight:700; color:#fcd34d;">命中：${escapeHtml(f.match)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">位置：${escapeHtml(f.field)} · ${escapeHtml(f.tip)}</div>
         </div>`).join("");
       document.getElementById("comp-fix").style.display = "inline-flex";
     }
@@ -1815,16 +2656,14 @@
   document.getElementById("comp-fix").addEventListener("click", async () => {
     if (lastCompliance.sanitized_storyboard) {
       currentProject.storyboard = lastCompliance.sanitized_storyboard;
-      renderStoryboardEditor();
-      syncPlayer(true);
-      await runComplianceCheck();
-      closeModals();
+      renderStoryboardEditor(); syncPlayer(true); await runComplianceCheck(); closeModals();
       toast("已一键脱敏清理所有敏感内容");
     }
   });
 
   // Render MP4
   document.getElementById("btn-render").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
     await fetch(`./api/projects/${currentProject.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -1840,15 +2679,17 @@
         aspect: currentProject.aspect,
         fps: currentProject.fps || 30,
         custom_audio_id: currentProject.custom_audio_id || null,
-        motion_options: currentProject.motion_options || { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
+        motion_options: currentProject.motion_options,
         storyboard: currentProject.storyboard,
       }),
     });
     const job = await res.json();
-    // Switch to Renders tab
+    if (res.status === 401) { openAuthModal("pw"); return; }
+    if (res.status === 402) { toast(job.detail || "积分不足或需要解锁 60FPS"); openCreditsModal(); return; }
+    if (!res.ok) { toast(job.detail || "提交渲染失败"); return; }
     document.querySelector('.tab-btn[data-tab="renders"]').click();
     await loadRenders();
-    toast("已提交云端渲染队列，正在逐帧合成…");
+    toast("已提交云端渲染队列（完成后自动扣费，失败零扣费）");
     pollRender(job.id);
   });
 
@@ -1858,6 +2699,7 @@
       const job = renders.find((r) => r.id === jobId);
       if (!job || job.status === "succeeded" || job.status === "failed") {
         clearInterval(timer);
+        await loadSession();
         if (job?.status === "succeeded") toast("🎉 大片渲染完成，可立即预览与下载！");
       }
     }, 1800);

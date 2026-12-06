@@ -31,10 +31,30 @@
     return `rgba(${r},${g},${b},${clamp(alpha)})`;
   }
 
+  function isColorDark(col) {
+    if (!col || typeof col !== "string") return true;
+    const s = col.trim();
+    let r = 0, g = 0, b = 0;
+    const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (m) {
+      r = Number(m[1]); g = Number(m[2]); b = Number(m[3]);
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+    }
+    let h = s.replace("#", "");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    if (h.length >= 6) {
+      r = parseInt(h.slice(0, 2), 16);
+      g = parseInt(h.slice(2, 4), 16);
+      b = parseInt(h.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+    }
+    return true;
+  }
+
   // ---------------- State ----------------
   let CFG = {
     aspect: "9:16",
-    motion_options: { transition_override: "auto", fx_intensity: 1.0, spatial_satellites: true },
+    motion_options: { transition_override: "auto", particle_preset: "auto", entrance_fx: "auto", fx_intensity: 1.0, spatial_satellites: true },
     style: {
       id: "apple-keynote",
       bpm: 128,
@@ -51,8 +71,10 @@
         font_mode: "sans",
         chrome: "apple-glass",
         bg_shader: "apple-halo",
+        particle_preset: "none",
         transition_pack: "apple-sculpt",
         opener_mode: "strobe-bloom",
+        entrance_fx: "spring-pop",
         fx_intensity: 1.0,
       },
     },
@@ -88,6 +110,8 @@
 
   const bgCanvas = document.getElementById("bg-canvas");
   const bgCtx = bgCanvas.getContext("2d");
+  const pCanvas = document.getElementById("particle-canvas");
+  const pCtx = pCanvas.getContext("2d");
   const fxCanvas = document.getElementById("fx-transition");
   const fxCtx = fxCanvas.getContext("2d");
 
@@ -104,13 +128,15 @@
     quote_manifesto: 10,
     metric_trio: 11,
     gallery_carousel: 12,
+    timeline_steps: 13,
+    testimonial_wall: 14,
   };
 
   const scenes = {};
-  for (let k = 1; k <= 12; k++) scenes[k] = document.getElementById(`scene${k}`);
+  for (let k = 1; k <= 14; k++) scenes[k] = document.getElementById(`scene${k}`);
 
   function showOnly(num) {
-    for (let k = 1; k <= 12; k++) {
+    for (let k = 1; k <= 14; k++) {
       if (scenes[k]) scenes[k].style.display = k === num ? "block" : "none";
     }
   }
@@ -180,6 +206,8 @@
     stage.style.height = `${STAGE_H}px`;
     bgCanvas.width = STAGE_W;
     bgCanvas.height = STAGE_H;
+    pCanvas.width = STAGE_W;
+    pCanvas.height = STAGE_H;
     fxCanvas.width = STAGE_W;
     fxCanvas.height = STAGE_H;
 
@@ -236,6 +264,10 @@
     const basePunch = isLand ? 124 : isSq ? 106 : 146;
     punchEl.style.fontSize = `${(punchEl.textContent || "").length > 5 ? Math.round(basePunch * 0.78) : basePunch}px`;
     document.getElementById("s1-jit-word").style.fontSize = isLand ? "148px" : isSq ? "132px" : "172px";
+    const kawEl = document.getElementById("s1-kaw-word");
+    if (kawEl) kawEl.style.fontSize = isLand ? "136px" : isSq ? "122px" : "158px";
+    const cybEl = document.getElementById("s1-cyb-word");
+    if (cybEl) cybEl.style.fontSize = isLand ? "140px" : isSq ? "126px" : "164px";
     document.getElementById("s1-cin-line").style.fontSize = isLand ? "92px" : isSq ? "82px" : "104px";
     document.getElementById("s6-title").style.fontSize = isLand ? "66px" : isSq ? "64px" : "98px";
     document.getElementById("s7-brand").style.fontSize = isLand ? "116px" : isSq ? "112px" : "148px";
@@ -265,6 +297,8 @@
     document.getElementById("s9-header").style.top = hdrTop;
     document.getElementById("s11-header").style.top = hdrTop;
     document.getElementById("s12-header").style.top = hdrTop;
+    document.getElementById("s13-header").style.top = hdrTop;
+    document.getElementById("s14-header").style.top = hdrTop;
 
     document.getElementById("s5-loc-stage").style.inset = isLand || isSq ? "230px 96px 100px" : "280px 72px 140px";
     document.getElementById("s5-rew-stage").style.inset = isLand || isSq ? "230px 64px 96px" : "310px 64px 120px";
@@ -304,6 +338,42 @@
     document.getElementById("s12-footer").style.bottom = isLand || isSq ? "74px" : "116px";
     document.getElementById("s12-title").style.fontSize = isLand ? "64px" : isSq ? "58px" : "76px";
 
+    // Scene 13 Timeline Steps layout
+    const s13Steps = document.getElementById("s13-steps");
+    const s13Rail = document.getElementById("s13-rail");
+    if (isLand || isSq) {
+      s13Steps.style.inset = isLand ? "265px 88px 96px" : "265px 60px 96px";
+      s13Steps.style.flexDirection = "row";
+      s13Steps.style.alignItems = "stretch";
+      s13Steps.style.gap = isLand ? "26px" : "18px";
+      s13Rail.style.display = "none";
+    } else {
+      s13Steps.style.inset = "330px 64px 150px";
+      s13Steps.style.flexDirection = "column";
+      s13Steps.style.alignItems = "stretch";
+      s13Steps.style.gap = "28px";
+      s13Rail.style.display = "block";
+    }
+    document.getElementById("s13-title").style.fontSize = isLand ? "64px" : isSq ? "58px" : "78px";
+
+    // Scene 14 Testimonial Wall layout
+    const s14Cards = document.getElementById("s14-cards");
+    if (isLand) {
+      s14Cards.style.inset = "265px 84px 96px";
+      s14Cards.style.flexDirection = "row";
+      s14Cards.style.alignItems = "stretch";
+      s14Cards.style.gap = "24px";
+    } else if (isSq) {
+      s14Cards.style.inset = "265px 56px 96px";
+      s14Cards.style.flexDirection = "column";
+      s14Cards.style.gap = "18px";
+    } else {
+      s14Cards.style.inset = "320px 64px 140px";
+      s14Cards.style.flexDirection = "column";
+      s14Cards.style.gap = "26px";
+    }
+    document.getElementById("s14-title").style.fontSize = isLand ? "64px" : isSq ? "58px" : "78px";
+
     const swL = document.getElementById("s1-sw-left");
     const swR = document.getElementById("s1-sw-right");
     swL.style.top = isLand || isSq ? "96px" : "104px";
@@ -327,7 +397,53 @@
   let s10LineEls = [];
   let s11MetricEls = [];
   let s12SlideEls = [];
+  let s13StepEls = [];
+  let s14CardEls = [];
   const s3BarFills = [];
+
+  function resolveEntranceFx() {
+    const mo = CFG.motion_options || {};
+    if (mo.entrance_fx && mo.entrance_fx !== "auto") return mo.entrance_fx;
+    return CFG.style?.tokens?.entrance_fx || "spring-pop";
+  }
+
+  function evalEntranceCurve(u, fxMode) {
+    const t = clamp(u);
+    if (fxMode === "kawaii-bounce") {
+      if (t === 0 || t === 1) return t;
+      return 1 - Math.exp(-6.4 * t) * Math.cos(14.5 * t);
+    }
+    if (fxMode === "swiss-snap") {
+      return 1 - Math.pow(1 - t, 5);
+    }
+    if (fxMode === "cinematic-drift") {
+      return easeInOutCubic(t);
+    }
+    if (fxMode === "cyber-glitch") {
+      if (t < 0.35) return Math.round((t / 0.35) * 4) / 4 * 0.72;
+      return lerp(0.72, 1.0, easeOutCubic(invLerp(0.35, 1.0, t)));
+    }
+    return springOut(t);
+  }
+
+  function entranceTransform(p, fxMode, baseOffsetY = 42, idx = 0) {
+    const c = evalEntranceCurve(p, fxMode);
+    if (fxMode === "kawaii-bounce") {
+      const tilt = (1 - clamp(p * 1.4)) * (idx % 2 === 0 ? -5 : 5);
+      return `translateY(${lerp(baseOffsetY * 1.2, 0, c)}px) rotate(${tilt}deg) scale(${lerp(0.78, 1.0, c)})`;
+    }
+    if (fxMode === "cyber-glitch") {
+      const jit = p > 0.02 && p < 0.45 ? Math.sin(p * 95 + idx * 3) * 14 : 0;
+      return `translate(${jit}px, ${lerp(baseOffsetY * 0.65, 0, c)}px) scale(${lerp(0.92, 1.0, c)})`;
+    }
+    if (fxMode === "cinematic-drift") {
+      return `translateY(${lerp(baseOffsetY * 0.55, 0, c)}px) scale(${lerp(0.96, 1.0, c)})`;
+    }
+    if (fxMode === "swiss-snap") {
+      return `translateX(${lerp(idx % 2 === 0 ? -48 : 48, 0, c)}px)`;
+    }
+    return `translateY(${lerp(baseOffsetY, 0, c)}px) scale(${lerp(0.88, 1.0, c)})`;
+  }
 
   function buildStaticBars() {
     const s3BarsEl = document.getElementById("s3-bars");
@@ -360,7 +476,7 @@
     }
 
     const chrome = tk.chrome || "apple-glass";
-    document.getElementById("overlay-hud").style.display = chrome === "linear-beam" ? "flex" : "none";
+    document.getElementById("overlay-hud").style.display = chrome === "linear-beam" || chrome === "cyber-hud" ? "flex" : "none";
     document.getElementById("overlay-swiss").style.display = chrome === "swiss-grid" ? "block" : "none";
     document.getElementById("overlay-cinema").style.display = chrome === "cinema-scope" ? "block" : "none";
 
@@ -369,38 +485,48 @@
     const isJitter = chrome === "jitter-pop";
     const isAurora = chrome === "aurora-glass";
     const isCinema = chrome === "cinema-scope";
-    const rad = isSwiss ? "4px" : isJitter ? "32px" : isAurora ? "36px" : "28px";
-    const innerRad = isSwiss ? "2px" : isJitter ? "26px" : isAurora ? "32px" : "26px";
+    const isKawaii = chrome === "kawaii-pillow";
+    const isCyber = chrome === "cyber-hud";
+    const rad = isSwiss ? "4px" : isCyber ? "14px" : isKawaii ? "40px" : isJitter ? "32px" : isAurora ? "36px" : "28px";
+    const innerRad = isSwiss ? "2px" : isCyber ? "12px" : isKawaii ? "34px" : isJitter ? "26px" : isAurora ? "32px" : "26px";
 
     document.querySelectorAll(".beam-shell").forEach((el) => {
       el.style.borderRadius = rad;
       el.style.background = isBeam
         ? "rgba(56,189,248,0.22)"
-        : isSwiss
-          ? "#0c0c0c"
-          : isJitter
-            ? "#09090b"
-            : isCinema
-              ? "rgba(224,159,62,0.26)"
-              : "rgba(255,255,255,0.16)";
-      el.style.padding = isSwiss ? "4px" : isJitter ? "6px" : isCinema ? "1.5px" : "2.5px";
+        : isCyber
+          ? "rgba(34,211,238,0.34)"
+          : isKawaii
+            ? "linear-gradient(135deg, rgba(244,114,182,0.72), rgba(192,132,252,0.72), rgba(96,165,250,0.65))"
+            : isSwiss
+              ? "#0c0c0c"
+              : isJitter
+                ? "#09090b"
+                : isCinema
+                  ? "rgba(224,159,62,0.26)"
+                  : "rgba(255,255,255,0.16)";
+      el.style.padding = isSwiss ? "4px" : isJitter || isKawaii ? "5px" : isCinema ? "1.5px" : "2.5px";
       el.style.boxShadow = isSwiss
         ? "14px 14px 0px #0c0c0c"
         : isJitter
           ? "14px 14px 0px #09090b"
-          : isCinema
-            ? "0 42px 110px rgba(0,0,0,0.85), 0 0 64px rgba(224,159,62,0.16)"
-            : "0 38px 100px rgba(0,0,0,0.38)";
+          : isKawaii
+            ? "0 28px 68px rgba(244,114,182,0.24), 0 0 0 6px rgba(255,255,255,0.75)"
+            : isCyber
+              ? "0 0 64px rgba(34,211,238,0.24), 0 28px 80px rgba(0,0,0,0.72)"
+              : isCinema
+                ? "0 42px 110px rgba(0,0,0,0.85), 0 0 64px rgba(224,159,62,0.16)"
+                : "0 38px 100px rgba(0,0,0,0.38)";
     });
     document.querySelectorAll(".win-inner").forEach((el) => { el.style.borderRadius = innerRad; });
     document.querySelectorAll(".sat-win").forEach((el) => {
-      el.style.borderRadius = isSwiss ? "4px" : isJitter ? "24px" : "22px";
-      el.style.border = isSwiss ? "3px solid #0c0c0c" : isJitter ? "4px solid #09090b" : isBeam ? "1.5px solid rgba(56,189,248,0.34)" : isCinema ? "1px solid rgba(224,159,62,0.28)" : "1.5px solid rgba(255,255,255,0.18)";
-      el.style.boxShadow = isSwiss ? "10px 10px 0px rgba(12,12,12,0.75)" : isJitter ? "10px 10px 0px #09090b" : "0 24px 60px rgba(0,0,0,0.45)";
+      el.style.borderRadius = isSwiss ? "4px" : isCyber ? "12px" : isKawaii ? "30px" : isJitter ? "24px" : "22px";
+      el.style.border = isSwiss ? "3px solid #0c0c0c" : isJitter ? "4px solid #09090b" : isKawaii ? "3px solid rgba(255,255,255,0.9)" : isCyber ? "1.5px solid rgba(34,211,238,0.48)" : isBeam ? "1.5px solid rgba(56,189,248,0.34)" : isCinema ? "1px solid rgba(224,159,62,0.28)" : "1.5px solid rgba(255,255,255,0.18)";
+      el.style.boxShadow = isSwiss ? "10px 10px 0px rgba(12,12,12,0.75)" : isJitter ? "10px 10px 0px #09090b" : isKawaii ? "0 20px 50px rgba(244,114,182,0.2)" : "0 24px 60px rgba(0,0,0,0.45)";
     });
     document.querySelectorAll(".beam-spin").forEach((el) => {
-      el.style.display = isBeam || isAurora ? "block" : "none";
-      el.style.background = isBeam
+      el.style.display = isBeam || isAurora || isCyber ? "block" : "none";
+      el.style.background = isBeam || isCyber
         ? `conic-gradient(from 0deg, transparent 0deg, ${tk.grad_start} 55deg, ${tk.grad_end} 125deg, transparent 190deg)`
         : `conic-gradient(from 0deg, transparent 0deg, ${tk.grad_start} 70deg, ${tk.grad_mid} 140deg, ${tk.grad_end} 210deg, transparent 290deg)`;
     });
@@ -412,6 +538,10 @@
         el.style.background = "#e63926"; el.style.color = "#f4f1ea"; el.style.borderRadius = "2px"; el.style.border = "0";
       } else if (isJitter) {
         el.style.background = "#facc15"; el.style.color = "#09090b"; el.style.border = "3px solid #09090b"; el.style.borderRadius = "999px";
+      } else if (isKawaii) {
+        el.style.background = "rgba(255,255,255,0.92)"; el.style.color = "#db2777"; el.style.border = "2px solid rgba(244,114,182,0.5)"; el.style.borderRadius = "999px";
+      } else if (isCyber) {
+        el.style.background = "rgba(2,10,22,0.88)"; el.style.color = "#22d3ee"; el.style.border = "1px solid rgba(34,211,238,0.55)"; el.style.borderRadius = "8px";
       } else {
         el.style.background = "rgba(9,13,26,0.78)"; el.style.color = "#f8fafc"; el.style.border = `1px solid ${hexToRgba(tk.grad_start, 0.45)}`; el.style.borderRadius = "999px";
       }
@@ -441,6 +571,9 @@
       while (words.length < 4) words.push(words[words.length - 1] || "");
       const badgeText = d.badge_text || `${bn} · ${bs}`;
       document.getElementById("s1-sw-brand").textContent = bn;
+      document.getElementById("s1-kaw-badge").textContent = `✿ ${badgeText}`;
+      document.getElementById("s1-kaw-sub").textContent = bs || "灵感一秒心动";
+      document.getElementById("s1-cyb-chip").textContent = `${bn.toUpperCase()} // ONLINE`;
       document.getElementById("s1-aura-pill").textContent = badgeText;
       document.getElementById("s1-aura-pill").style.background = `linear-gradient(95deg, ${tk.grad_start}, ${tk.grad_mid}, ${tk.grad_end})`;
       document.getElementById("s1-subpill").textContent = badgeText;
@@ -734,389 +867,110 @@
       const ctr = document.getElementById("s12-counter");
       ctr.style.background = tk.accent;
       ctr.style.color = isJitter ? "#09090b" : "#ffffff";
+      return;
+    }
+
+    if (type === "timeline_steps") {
+      document.getElementById("s13-title").textContent = d.title || "三步极速交付";
+      document.getElementById("s13-sub").textContent = d.subtitle || "从灵感到成片的标准化动线";
+      const rail = document.getElementById("s13-rail");
+      rail.style.background = `linear-gradient(180deg, ${tk.grad_start}, ${tk.grad_mid}, ${tk.grad_end})`;
+      const box = document.getElementById("s13-steps");
+      box.innerHTML = "";
+      s13StepEls = [];
+      const steps = Array.isArray(d.steps) && d.steps.length ? d.steps : [
+        { num: "01", title: "导入素材", desc: "极速解析文档与视频结构", duration: "1s" },
+        { num: "02", title: "风格重组", desc: "自动匹配专属动画与分镜", duration: "2s" },
+        { num: "03", title: "云端交付", desc: "60FPS 高清成片直接下载", duration: "8s" },
+      ];
+      const isKawaii = chrome === "kawaii-pillow";
+      const isCyber = chrome === "cyber-hud";
+      const isLandOrSq = CFG.aspect === "16:9" || CFG.aspect === "1:1";
+      const cBg = isJitter ? "#fffdf7" : isKawaii ? "rgba(255,255,255,0.9)" : sceneIsDark ? "rgba(255,255,255,0.075)" : isSwiss ? "#ebe6dc" : "#ffffff";
+      const cTxt = isJitter || isKawaii || !sceneIsDark ? "#09090b" : "#ffffff";
+      const cBorder = isSwiss ? "3px solid #0c0c0c" : isJitter ? "4px solid #09090b" : isKawaii ? "3px solid rgba(244,114,182,0.48)" : isCyber ? "1.5px solid rgba(34,211,238,0.45)" : `1.5px solid ${hexToRgba(tk.grad_start, 0.34)}`;
+      steps.slice(0, 4).forEach((st, idx) => {
+        const el = document.createElement("div");
+        el.style.cssText = `flex:1; border-radius:${isSwiss ? "4px" : isCyber ? "14px" : isKawaii ? "34px" : "28px"}; background:${cBg}; border:${cBorder}; box-shadow:${isJitter ? "10px 10px 0 #09090b" : isKawaii ? "0 18px 44px rgba(244,114,182,0.18)" : "0 18px 48px rgba(0,0,0,0.22)"}; padding:${isLandOrSq ? "28px 24px" : "26px 32px"}; display:flex; flex-direction:${isLandOrSq ? "column" : "row"}; align-items:${isLandOrSq ? "flex-start" : "center"}; justify-content:space-between; gap:22px; color:${cTxt}; opacity:0; position:relative;`;
+        const stepBadgeCol = idx === 0 ? tk.grad_start : idx === 1 ? tk.grad_mid : tk.grad_end;
+        el.innerHTML = `
+          <div style="display:flex; align-items:center; gap:22px; flex:1; flex-direction:${isLandOrSq ? "column" : "row"}; align-items:${isLandOrSq ? "flex-start" : "center"};">
+            <div class="mono" style="width:74px; height:74px; border-radius:${isSwiss ? "4px" : isCyber ? "12px" : "999px"}; background:${stepBadgeCol}; color:${isJitter ? "#09090b" : "#fff"}; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; flex-shrink:0;">${st.num || `0${idx + 1}`}</div>
+            <div>
+              <div style="font-size:${isLandOrSq ? "32px" : "36px"}; font-weight:900; line-height:1.15;">${st.title || ""}</div>
+              <div style="margin-top:8px; font-size:${isLandOrSq ? "22px" : "24px"}; opacity:0.78; line-height:1.35;">${st.desc || ""}</div>
+            </div>
+          </div>
+          <span class="mono" style="padding:8px 18px; border-radius:999px; background:${hexToRgba(tk.accent, 0.16)}; border:1px solid ${hexToRgba(tk.accent, 0.45)}; color:${tk.accent}; font-size:20px; font-weight:800; flex-shrink:0;">${st.duration || "READY"}</span>`;
+        box.appendChild(el);
+        s13StepEls.push(el);
+      });
+      return;
+    }
+
+    if (type === "testimonial_wall") {
+      document.getElementById("s14-title").textContent = d.title || "创作者真实口碑";
+      document.getElementById("s14-sub").textContent = d.subtitle || "来自一线团队与独立开发者的推荐";
+      const box = document.getElementById("s14-cards");
+      box.innerHTML = "";
+      s14CardEls = [];
+      const quotes = Array.isArray(d.quotes) && d.quotes.length ? d.quotes : [
+        { author: "林导", role: "制片总监", quote: "从前两天剪一条宣传片，现在十分钟直出 60FPS 成片。" },
+        { author: "陈总", role: "增长负责人", quote: "多种动效主题切换太顺滑，获客转化肉眼可见提升。" },
+        { author: "周工", role: "独立开发者", quote: "产品上线当天用它做了竖屏发布视频，质感媲美大厂发布会。" },
+      ];
+      const isKawaii = chrome === "kawaii-pillow";
+      const isCyber = chrome === "cyber-hud";
+      const isLand = CFG.aspect === "16:9";
+      const cBg = isJitter ? "#fffdf7" : isKawaii ? "rgba(255,255,255,0.92)" : sceneIsDark ? "rgba(255,255,255,0.075)" : isSwiss ? "#ebe6dc" : "#ffffff";
+      const cTxt = isJitter || isKawaii || !sceneIsDark ? "#09090b" : "#ffffff";
+      const cBorder = isSwiss ? "3px solid #0c0c0c" : isJitter ? "4px solid #09090b" : isKawaii ? "3px solid rgba(244,114,182,0.48)" : isCyber ? "1.5px solid rgba(34,211,238,0.45)" : `1.5px solid ${hexToRgba(tk.grad_start, 0.32)}`;
+      quotes.slice(0, 3).forEach((q, idx) => {
+        const el = document.createElement("div");
+        el.style.cssText = `flex:1; border-radius:${isSwiss ? "4px" : isCyber ? "14px" : isKawaii ? "34px" : "28px"}; background:${cBg}; border:${cBorder}; box-shadow:${isJitter ? "10px 10px 0 #09090b" : isKawaii ? "0 18px 44px rgba(244,114,182,0.18)" : "0 20px 52px rgba(0,0,0,0.22)"}; padding:${isLand ? "32px 26px" : "28px 34px"}; display:flex; flex-direction:column; justify-content:space-between; gap:18px; color:${cTxt}; opacity:0;`;
+        const avCol = idx === 0 ? tk.grad_start : idx === 1 ? tk.grad_mid : tk.grad_end;
+        const avChar = String(q.author || "友").slice(0, 1);
+        el.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:${tk.accent}; font-size:24px; letter-spacing:4px;">★★★★★</span>
+            <span class="mono" style="font-size:18px; opacity:0.62;">VERIFIED</span>
+          </div>
+          <div style="font-size:${isLand ? "26px" : "30px"}; font-weight:700; line-height:1.42;">“${q.quote || ""}”</div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:48px; height:48px; border-radius:999px; background:${avCol}; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900;">${avChar}</div>
+            <div>
+              <div style="font-size:24px; font-weight:900;">${q.author || ""}</div>
+              <div style="font-size:19px; opacity:0.7;">${q.role || ""}</div>
+            </div>
+          </div>`;
+        box.appendChild(el);
+        s14CardEls.push(el);
+      });
     }
   }
 
-  // ---------------- 6 Procedural Atmospheric Shaders (#bg-canvas) ----------------
+  // ---------------- Modular Atmosphere, Particles & Transitions ----------------
   function drawAtmosphere(shaderId, t, isDark, tk, intensity = 1.0) {
     bgCtx.clearRect(0, 0, STAGE_W, STAGE_H);
     if (intensity <= 0.01) return;
-    const W = STAGE_W, H = STAGE_H, cx = W * 0.5, cy = H * 0.48;
-    const alphaScale = clamp(intensity, 0.2, 1.6);
-
-    if (shaderId === "apple-halo") {
-      if (isDark) {
-        const ringR = Math.min(W, H) * 0.37;
-        [tk.grad_start, tk.grad_mid, tk.grad_end, "#f59e0b"].forEach((col, i, arr) => {
-          const ang = t * 0.65 + (i * Math.PI * 2) / arr.length;
-          const bx = cx + Math.cos(ang) * ringR * 0.64, by = cy + Math.sin(ang) * ringR * 0.64;
-          const g = bgCtx.createRadialGradient(bx, by, 10, bx, by, ringR * 1.12);
-          g.addColorStop(0, hexToRgba(col, 0.24 * alphaScale));
-          g.addColorStop(0.55, hexToRgba(col, 0.08 * alphaScale));
-          g.addColorStop(1, "rgba(0,0,0,0)");
-          bgCtx.fillStyle = g;
-          bgCtx.beginPath();
-          bgCtx.arc(bx, by, ringR * 1.12, 0, Math.PI * 2);
-          bgCtx.fill();
-        });
-        bgCtx.save();
-        bgCtx.translate(cx, cy);
-        bgCtx.rotate(t * 0.45);
-        const cg = bgCtx.createConicGradient(0, 0, 0);
-        cg.addColorStop(0, hexToRgba(tk.grad_start, 0.45 * alphaScale));
-        cg.addColorStop(0.35, hexToRgba(tk.grad_mid, 0.48 * alphaScale));
-        cg.addColorStop(0.7, hexToRgba(tk.grad_end, 0.45 * alphaScale));
-        cg.addColorStop(1, hexToRgba(tk.grad_start, 0.45 * alphaScale));
-        bgCtx.strokeStyle = cg;
-        bgCtx.lineWidth = 4;
-        bgCtx.beginPath();
-        bgCtx.arc(0, 0, ringR * 0.88, 0, Math.PI * 2);
-        bgCtx.stroke();
-        bgCtx.restore();
-      } else {
-        const g = bgCtx.createRadialGradient(cx, H * 0.24, 40, cx, cy, Math.max(W, H) * 0.72);
-        g.addColorStop(0, "rgba(255,255,255,0.9)");
-        g.addColorStop(0.65, hexToRgba(tk.grad_start, 0.06 * alphaScale));
-        g.addColorStop(1, hexToRgba(tk.grad_mid, 0.08 * alphaScale));
-        bgCtx.fillStyle = g;
-        bgCtx.fillRect(0, 0, W, H);
-      }
-      return;
-    }
-
-    if (shaderId === "linear-grid3d") {
-      const horizY = H * 0.36;
-      const hg = bgCtx.createRadialGradient(cx, horizY, 10, cx, horizY, W * 0.75);
-      hg.addColorStop(0, hexToRgba(tk.grad_start, 0.22 * alphaScale));
-      hg.addColorStop(0.45, hexToRgba(tk.grad_mid, 0.10 * alphaScale));
-      hg.addColorStop(1, "rgba(0,0,0,0)");
-      bgCtx.fillStyle = hg;
-      bgCtx.fillRect(0, 0, W, H);
-      bgCtx.save();
-      bgCtx.beginPath();
-      bgCtx.rect(0, horizY, W, H - horizY);
-      bgCtx.clip();
-      bgCtx.lineWidth = 1.25;
-      for (let i = -14; i <= 14; i++) {
-        const gx = cx + i * (W * 0.14);
-        const lg = bgCtx.createLinearGradient(cx, horizY, gx, H);
-        lg.addColorStop(0, hexToRgba(tk.grad_start, 0.03));
-        lg.addColorStop(0.6, hexToRgba(tk.grad_start, 0.20 * alphaScale));
-        lg.addColorStop(1, hexToRgba(tk.grad_mid, 0.24 * alphaScale));
-        bgCtx.strokeStyle = lg;
-        bgCtx.beginPath();
-        bgCtx.moveTo(cx, horizY);
-        bgCtx.lineTo(gx, H + 40);
-        bgCtx.stroke();
-      }
-      const scroll = (t * 0.45) % 1;
-      for (let k = 0; k < 14; k++) {
-        const z = (k + scroll) / 14;
-        const y = horizY + Math.pow(z, 2.25) * (H - horizY);
-        bgCtx.strokeStyle = hexToRgba(tk.grad_start, (0.04 + z * 0.19) * alphaScale);
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(W, y);
-        bgCtx.stroke();
-      }
-      for (let p = 0; p < 5; p++) {
-        const gx = cx + (p - 2) * 2 * (W * 0.14);
-        const pz = (t * 0.8 + p * 0.23) % 1;
-        const y0 = horizY + Math.pow(pz, 2.1) * (H - horizY);
-        const y1 = horizY + Math.pow(Math.min(1, pz + 0.11), 2.1) * (H - horizY);
-        bgCtx.strokeStyle = p % 2 === 0 ? "#38bdf8" : "#a855f7";
-        bgCtx.lineWidth = 3;
-        bgCtx.beginPath();
-        bgCtx.moveTo(lerp(cx, gx, (y0 - horizY) / (H - horizY)), y0);
-        bgCtx.lineTo(lerp(cx, gx, (y1 - horizY) / (H - horizY)), y1);
-        bgCtx.stroke();
-      }
-      bgCtx.restore();
-      return;
-    }
-
-    if (shaderId === "swiss-editorial") {
-      bgCtx.strokeStyle = isDark ? "rgba(244,241,234,0.11)" : "rgba(12,12,12,0.09)";
-      bgCtx.lineWidth = 1.5;
-      [W * 0.34, W * 0.67].forEach((x) => { bgCtx.beginPath(); bgCtx.moveTo(x, 94); bgCtx.lineTo(x, H - 94); bgCtx.stroke(); });
-      [H * 0.28, H * 0.64].forEach((y) => { bgCtx.beginPath(); bgCtx.moveTo(48, y); bgCtx.lineTo(W - 48, y); bgCtx.stroke(); });
-      bgCtx.save();
-      bgCtx.font = `900 ${Math.round(Math.min(W, H) * 0.55)}px sans-serif`;
-      bgCtx.fillStyle = isDark ? "rgba(244,241,234,0.04)" : "rgba(12,12,12,0.045)";
-      bgCtx.fillText("07", W * 0.56 + Math.sin(t * 0.45) * 45, H * 0.84);
-      bgCtx.restore();
-      bgCtx.fillStyle = hexToRgba(tk.accent, 0.85 * clamp(alphaScale, 0.5, 1));
-      bgCtx.fillRect(48, H - 114, 20, 20);
-      bgCtx.fillRect(W - 68, H - 114, 20, 20);
-      return;
-    }
-
-    if (shaderId === "framer-silk") {
-      const cols = [tk.grad_start, tk.grad_mid, tk.grad_end];
-      for (let r = 0; r < 3; r++) {
-        const yBase = H * (0.28 + r * 0.22), amp = 110 + r * 32;
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, H);
-        bgCtx.lineTo(0, yBase);
-        for (let x = 0; x <= W; x += 48) {
-          bgCtx.lineTo(x, yBase + Math.sin(x * 0.0042 + t * (0.9 + r * 0.22) + r * 1.4) * amp);
-        }
-        bgCtx.lineTo(W, H);
-        bgCtx.closePath();
-        const rg = bgCtx.createLinearGradient(0, yBase - amp, W, yBase + amp * 2.2);
-        const baseAl = isDark ? 0.22 : 0.14;
-        rg.addColorStop(0, hexToRgba(cols[r], baseAl * alphaScale));
-        rg.addColorStop(0.5, hexToRgba(cols[(r + 1) % 3], baseAl * 0.7 * alphaScale));
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        bgCtx.fillStyle = rg;
-        bgCtx.fill();
-      }
-      [[0.18, 0.22, 130, 0], [0.84, 0.30, 165, 1], [0.20, 0.78, 150, 2], [0.82, 0.74, 115, 0]].forEach(([ox, oy, rad, ci], idx) => {
-        const bx = ox * W + Math.cos(t * 0.7 + idx * 1.7) * 44;
-        const by = oy * H + Math.sin(t * 0.6 + idx * 1.9) * 38;
-        const og = bgCtx.createRadialGradient(bx - rad * 0.32, by - rad * 0.32, rad * 0.06, bx, by, rad);
-        og.addColorStop(0, hexToRgba("#ffffff", (isDark ? 0.34 : 0.55) * alphaScale));
-        og.addColorStop(0.35, hexToRgba(cols[ci], (isDark ? 0.28 : 0.22) * alphaScale));
-        og.addColorStop(1, "rgba(0,0,0,0)");
-        bgCtx.fillStyle = og;
-        bgCtx.beginPath();
-        bgCtx.arc(bx, by, rad, 0, Math.PI * 2);
-        bgCtx.fill();
-      });
-      return;
-    }
-
-    if (shaderId === "cinema-godrays") {
-      for (let s = 0; s < 2; s++) {
-        const sway = Math.sin(t * (0.42 + s * 0.18) + s * 2.1) * (W * 0.18);
-        const topX = W * (s === 0 ? 0.28 : 0.72) + sway * 0.3;
-        const botX = cx + sway + (s === 0 ? -180 : 180);
-        const beamW = W * 0.38;
-        const g = bgCtx.createLinearGradient(topX, 0, botX, H * 0.92);
-        g.addColorStop(0, hexToRgba(tk.grad_start, 0.17 * alphaScale));
-        g.addColorStop(0.55, hexToRgba(tk.accent, 0.08 * alphaScale));
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        bgCtx.fillStyle = g;
-        bgCtx.beginPath();
-        bgCtx.moveTo(topX - beamW * 0.22, 0);
-        bgCtx.lineTo(topX + beamW * 0.22, 0);
-        bgCtx.lineTo(botX + beamW * 0.85, H);
-        bgCtx.lineTo(botX - beamW * 0.85, H);
-        bgCtx.closePath();
-        bgCtx.fill();
-      }
-      for (let m = 0; m < 28; m++) {
-        const px = ((((m * 73 + 19) % 100) / 100) * W + Math.sin(t * 0.4 + m) * 28) % W;
-        const py = ((m * 197 + t * (26 + (m % 5) * 8)) % (H - 220)) + 110;
-        const al = (0.14 + 0.25 * Math.sin(t * 1.4 + m)) * alphaScale;
-        if (al <= 0) continue;
-        bgCtx.fillStyle = hexToRgba(m % 3 === 0 ? "#fde68a" : "#e09f3e", al);
-        bgCtx.beginPath();
-        bgCtx.arc(px, py, 2.0 + (m % 4) * 1.4, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-      return;
-    }
-
-    if (shaderId === "jitter-marquee") {
-      const bn = (CFG.storyboard.brand_name || "YOUJU").toUpperCase();
-      const tapeTxt = `${bn} · LIVE 60FPS · STUDIO · LAUNCH · `;
-      bgCtx.save();
-      bgCtx.translate(cx, cy);
-      bgCtx.rotate(-0.21);
-      bgCtx.font = "900 54px sans-serif";
-      bgCtx.fillStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(29,78,216,0.075)";
-      const offset = (t * 140) % 680;
-      for (let row = -5; row <= 5; row++) {
-        if (Math.abs(row) % 2 === 1) continue;
-        bgCtx.fillText((tapeTxt + tapeTxt + tapeTxt).slice(0, 64), -1200 + (row % 4 === 0 ? 1 : -1) * offset, row * 240);
-      }
-      bgCtx.restore();
-      [[W * 0.14, H * 0.16, 36, tk.grad_start], [W * 0.87, H * 0.22, 28, tk.grad_mid], [W * 0.15, H * 0.82, 30, tk.grad_end], [W * 0.86, H * 0.84, 38, tk.grad_start]].forEach(([sx, sy, sr, scol], idx) => {
-        bgCtx.save();
-        bgCtx.translate(sx, sy);
-        bgCtx.rotate(t * 1.1 + idx);
-        const s = 0.85 + 0.18 * Math.sin(t * 4.5 + idx);
-        bgCtx.scale(s, s);
-        bgCtx.fillStyle = hexToRgba(scol, 0.72 * clamp(alphaScale, 0.4, 1));
-        bgCtx.beginPath();
-        for (let k = 0; k < 8; k++) {
-          const ang = (k * Math.PI) / 4;
-          const rad = k % 2 === 0 ? sr : sr * 0.34;
-          if (k === 0) bgCtx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-          else bgCtx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-        }
-        bgCtx.closePath();
-        bgCtx.fill();
-        bgCtx.restore();
-      });
+    if (window.PromoShaders && typeof window.PromoShaders.draw === "function") {
+      window.PromoShaders.draw(bgCtx, STAGE_W, STAGE_H, shaderId, t, isDark, tk, intensity, CFG.storyboard);
     }
   }
 
-  // ---------------- 6 Signature Scene Transition Engine (#fx-transition) ----------------
+  function drawParticles(particleId, t, isDark, tk, intensity = 1.0) {
+    pCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+    if (!particleId || particleId === "none" || intensity <= 0.01) return;
+    if (window.PromoParticles && typeof window.PromoParticles.draw === "function") {
+      window.PromoParticles.draw(pCtx, STAGE_W, STAGE_H, particleId, t, isDark, tk, intensity);
+    }
+  }
+
   function drawTransition(pack, cutIdx, p, tk) {
     fxCanvas.style.display = "block";
     fxCtx.clearRect(0, 0, STAGE_W, STAGE_H);
-    const W = STAGE_W, H = STAGE_H, cx = W * 0.5, cy = H * 0.5;
-    const maxR = Math.hypot(cx, cy) + 24;
-
-    if (pack === "apple-sculpt") {
-      const mode = cutIdx % 3;
-      const fillCol = cutIdx % 2 === 0 ? tk.bg_dark : tk.bg_light;
-      if (mode === 0) {
-        const rOuter = lerp(0, maxR, easeInOutCubic(invLerp(0.0, 0.45, p)));
-        const rInner = lerp(0, maxR, easeInOutCubic(invLerp(0.55, 1.0, p)));
-        fxCtx.fillStyle = fillCol;
-        fxCtx.beginPath();
-        fxCtx.arc(cx, cy, rOuter, 0, Math.PI * 2);
-        if (rInner > 0) fxCtx.arc(cx, cy, rInner, 0, Math.PI * 2, true);
-        fxCtx.fill("evenodd");
-        const ringR = p < 0.5 ? rOuter : rInner;
-        if (ringR > 6 && ringR < maxR - 6) {
-          const cg = fxCtx.createConicGradient(p * 4, cx, cy);
-          cg.addColorStop(0, tk.grad_start);
-          cg.addColorStop(0.35, tk.grad_mid);
-          cg.addColorStop(0.7, tk.grad_end);
-          cg.addColorStop(1, tk.grad_start);
-          fxCtx.strokeStyle = cg;
-          fxCtx.lineWidth = 14;
-          fxCtx.beginPath();
-          fxCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
-          fxCtx.stroke();
-        }
-      } else if (mode === 1) {
-        const q = p < 0.5 ? easeInOutCubic(invLerp(0, 0.46, p)) : 1 - easeInOutCubic(invLerp(0.54, 1.0, p));
-        const cw = lerp(120, W, q), ch = lerp(120, H, q), rad = lerp(56, 0, clamp(q * 1.15));
-        fxCtx.fillStyle = fillCol;
-        fxCtx.beginPath();
-        fxCtx.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, rad);
-        fxCtx.fill();
-      } else {
-        const x0 = p < 0.5 ? lerp(-W, 0, easeInOutCubic(invLerp(0, 0.46, p))) : lerp(0, W, easeInOutCubic(invLerp(0.54, 1.0, p)));
-        fxCtx.fillStyle = fillCol;
-        fxCtx.fillRect(x0, 0, W, H);
-        const edgeX = p < 0.5 ? x0 + W : x0;
-        const sg = fxCtx.createLinearGradient(edgeX - 40, 0, edgeX + 40, 0);
-        sg.addColorStop(0, "rgba(0,0,0,0)");
-        sg.addColorStop(0.5, hexToRgba(tk.grad_start, 0.75));
-        sg.addColorStop(1, "rgba(0,0,0,0)");
-        fxCtx.fillStyle = sg;
-        fxCtx.fillRect(edgeX - 40, 0, 80, H);
-      }
-      return;
-    }
-
-    if (pack === "linear-laser") {
-      if (cutIdx % 2 === 0) {
-        const lead = p < 0.5 ? lerp(0, W, easeInOutCubic(invLerp(0, 0.46, p))) : W;
-        const trail = p > 0.5 ? lerp(0, W, easeInOutCubic(invLerp(0.54, 1.0, p))) : 0;
-        if (lead > trail) {
-          fxCtx.fillStyle = "#05070e";
-          fxCtx.fillRect(trail, 0, lead - trail, H);
-          const scanX = p < 0.5 ? lead : trail;
-          const lg = fxCtx.createLinearGradient(scanX - 54, 0, scanX + 54, 0);
-          lg.addColorStop(0, "rgba(56,189,248,0)"); lg.addColorStop(0.5, "#38bdf8"); lg.addColorStop(1, "rgba(168,85,247,0)");
-          fxCtx.fillStyle = lg; fxCtx.fillRect(scanX - 54, 0, 108, H);
-          fxCtx.fillStyle = "#ffffff"; fxCtx.fillRect(scanX - 2, 0, 4, H);
-        }
-      } else {
-        const lead = p < 0.5 ? lerp(0, H, easeInOutCubic(invLerp(0, 0.46, p))) : H;
-        const trail = p > 0.5 ? lerp(0, H, easeInOutCubic(invLerp(0.54, 1.0, p))) : 0;
-        if (lead > trail) {
-          fxCtx.fillStyle = "#05070e";
-          fxCtx.fillRect(0, trail, W, lead - trail);
-          const scanY = p < 0.5 ? lead : trail;
-          const lg = fxCtx.createLinearGradient(0, scanY - 48, 0, scanY + 48);
-          lg.addColorStop(0, "rgba(56,189,248,0)"); lg.addColorStop(0.5, "#38bdf8"); lg.addColorStop(1, "rgba(168,85,247,0)");
-          fxCtx.fillStyle = lg; fxCtx.fillRect(0, scanY - 48, W, 96);
-          fxCtx.fillStyle = "#ffffff"; fxCtx.fillRect(0, scanY - 2, W, 4);
-        }
-      }
-      return;
-    }
-
-    if (pack === "swiss-shutter") {
-      const cols = ["#e63926", "#0c0c0c", "#f4f1ea", "#0c0c0c", "#e63926"];
-      const staggers = [0.0, 0.08, 0.03, 0.1, 0.05];
-      const cw = W / 5;
-      for (let i = 0; i < 5; i++) {
-        const inQ = easeInOutCubic(invLerp(staggers[i], 0.45, p));
-        const outQ = easeInOutCubic(invLerp(0.55 + staggers[i], 1.0, p));
-        const top = outQ * H, bot = inQ * H;
-        if (bot > top) {
-          fxCtx.fillStyle = cols[i];
-          fxCtx.fillRect(Math.floor(i * cw) - 1, top, Math.ceil(cw) + 2, bot - top);
-        }
-      }
-      return;
-    }
-
-    if (pack === "aurora-liquid") {
-      const diag = W + H;
-      const reach = p < 0.5 ? easeInOutCubic(invLerp(0.0, 0.45, p)) * diag : diag;
-      const clear = p > 0.5 ? easeInOutCubic(invLerp(0.55, 1.0, p)) * diag : 0;
-      if (reach > clear) {
-        [{ offset: 90, c0: tk.grad_start, c1: tk.grad_mid, amp: 52 }, { offset: 0, c0: tk.grad_mid, c1: tk.grad_end, amp: 44 }, { offset: -110, c0: tk.grad_end, c1: "#ffffff", amp: 36 }].forEach((ws, wi) => {
-          const leadPos = clamp(reach + ws.offset, 0, diag + 120);
-          const tailPos = clamp(clear + ws.offset * 0.6, 0, diag);
-          if (leadPos <= tailPos) return;
-          const lg = fxCtx.createLinearGradient(0, 0, W, H);
-          lg.addColorStop(0, ws.c0); lg.addColorStop(1, ws.c1);
-          fxCtx.fillStyle = lg;
-          fxCtx.beginPath();
-          fxCtx.moveTo(0, clamp(leadPos, 0, H));
-          for (let x = 0; x <= W; x += 48) fxCtx.lineTo(x, clamp(leadPos - x * (H / W) + Math.sin(x * 0.0085 + wi * 1.7 + p * 7) * (p >= 0.43 && p <= 0.57 ? 0 : ws.amp), 0, H));
-          fxCtx.lineTo(W, clamp(leadPos - H + 120, 0, H));
-          for (let x = W; x >= 0; x -= 48) fxCtx.lineTo(x, clamp(tailPos - x * (H / W) + Math.cos(x * 0.0085 + wi * 1.2 + p * 7) * (p >= 0.43 && p <= 0.57 ? 0 : ws.amp * 0.8), 0, H));
-          fxCtx.closePath();
-          fxCtx.fill();
-        });
-        if (p >= 0.45 && p <= 0.55) {
-          const midG = fxCtx.createLinearGradient(0, 0, W, H);
-          midG.addColorStop(0, tk.grad_start); midG.addColorStop(0.5, tk.grad_mid); midG.addColorStop(1, tk.grad_end);
-          fxCtx.fillStyle = midG; fxCtx.fillRect(0, 0, W, H);
-        }
-      }
-      return;
-    }
-
-    if (pack === "cinema-anamorphic") {
-      const veilA = p < 0.5 ? easeOutCubic(invLerp(0.0, 0.36, p)) : 1 - easeInCubic(invLerp(0.64, 1.0, p));
-      fxCtx.fillStyle = `rgba(5,5,7,${veilA})`;
-      fxCtx.fillRect(0, 0, W, H);
-      const flareP = Math.sin(p * Math.PI);
-      if (flareP > 0.05) {
-        const streakW = W * lerp(0.35, 1.35, flareP);
-        const lg = fxCtx.createLinearGradient(cx - streakW * 0.5, cy, cx + streakW * 0.5, cy);
-        lg.addColorStop(0, "rgba(224,159,62,0)"); lg.addColorStop(0.3, `rgba(224,159,62,${0.55 * flareP})`); lg.addColorStop(0.5, `rgba(255,250,235,${0.98 * flareP})`); lg.addColorStop(0.7, `rgba(224,159,62,${0.55 * flareP})`); lg.addColorStop(1, "rgba(224,159,62,0)");
-        fxCtx.fillStyle = lg; fxCtx.fillRect(cx - streakW * 0.5, cy - 14 * flareP, streakW, 28 * flareP);
-        const rg = fxCtx.createRadialGradient(cx, cy, 4, cx, cy, 260 * flareP);
-        rg.addColorStop(0, `rgba(255,245,215,${0.82 * flareP})`); rg.addColorStop(0.35, `rgba(224,159,62,${0.36 * flareP})`); rg.addColorStop(1, "rgba(0,0,0,0)");
-        fxCtx.fillStyle = rg; fxCtx.beginPath(); fxCtx.arc(cx, cy, 260 * flareP, 0, Math.PI * 2); fxCtx.fill();
-      }
-      return;
-    }
-
-    if (pack === "jitter-slash") {
-      const diag = Math.hypot(W, H) + 120;
-      const bandColors = ["#1d4ed8", "#facc15", "#f43f5e", "#fffdf7"];
-      const staggers = [0.0, 0.07, 0.03, 0.09];
-      fxCtx.save();
-      fxCtx.translate(cx, cy);
-      fxCtx.rotate(-0.42);
-      const bandH = diag / 4 + 48;
-      for (let i = 0; i < 4; i++) {
-        const y0 = -diag * 0.5 + i * (diag / 4) - 24;
-        const xStart = lerp(-diag, diag, easeInOutCubic(invLerp(0.55 + staggers[i], 1.0, p)));
-        const xEnd = lerp(-diag, diag, easeInOutCubic(invLerp(staggers[i], 0.45, p)));
-        if (xEnd > xStart) {
-          fxCtx.fillStyle = bandColors[i];
-          fxCtx.fillRect(xStart, y0, xEnd - xStart, bandH);
-          fxCtx.strokeStyle = "#09090b"; fxCtx.lineWidth = 6;
-          fxCtx.strokeRect(xStart, y0, xEnd - xStart, bandH);
-        }
-      }
-      fxCtx.restore();
+    if (window.PromoTransitions && typeof window.PromoTransitions.draw === "function") {
+      window.PromoTransitions.draw(fxCtx, STAGE_W, STAGE_H, pack, cutIdx, p, tk);
     }
   }
 
@@ -1186,24 +1040,45 @@
     }
   }
 
-  // ---------------- 12 Archetype Frame Renderers ----------------
+  // ---------------- 14 Archetype Frame Renderers ----------------
   function renderKineticOpener(su, d, tk, t) {
     const mode = tk.opener_mode || "strobe-bloom";
     const words = Array.isArray(d.words) && d.words.length ? d.words : ["快", "准", "稳", "强"];
     const wStrobe = document.getElementById("s1-strobe-wrap"), wCmd = document.getElementById("s1-cmd-wrap"),
       wSwiss = document.getElementById("s1-swiss-wrap"), wPills = document.getElementById("s1-pills-wrap"),
       wCin = document.getElementById("s1-cinema-wrap"), wJit = document.getElementById("s1-jitter-wrap"),
+      wKaw = document.getElementById("s1-kawaii-wrap"), wCyb = document.getElementById("s1-cyber-wrap"),
       col = document.getElementById("s1-collapse"), pill = document.getElementById("s1-aura-pill"),
       beam = document.getElementById("s1-beam"), lock = document.getElementById("s1-lockup"), stage = document.getElementById("stage");
 
-    [wStrobe, wCmd, wSwiss, wPills, wCin, wJit, col, lock].forEach((el) => { el.style.display = "none"; });
+    [wStrobe, wCmd, wSwiss, wPills, wCin, wJit, wKaw, wCyb, col, lock].forEach((el) => { if (el) el.style.display = "none"; });
     beam.style.opacity = "0";
 
     const beat = Math.min(3, Math.floor(su / 0.135));
     const bu = (su - beat * 0.135) / 0.135;
 
     if (su < 0.54) {
-      if (mode === "command-k") {
+      if (mode === "kawaii-float") {
+        const pastelBgs = ["#fff5f9", "#fdf4ff", "#f0f9ff", "#fffbeb"];
+        stage.style.background = pastelBgs[beat % pastelBgs.length];
+        stage.style.color = "#3b1d36";
+        wKaw.style.display = "flex";
+        document.getElementById("s1-kaw-word").textContent = words[beat] || "";
+        const [sx, sy] = squash(bu);
+        const bob = Math.sin(t * 4.2 + beat) * 12;
+        const sc = lerp(0.76, 1.0, evalEntranceCurve(invLerp(0, 0.58, bu), "kawaii-bounce"));
+        document.getElementById("s1-kaw-card").style.transform = `translateY(${bob}px) rotate(${beat % 2 === 0 ? -2.2 : 2.2}deg) scale(${sc * sx}, ${sc * sy})`;
+      } else if (mode === "cyber-boot") {
+        stage.style.background = "#030712";
+        stage.style.color = "#ecfeff";
+        wCyb.style.display = "flex";
+        document.getElementById("s1-cyb-seq").textContent = `SEQ_0${beat + 1}`;
+        document.getElementById("s1-cyb-word").textContent = words[beat] || "";
+        const jit = bu < 0.28 ? Math.sin(bu * 90) * 16 : 0;
+        const sc = lerp(0.86, 1.0, evalEntranceCurve(invLerp(0, 0.45, bu), "cyber-glitch"));
+        document.getElementById("s1-cyb-hud").style.transform = `translateX(${jit}px) scale(${sc})`;
+        document.getElementById("s1-cyb-bar").style.width = `${Math.round(lerp(22, 92, easeOutCubic(bu)))}%`;
+      } else if (mode === "command-k") {
         stage.style.background = tk.bg_dark; stage.style.color = tk.text_dark; wCmd.style.display = "flex";
         const qWord = words[beat] || words[0];
         document.getElementById("s1-cmd-query").textContent = qWord.slice(0, Math.max(1, Math.ceil(clamp(bu * 2.2) * qWord.length)));
@@ -1281,6 +1156,7 @@
   function renderArchetype(seg, su, t, sceneIsDark) {
     const tk = CFG.style.tokens;
     const chrome = tk.chrome || "apple-glass";
+    const fxMode = resolveEntranceFx();
     const d = seg.scene.data || {};
     const type = seg.scene.type;
 
@@ -1370,7 +1246,7 @@
       s4Cards.forEach((c) => {
         const p = invLerp(c.idx * 0.045, c.idx * 0.045 + 0.11, su);
         c.el.style.opacity = String(easeOutCubic(p) * (1 - realP));
-        c.el.style.transform = `translateY(${lerp(36, 0, springOut(p))}px) scale(${lerp(0.86, 1.0 - realP * 0.08, springOut(p))})`;
+        c.el.style.transform = `${entranceTransform(p, fxMode, 36, c.idx)} scale(${lerp(0.92, 1.0 - realP * 0.08, evalEntranceCurve(p, fxMode))})`;
       });
       const arc = document.getElementById("s4-arc"); if (arc) arc.setAttribute("stroke-dashoffset", String(lerp(600, 0, easeOutCubic(invLerp(0.05, 0.28, su)))));
       const wave = document.getElementById("s4-wave"); if (wave) wave.setAttribute("stroke-dashoffset", String(lerp(480, 0, easeOutCubic(invLerp(0.22, 0.42, su)))));
@@ -1423,13 +1299,39 @@
         const st = 0.10 + i * 0.12;
         const cardP = invLerp(st, st + 0.24, su);
         m.el.style.opacity = String(easeOutCubic(invLerp(st, st + 0.14, su)));
-        m.el.style.transform = `translateY(${lerp(42, 0, springOut(cardP))}px) scale(${lerp(0.9, 1.0, springOut(cardP))})`;
+        m.el.style.transform = entranceTransform(cardP, fxMode, 42, i);
         const countP = easeOutCubic(invLerp(st + 0.04, st + 0.44, su));
         if (m.targetNum > 0) {
           const curVal = Math.max(1, Math.round(m.targetNum * countP));
           m.valEl.textContent = `${m.prefix}${countP >= 0.99 ? m.targetNum : curVal}${m.suffix}`;
         }
         m.ringEl.setAttribute("stroke-dashoffset", String(lerp(m.circ, m.circ * (1 - m.pct), countP)));
+      });
+      return;
+    }
+
+    if (type === "timeline_steps") {
+      document.getElementById("s13-header").style.opacity = String(easeOutCubic(invLerp(0, 0.15, su)));
+      revealMatte("s13-title", invLerp(0, 0.18, su));
+      const rail = document.getElementById("s13-rail");
+      if (rail) rail.style.transform = `scaleY(${easeOutCubic(invLerp(0.06, 0.52, su))})`;
+      s13StepEls.forEach((el, i) => {
+        const st = 0.08 + i * 0.14;
+        const p = invLerp(st, st + 0.22, su);
+        el.style.opacity = String(easeOutCubic(invLerp(st, st + 0.12, su)));
+        el.style.transform = entranceTransform(p, fxMode, 40, i);
+      });
+      return;
+    }
+
+    if (type === "testimonial_wall") {
+      document.getElementById("s14-header").style.opacity = String(easeOutCubic(invLerp(0, 0.15, su)));
+      revealMatte("s14-title", invLerp(0, 0.18, su));
+      s14CardEls.forEach((el, i) => {
+        const st = 0.08 + i * 0.14;
+        const p = invLerp(st, st + 0.24, su);
+        el.style.opacity = String(easeOutCubic(invLerp(st, st + 0.12, su)));
+        el.style.transform = entranceTransform(p, fxMode, 44, i);
       });
       return;
     }
@@ -1577,12 +1479,12 @@
     let sceneIsDark = true;
     const th = seg.scene.theme || "auto";
     if (th === "light") {
-      sceneIsDark = tk.bg_light.startsWith("#0") || tk.bg_light.startsWith("#1");
+      sceneIsDark = isColorDark(tk.bg_light);
     } else if (th === "dark") {
-      sceneIsDark = true;
+      sceneIsDark = isColorDark(tk.bg_dark);
     } else if (seg.scene.type === "feature_montage") {
       const beat6 = Math.min(2, Math.floor(su * 3));
-      sceneIsDark = beat6 === 1 ? true : tk.bg_light.startsWith("#0") || tk.bg_light.startsWith("#1");
+      sceneIsDark = beat6 === 1 ? isColorDark(tk.bg_dark) : isColorDark(tk.bg_light);
     }
 
     stage.style.background = sceneIsDark ? tk.bg_dark : tk.bg_light;
@@ -1600,9 +1502,10 @@
     renderArchetype(seg, su, t, sceneIsDark);
 
     // For dynamic opener/montage light flips, derive accurate canvas bg contrast
-    const curBg = stage.style.background;
-    const bgIsDark = !(curBg === tk.bg_light && !tk.bg_light.startsWith("#0") && !tk.bg_light.startsWith("#1")) && !curBg.includes("rgb(255") && !curBg.includes("rgb(244") && !curBg.includes("rgb(250");
+    const bgIsDark = isColorDark(stage.style.background);
+    const particleId = mo.particle_preset && mo.particle_preset !== "auto" ? mo.particle_preset : (tk.particle_preset || "none");
     drawAtmosphere(shaderId, t, bgIsDark, tk, fxIntensity);
+    drawParticles(particleId, t, bgIsDark, tk, fxIntensity);
 
     // Dynamic Fullscreen Transitions across dynamic boundaries
     let activeTrans = null;

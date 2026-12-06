@@ -1,10 +1,11 @@
 {
-  "version": "3.0",
+  "version": "4.0",
   "styles": [
     {
       "id": "apple-keynote",
       "name": "苹果发布会 · 极简黑白",
       "english_name": "Apple Keynote",
+      "category": "极简",
       "tagline": "Apple Intelligence 光环 · 黑白强反差 · 雕塑级虹膜转场",
       "transition_label": "✦ 雕塑虹膜",
       "bpm": 128,
@@ -22,6 +23,7 @@
         "font_mode": "sans",
         "chrome": "apple-glass",
         "bg_shader": "apple-halo",
+        "default_particles": "none",
         "transition_pack": "apple-sculpt",
         "opener_mode": "strobe-bloom",
         "fx_intensity": 1.0
@@ -37,6 +39,7 @@
       "id": "linear-obsidian",
       "name": "Linear / Vercel · 深空精密玻璃",
       "english_name": "Linear Obsidian",
+      "category": "科技",
       "tagline": "⌘K 指令开场 · 3D 透视地板网格 · 霓虹激光扫描转场",
       "transition_label": "⚡ 激光扫描",
       "bpm": 122,
@@ -54,6 +57,7 @@
         "font_mode": "sans",
         "chrome": "linear-beam",
         "bg_shader": "linear-grid3d",
+        "default_particles": "cyber-matrix",
         "transition_pack": "linear-laser",
         "opener_mode": "command-k",
         "fx_intensity": 1.0
@@ -69,6 +73,7 @@
       "id": "swiss-kinetic",
       "name": "瑞士国际主义 · 平面快闪",
       "english_name": "Swiss Kinetic",
+      "category": "平面",
       "tagline": "纸感分屏切割 · DIA 巨型序号 · 5 栏朱红百叶转场",
       "transition_label": "▦ 瑞士百叶",
       "bpm": 132,
@@ -86,6 +91,7 @@
         "font_mode": "sans",
         "chrome": "swiss-grid",
         "bg_shader": "swiss-editorial",
+        "default_particles": "none",
         "transition_pack": "swiss-shutter",
         "opener_mode": "swiss-split",
         "fx_intensity": 1.0
@@ -101,6 +107,7 @@
       "id": "framer-aurora",
       "name": "Framer / Raycast · 液态极光 3D",
       "english_name": "Framer Aurora",
+      "category": "极光",
       "tagline": "丝绸极光干涉波 · 悬浮胶囊瀑布 · 液态流光转场",
       "transition_label": "〰 液态极光",
       "bpm": 126,
@@ -118,6 +125,7 @@
         "font_mode": "sans",
         "chrome": "aurora-glass",
         "bg_shader": "framer-silk",
+        "default_particles": "prism-orbs",
         "transition_pack": "aurora-liquid",
         "opener_mode": "aurora-pill",
         "fx_intensity": 1.0
@@ -133,6 +141,7 @@
       "id": "cinema-teaser",
       "name": "电影级预告 · 宽银幕光影",
       "english_name": "Cinema Teaser",
+      "category": "电影",
       "tagline": "体积聚光灯束 · 宋体宽字距呼吸 · 变形镜头光斑转场",
       "transition_label": "◈ 变形光斑",
       "bpm": 104,
@@ -150,6 +159,7 @@
         "font_mode": "serif",
         "chrome": "cinema-scope",
         "bg_shader": "cinema-godrays",
+        "default_particles": "gold-bokeh",
         "transition_pack": "cinema-anamorphic",
         "opener_mode": "cinema-letterbox",
         "fx_intensity": 1.0
@@ -165,6 +175,7 @@
       "id": "jitter-pop",
       "name": "Jitter / 社媒高能 · 撞色卡点",
       "english_name": "Jitter Pop",
+      "category": "波普",
       "tagline": "斜向跑马灯 · 橡皮糖弹性卡堆 · 24° 多巴胺斜切转场",
       "transition_label": "⟋ 撞色斜切",
       "bpm": 136,
@@ -182,6 +193,7 @@
         "font_mode": "sans",
         "chrome": "jitter-pop",
         "bg_shader": "jitter-marquee",
+        "default_particles": "confetti-pop",
         "transition_pack": "jitter-slash",
         "opener_mode": "jitter-pop",
         "fx_intensity": 1.0
@@ -192,7 +204,108 @@
         "storyboard_blueprint": "【7 幕 14 小节 Jitter 高能短片蓝图（136 BPM · 24.71s）】\n- 第 1 幕 (01-02 小节) | `jitter-pop` 弹跳卡堆：电光蓝/柠檬黄/珊瑚红波普词卡伴随橡皮糖压扁回弹 ±5° 连续弹出 -> 大号高反差金句爆发。\n  ↳ 转场 T1→2：4 条 24° 多巴胺撞色斜带横扫切屏。\n- 第 2 幕 (03-04 小节) | 波普首屏秀：电光蓝舞台跑马灯背景 -> 主视觉显影 -> 粗黄黑框 3D 倾斜主屏配左右俏皮贴纸副屏。\n  ↳ 转场 T2→3：撞色斜带反向划屏。\n- 第 3 幕 (05-06 小节) | 超强数据感：奶霜白画布荧光黄底黑字爆出 `12×` -> 糖果色并行能量条齐放 -> 真实编辑器大缩放配高对比光标猛击。\n  ↳ 转场 T3→4：24° 四色彩带闪电切幕。\n- 第 4 幕 (07-08 小节) | 潮流 Bento 看板：高对比黑边彩色 Bento 网格弹出 -> 实景看板视窗大幅回弹切入。\n  ↳ 转场 T4→5：电光蓝主导斜切带封屏。\n- 第 5 幕 (09-10.5 小节) | 对比与抽卡爆发：高反差白黄对比卡翻转 -> 三张撞色方案卡跃起对撞激出柠檬黄冲击环。\n  ↳ 转场 T5→6：三色彩带交替斜切。\n- 第 6 幕 (10.5-12 小节) | 136 BPM 爆燃三连击：白/电蓝/白高反差超快 3 连拍卡点。\n  ↳ 转场 T6→7：最终撞色斜带收归电光蓝主色幕。\n- 第 7 幕 (12-14 小节) | 元气定格：斜向跑马灯缓缓减速，白框黑边 Logo 弹性跃出，品牌名带柠檬黄高光定格。",
         "visual_qa_checklist": "1. 高饱和色块上文字极性严格校验：柠檬黄 #facc15 永远搭配深炭黑字 #09090b；电光蓝 #1d4ed8 永远搭配纯白字。\n2. 倾斜 3D 卡片四角留足边距，在 1:1 / 16:9 / 9:16 均不裁切角标。\n3. `jitter-slash` 4 条倾斜彩带宽度之和加重叠裕量保证 p=0.5 全画幅零露底缝隙。\n4. 136 BPM 快节奏下每句文案保持简短利落（<=10 字）确保一目了然。\n5. 零敏感信息。"
       }
+    },
+    {
+      "id": "kawaii-candy",
+      "name": "元气糖果 · 可爱微动效",
+      "english_name": "Kawaii Candy",
+      "category": "可爱",
+      "tagline": "粉紫云朵波浪 · 星芒樱花粒子 · 软萌泡泡弹跳转场",
+      "transition_label": "🫧 泡泡糖果",
+      "bpm": 124,
+      "duration_sec": 25.8,
+      "audio_profile": "aurora_arp",
+      "tokens": {
+        "bg_dark": "#2e1042",
+        "bg_light": "#fff6fa",
+        "text_dark": "#fff7fb",
+        "text_light": "#3b1742",
+        "accent": "#ff5d9e",
+        "grad_start": "#ff6b9d",
+        "grad_mid": "#a78bfa",
+        "grad_end": "#34d399",
+        "font_mode": "sans",
+        "chrome": "kawaii-pillow",
+        "bg_shader": "kawaii-pastel",
+        "default_particles": "kawaii-sparkle",
+        "transition_pack": "kawaii-bubble",
+        "opener_mode": "kawaii-float",
+        "fx_intensity": 1.0
+      },
+      "prompts": {
+        "creative_director_prompt": "【身份】你是日系治愈与甜酷潮玩品牌视觉导演，擅长奶油马卡龙配色、可爱软萌贴纸与 Q 弹果冻微动效。\n【核心命题】为【{product_name}】策划 25.8 秒 124 BPM 可爱元气向宣传片。\n【美学铁律】\n1. 粉嫩马卡龙阶梯色彩：奶油粉 #fff6fa、樱桃粉 #ff6b9d、香芋紫 #a78bfa、薄荷绿 #34d399，深紫色高可读文字 #3b1742。\n2. 氛围粒子 (`kawaii-sparkle`)：画布飘浮渐变糖果波浪与闪烁星芒+小爱心粒子。\n3. 软萌贴纸开场 (`kawaii-float`)：4 张奶油糖果大圆角胶囊贴纸带着 Q 弹晃动逐一弹出，随后聚拢为软糖金句。\n4. 泡泡弹幕转场 (`kawaii-bubble`)：粉紫薄荷多色柔光泡泡自底部涌升填满视口，治愈过渡。\n5. 零敏感信息。",
+        "motion_code_prompt": "构建 Kawaii Candy 软弹视觉引擎：\n- 软萌果冻弹性缩放 `1 + sin(t*4)*0.03` 与温柔倾斜漂浮。\n- `kawaii-pastel` 背景层绘制 3 条柔和粉紫云朵曲线与点阵星点；`kawaii-sparkle` 粒子层渲染闪烁四角星与轻柔上升爱心。\n- `kawaii-bubble` 转场渲染多层大半径糖果色气泡，在 p=0.5 完全无缝覆盖屏幕。",
+        "storyboard_blueprint": "【元气糖果分镜蓝图】开场贴纸弹跳 -> 口碑弹幕好评墙 -> 3D 奶油玻璃工作台展示 -> 可爱步骤时间线 -> 软萌品牌落版。",
+        "visual_qa_checklist": "1. 浅粉/深紫对比度清晰可读。\n2. 泡泡转场中点 p=0.5 完全密封无露底。\n3. 星芒粒子轻盈不遮挡文字。\n4. 零敏感信息。"
+      }
+    },
+    {
+      "id": "cyber-holo",
+      "name": "赛博全息 · 科技粒子",
+      "english_name": "Cyber Holo",
+      "category": "科技",
+      "tagline": "全息雷达矩阵 · 星座连线粒子 · RGB 故障电波转场",
+      "transition_label": "⚡ RGB 故障",
+      "bpm": 134,
+      "duration_sec": 25.07,
+      "audio_profile": "obsidian_pulse",
+      "tokens": {
+        "bg_dark": "#030816",
+        "bg_light": "#071226",
+        "text_dark": "#e0f7ff",
+        "text_light": "#e0f7ff",
+        "accent": "#00f0ff",
+        "grad_start": "#00f0ff",
+        "grad_mid": "#3b82f6",
+        "grad_end": "#ff2a85",
+        "font_mode": "sans",
+        "chrome": "cyber-hud",
+        "bg_shader": "cyber-holo",
+        "default_particles": "nebula-constellation",
+        "transition_pack": "glitch-rgb",
+        "opener_mode": "cyber-boot",
+        "fx_intensity": 1.1
+      },
+      "prompts": {
+        "creative_director_prompt": "【身份】你是未来科幻与硬核 AI 科技发布会总导演，擅长全息雷达投影、星空粒子网络与精准赛博 HUD 工业美学。\n【核心命题】为【{product_name}】打造 25.07 秒 134 BPM 未来科技粒子宣传片。\n【美学铁律】\n1. 赛博全息色系：深邃量子蓝黑 #030816 为底，配全息电光青 #00f0ff 与能量洋红 #ff2a85。\n2. 全息 HUD 开场 (`cyber-boot`)：能量引导进度环 + 4 大系统模块高速解码自检 -> 赛博激光破题。\n3. 星辰互联粒子 (`nebula-constellation`)：画布布满动态互联粒子星座与全息旋转刻度圈。\n4. RGB 故障电波转场 (`glitch-rgb`)：多条错位青/红赛博扫描条纹高速切割全屏完成切幕。\n5. 零敏感信息。",
+        "motion_code_prompt": "构建 Cyber Holo 全息科技引擎：\n- `cyber-holo` 着色器绘制同心旋转雷达刻度圈与六边形光晕网格。\n- `nebula-constellation` 粒子层渲染 28 颗漂浮节点并连接近邻连线。\n- `glitch-rgb` 转场以高对比青黑洋红切片与水平电波脉冲实现 p=0.5 完整切幕。",
+        "storyboard_blueprint": "【赛博科技蓝图】全息解码开场 -> 三栏量子性能墙 -> 步骤流时间线 -> 前后对比 -> 3D 全息多屏展示 -> 终幕。",
+        "visual_qa_checklist": "1. HUD 边框、全息雷达环不干扰正文阅读。\n2. RGB 故障切片转场中点 p=0.5 100% 遮蔽。\n3. 零敏感信息。"
+      }
     }
+  ],
+  "particle_presets": [
+    { "id": "auto", "name": "跟随风格默认", "category": "默认", "icon": "🎯", "desc": "自动启用当前视觉风格匹配的预设粒子氛围" },
+    { "id": "none", "name": "纯净无粒子", "category": "极简", "icon": "◽", "desc": "极致留白不叠加粒子，适合苹果/瑞士极简风格" },
+    { "id": "kawaii-sparkle", "name": "糖果星芒 & 小爱心", "category": "可爱", "icon": "✨", "desc": "闪烁四角星与软萌悬浮粉紫爱心，元气感十足" },
+    { "id": "sakura-petals", "name": "浪漫飘落樱花瓣", "category": "可爱", "icon": "🌸", "desc": "柔粉樱花瓣伴随轻风曲线旋转飘落，治愈唯美" },
+    { "id": "cyber-matrix", "name": "赛博数字流光", "category": "科技", "icon": "💠", "desc": "高速穿梭的青紫等宽数字流柱与微粒脉冲" },
+    { "id": "nebula-constellation", "name": "星云连线粒子网", "category": "科技", "icon": "🕸️", "desc": "动态悬浮量子节点与实时几何连线网络" },
+    { "id": "gold-bokeh", "name": "电影黄金焦外光斑", "category": "电影", "icon": "🟡", "desc": "温暖香槟金色散景光斑与影院浮尘粒子" },
+    { "id": "confetti-pop", "name": "派对五彩几何彩屑", "category": "高能", "icon": "🎉", "desc": "电蓝/亮黄/珊瑚粉旋转跳动纸屑，炸裂社交氛围" },
+    { "id": "prism-orbs", "name": "棱镜虹彩光球", "category": "极光", "icon": "🫧", "desc": "多色半透明立体虹彩光球缓慢升腾" }
+  ],
+  "transition_presets": [
+    { "id": "auto", "name": "跟随风格默认", "category": "默认", "icon": "🎯", "desc": "使用当前风格的原生招牌转场" },
+    { "id": "apple-sculpt", "name": "苹果雕塑虹膜 & 扩卡", "category": "极简", "icon": "✦", "desc": "黑白圆环扩瞳与雕塑圆角卡极速切幕" },
+    { "id": "linear-laser", "name": "Linear 霓虹激光扫描", "category": "科技", "icon": "⚡", "desc": "电光蓝激光射线伴随深空幕帘扫屏切换" },
+    { "id": "swiss-shutter", "name": "瑞士 5 栏机械百叶", "category": "平面", "icon": "▦", "desc": "朱红/炭黑/暖白错峰砸落的建筑感百叶窗" },
+    { "id": "aurora-liquid", "name": "液态丝绸极光浪潮", "category": "极光", "icon": "〰", "desc": "三色流动极光丝绸斜向涌过全屏" },
+    { "id": "cinema-anamorphic", "name": "变形镜头琥珀光斑", "category": "电影", "icon": "◈", "desc": "影院压黑配超宽横向暖金镜头光斑" },
+    { "id": "jitter-slash", "name": "24° 四色多巴胺斜切", "category": "高能", "icon": "⟋", "desc": "撞色粗黑边几何斜带高速划屏" },
+    { "id": "pixel-dissolve", "name": "方块像素矩阵溶解", "category": "科技", "icon": "🟦", "desc": "赛博方块阵列依次点亮密封再逐格掀开" },
+    { "id": "kawaii-bubble", "name": "糖果泡泡涌升遮罩", "category": "可爱", "icon": "🫧", "desc": "奶油粉紫薄荷大泡泡弹性翻涌切换" },
+    { "id": "glitch-rgb", "name": "RGB 赛博故障切片", "category": "科技", "icon": "📡", "desc": "电青与洋红错位信号扫描条纹切屏" },
+    { "id": "prism-fold", "name": "双开门棱镜折叠", "category": "高级", "icon": "◫", "desc": "对称高光金属双扉快速合拢又向两侧推开" },
+    { "id": "starburst-iris", "name": "十六芒星光辐射开合", "category": "高能", "icon": "✴️", "desc": "绚丽星芒形状从中心爆炸张开穿透转场" }
+  ],
+  "entrance_fx_presets": [
+    { "id": "auto", "name": "跟随风格默认物理", "desc": "按当前风格匹配对应的运动物理" },
+    { "id": "spring-pop", "name": "旗舰阻尼弹簧", "desc": "Crisp 过冲回弹物理" },
+    { "id": "kawaii-bounce", "name": "软萌果冻摇摆", "desc": "带 Q 弹微摇摆与果冻缩放感" },
+    { "id": "cyber-glitch", "name": "科技微颤解码", "desc": "开场瞬间轻微电波水平微震锁定" },
+    { "id": "cinematic-drift", "name": "电影稳重慢推", "desc": "零抖动极缓推进呼吸感" },
+    { "id": "swiss-snap", "name": "瑞士机械硬切", "desc": "利落阶跃入画，绝不拖泥带水" }
   ],
   "scene_archetypes": [
     {
@@ -361,6 +474,37 @@
         "brand_name": "有剧",
         "brand_subtitle": "AI 短剧创作台",
         "tagline": "好剧本，更进一步。"
+      }
+    },
+    {
+      "type": "timeline_steps",
+      "name": "四步流程时间线",
+      "desc": "发光竖轴 / 横轴分步推演（上传素材 -> AI 编排 -> 粒子调色 -> 一键导出）",
+      "icon": "🪜",
+      "default_data": {
+        "title": "四步轻松出大片",
+        "subtitle": "零剪辑基础也能分钟级成片",
+        "steps": [
+          { "tag": "STEP 01", "title": "拖入产品截图", "desc": "任意界面与图片自动 3D 立体装框" },
+          { "tag": "STEP 02", "title": "选风格定蓝图", "desc": "Google Gemini 按内容智能重写分镜" },
+          { "tag": "STEP 03", "title": "叠加炫酷粒子", "desc": "星芒/樱花/赛博节点/11种转场随心搭" },
+          { "tag": "STEP 04", "title": "60FPS 高清导出", "desc": "自带节奏配乐一键渲染 MP4 交付" }
+        ]
+      }
+    },
+    {
+      "type": "testimonial_wall",
+      "name": "口碑弹幕评价墙",
+      "desc": "3 张错落悬浮的用户夸赞/创作者真实好评卡片墙",
+      "icon": "💬",
+      "default_data": {
+        "title": "创作者真实口碑",
+        "subtitle": "用完再也回不去的手工剪辑",
+        "cards": [
+          { "author": "Lin Studio", "role": "独立产品设计师", "badge": "好评 +99", "quote": "拖入截图瞬间就有苹果发布会质感，客户当场拍板！" },
+          { "author": "Momo 剧社", "role": "短剧制片人", "badge": "效率 ×10", "quote": "同一套素材切换可爱糖果与赛博风，几分钟做出 4 版投放。" },
+          { "author": "DevForge", "role": "技术负责人", "badge": "强推", "quote": "⌘K 开场配上霓虹激光切幕，技术产品片直接拉满。" }
+        ]
       }
     }
   ],
@@ -760,6 +904,153 @@
             "duration_weight": 0.9,
             "transition_out": "auto",
             "data": { "brand_name": "有剧", "brand_subtitle": "ENGINEERING WORKBENCH", "tagline": "精密驱动想象力。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "kawaii_social",
+      "name": "可爱元气 · 甜系安利种草",
+      "tagline": "粉嫩开场 → 口碑弹幕墙 → 3D 糖果展示 → 4 步教程 → 落版",
+      "recommended_style": "kawaii-candy",
+      "recommended_aspect": "9:16",
+      "storyboard": {
+        "blueprint_id": "kawaii_social",
+        "brand_name": "有剧工坊",
+        "brand_subtitle": "甜系元气创作室",
+        "tagline": "美好灵感，轻松闪闪发光。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 糖果软萌开场",
+            "type": "kinetic_opener",
+            "theme": "light",
+            "duration_weight": 0.95,
+            "transition_out": "kawaii-bubble",
+            "data": { "words": ["好可爱", "高质感", "超顺手", "秒出片"], "punchline": "一眼心动！", "badge_text": "KAWAII STUDIO ✨" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 创作者口碑墙",
+            "type": "testimonial_wall",
+            "theme": "light",
+            "duration_weight": 1.1,
+            "transition_out": "kawaii-bubble",
+            "data": { "title": "大家都在夸的高颜值", "subtitle": "真实创作者种草反馈", "cards": [{ "author": "奶油设计室", "role": "UI 设计师", "badge": "超爱 ♡", "quote": "粉紫泡泡转场和星星粒子太治愈了，截图放进去立刻高级。" }, { "author": "阿桃酱", "role": "独立开发者", "badge": "宝藏工具", "quote": "换了 3 套风格连配乐都自带卡拍，发社交平台赞爆。" }, { "author": "星尘动画", "role": "内容策划", "badge": "效率翻倍", "quote": "再也不用啃复杂剪辑软件，10 分钟做出整支宣传片。" }] }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 3D 奶油视窗秀",
+            "type": "spatial_showcase",
+            "theme": "light",
+            "duration_weight": 1.05,
+            "transition_out": "kawaii-bubble",
+            "data": { "title": "清新又好看的工作区", "subtitle": "每个像素都在发光，让创作变成一种享受", "asset_key": "ui_start", "sat_left_key": "ui_docs", "sat_right_key": "ui_breakdown", "badge": "CUTE & PRO", "window_tag": "PASTEL // PREVIEW" }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 四步出片攻略",
+            "type": "timeline_steps",
+            "theme": "dark",
+            "duration_weight": 1.15,
+            "transition_out": "kawaii-bubble",
+            "data": { "title": "四步拥有专属大片", "subtitle": "新手零门槛 · 一学就会", "steps": [{ "tag": "01 上传", "title": "导入界面截图", "desc": "自动生成 3D 圆角玻璃底座" }, { "tag": "02 挑风格", "title": "8 大高级视效随心换", "desc": "极简/赛博/糖果/电影一键切换" }, { "tag": "03 加粒子", "title": "叠加樱花与星芒光效", "desc": "转场动画与节拍严丝合缝" }, { "tag": "04 导出", "title": "高清 MP4 秒级交付", "desc": "直接发布主流社媒平台 ✓" }] }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 甜系高光落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.95,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧工坊", "brand_subtitle": "KAWAII EDITION", "tagline": "用好看的画面，讲动人的故事。" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyber_scifi",
+      "name": "赛博全息 · 未来科技发布",
+      "tagline": "雷达自检开场 → 三栏量子指标 → 4步管线 → 前后对比 → 全息展示 → 落版",
+      "recommended_style": "cyber-holo",
+      "recommended_aspect": "16:9",
+      "storyboard": {
+        "blueprint_id": "cyber_scifi",
+        "brand_name": "有剧量子",
+        "brand_subtitle": "NEXT-GEN MOTION KERNEL",
+        "tagline": "未来已来，毫秒即达。",
+        "assets": {
+          "brand_logo": "./defaults/brand-icon.webp",
+          "hero_image": "./defaults/ai-director-bust.webp",
+          "ui_welcome": "./defaults/ui_welcome_dark.png",
+          "ui_docs": "./defaults/ui_docs_light.png",
+          "ui_breakdown": "./defaults/ui_breakdown_light.png",
+          "ui_start": "./defaults/ui_start_light.png",
+          "ui_room": "./defaults/ui_room_dark.png"
+        },
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 全息解码启动",
+            "type": "kinetic_opener",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "glitch-rgb",
+            "data": { "words": ["全息内核", "粒子矩阵", "智能编排", "60FPS渲染"], "punchline": "超越想象边界。", "badge_text": "HOLO // SYSTEM BOOT" }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 量子性能指标",
+            "type": "metric_trio",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "pixel-dissolve",
+            "data": { "title": "系统吞吐与画质基准", "subtitle": "全链路确定性粒子驱动引擎", "metrics": [{ "value": "60fps", "label": "无损渲染帧率", "pct": 100 }, { "value": "14 种", "label": "模块化动态版式", "pct": 94 }, { "value": "11 款", "label": "全屏粒子转场", "pct": 90 }] }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 自动化渲染管线",
+            "type": "timeline_steps",
+            "theme": "dark",
+            "duration_weight": 1.15,
+            "transition_out": "glitch-rgb",
+            "data": { "title": "四阶段全自动视觉管线", "subtitle": "从创意语义到 MP4 成片的工程跃迁", "steps": [{ "tag": "STAGE 01", "title": "Gemini 语义理解", "desc": "智能识别产品卖点自动组装分镜蓝图" }, { "tag": "STAGE 02", "title": "Canvas 粒子着染", "desc": "实时驱动全息雷达与星云连线粒子" }, { "tag": "STAGE 03", "title": "3D 空间深度合成", "desc": "双副屏视差悬浮配斜向高光扫屏" }, { "tag": "STAGE 04", "title": "云端集群无损编码", "desc": "Playwright × FFmpeg 逐帧合成音画" }] }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 传统 vs 未来引擎",
+            "type": "before_after_split",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "prism-fold",
+            "data": { "title": "代差级生产力对比", "subtitle": "重塑商业宣传片制作范式", "before_label": "LEGACY // 传统帧剪辑", "before_title": "耗时数周的人肉调参", "before_points": ["动效关键帧逐帧手搓", "换文案被迫全部重做", "缺乏一致的设计纪律"], "after_label": "CYBER V4 // 模块化驱动", "after_title": "分钟级智能出大片", "after_points": ["14 类原子版式一键重组", "11 套全屏转场热插拔替换", "自动合成配乐与云端 MP4"] }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 赛博全景视窗",
+            "type": "spatial_showcase",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "glitch-rgb",
+            "data": { "title": "未来派交互工作台", "subtitle": "精细入微的 HUD 视窗与全息深度景深", "asset_key": "ui_welcome", "sat_left_key": "ui_room", "sat_right_key": "ui_breakdown", "badge": "QUANTUM UI", "window_tag": "SYS // CYBER HOLO" }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 赛博终幕定格",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.9,
+            "transition_out": "auto",
+            "data": { "brand_name": "有剧量子", "brand_subtitle": "CYBER HOLO ENGINE", "tagline": "精密视效 · 未来已来。" }
           }
         ]
       }

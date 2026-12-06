@@ -1,7 +1,7 @@
 [project]
 name = "promo-studio"
-version = "0.1.0"
-description = "Youju Promo Studio Workbench: multi-style Apple/Linear/Swiss/Framer/Cinema/Jitter promo generator"
+version = "0.2.0"
+description = "Youju Promo Studio Workbench: modular FX promo generator, Zitong AGY Gemini director, auth & credit ledger"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -12,4 +12,7 @@ dependencies = [
     "numpy>=2.1.0",
     "scipy>=1.14.0",
     "httpx>=0.28.0",
+    "argon2-cffi>=23.1.0",
+    "alibabacloud-dypnsapi20170525>=1.0.0",
+    "python-dotenv>=1.0.0",
 ]

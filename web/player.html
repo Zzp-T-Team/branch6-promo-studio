@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, initial-scale=1.0" />
-  <title>Promo Studio Motion Player v2</title>
+  <title>Promo Studio Motion Player v4</title>
   <style>
     * {
       box-sizing: border-box;
@@ -36,6 +36,13 @@
       inset: 0;
       pointer-events: none;
       z-index: 3;
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
     }
 
     .scene {
@@ -194,6 +201,7 @@
 <body>
 <div id="stage">
   <canvas id="bg-canvas" width="1080" height="1920"></canvas>
+  <canvas id="particle-canvas" width="1080" height="1920"></canvas>
 
   <!-- Linear / Tech Telemetry HUD -->
   <div id="overlay-hud" class="mono" style="font-size:19px; font-weight:700; letter-spacing:0.12em;">
@@ -265,6 +273,27 @@
       <div id="s1-jit-card" style="padding:56px 76px; border-radius:36px; border:6px solid #09090b; box-shadow:16px 16px 0 #09090b; display:flex; flex-direction:column; align-items:center; gap:20px;">
         <span id="s1-jit-badge" class="mono" style="padding:8px 20px; border-radius:999px; background:#09090b; color:#facc15; font-size:22px; font-weight:900; letter-spacing:0.12em;">STEP 01</span>
         <div id="s1-jit-word" style="font-size:176px; font-weight:900; line-height:1.04;">看片</div>
+      </div>
+    </div>
+
+    <!-- Mode G: Kawaii Pastel Sticker Bounce -->
+    <div id="s1-kawaii-wrap" style="position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding:0 64px; gap:26px;">
+      <div id="s1-kaw-badge" style="padding:10px 26px; border-radius:999px; background:rgba(255,255,255,0.88); border:2px solid rgba(244,114,182,0.45); box-shadow:0 12px 32px rgba(244,114,182,0.22); font-size:22px; font-weight:800; color:#db2777; letter-spacing:0.08em;">✿ STUDIO KAWAII // 01</div>
+      <div id="s1-kaw-card" style="padding:54px 72px; border-radius:48px; background:rgba(255,255,255,0.92); border:3px solid rgba(255,255,255,0.96); box-shadow:0 28px 70px rgba(244,114,182,0.24), 0 0 0 8px rgba(251,207,232,0.38); display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center;">
+        <div id="s1-kaw-word" style="font-size:158px; font-weight:900; line-height:1.06; color:#3b1d36;">灵感</div>
+        <div id="s1-kaw-sub" style="font-size:28px; font-weight:700; color:#db2777; opacity:0.86;">软萌糖果 · 一秒心动</div>
+      </div>
+    </div>
+
+    <!-- Mode H: Cyber Holo Telemetry Boot -->
+    <div id="s1-cyber-wrap" style="position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; padding:0 58px; text-align:center;">
+      <div id="s1-cyb-hud" style="width:100%; max-width:860px; padding:48px 46px; border-radius:20px; background:rgba(3,9,22,0.86); border:1.5px solid rgba(34,211,238,0.48); box-shadow:0 0 60px rgba(34,211,238,0.22), inset 0 0 36px rgba(34,211,238,0.08); position:relative; overflow:hidden;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:26px;" class="mono">
+          <span id="s1-cyb-chip" style="padding:6px 14px; border-radius:6px; background:rgba(34,211,238,0.14); border:1px solid rgba(34,211,238,0.42); color:#22d3ee; font-size:19px; font-weight:800; letter-spacing:0.14em;">HOLO_NODE // ONLINE</span>
+          <span id="s1-cyb-seq" style="color:#a855f7; font-size:19px; font-weight:800; letter-spacing:0.14em;">SEQ_01</span>
+        </div>
+        <div id="s1-cyb-word" style="font-size:164px; font-weight:900; line-height:1.06; color:#ecfeff; text-shadow:0 0 28px rgba(34,211,238,0.55), -3px 0 rgba(217,70,239,0.55), 3px 0 rgba(34,211,238,0.55);">量子态</div>
+        <div id="s1-cyb-bar" style="margin:30px auto 0; width:72%; height:4px; border-radius:99px; background:linear-gradient(90deg, transparent, #22d3ee, #d946ef, transparent);"></div>
       </div>
     </div>
 
@@ -548,6 +577,25 @@
     </div>
   </section>
 
+  <!-- ==================== SCENE 13: TIMELINE STEPS ARCHETYPE ==================== -->
+  <section id="scene13" class="scene">
+    <div id="s13-header" style="position:absolute; top:140px; left:64px; right:64px; text-align:center; z-index:12;">
+      <div class="matte-clip"><span id="s13-title" class="grad-text" style="font-size:78px; font-weight:900; line-height:1.14;">三步极速交付</span></div>
+      <div id="s13-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.8;">从灵感到成片的标准化动线</div>
+    </div>
+    <div id="s13-rail" style="position:absolute; left:112px; top:370px; bottom:210px; width:4px; border-radius:99px; opacity:0.3;"></div>
+    <div id="s13-steps" style="position:absolute; inset:330px 64px 150px; display:flex; flex-direction:column; justify-content:center; gap:28px;"></div>
+  </section>
+
+  <!-- ==================== SCENE 14: TESTIMONIAL WALL ARCHETYPE ==================== -->
+  <section id="scene14" class="scene">
+    <div id="s14-header" style="position:absolute; top:140px; left:64px; right:64px; text-align:center; z-index:12;">
+      <div class="matte-clip"><span id="s14-title" class="grad-text" style="font-size:78px; font-weight:900; line-height:1.14;">创作者真实口碑</span></div>
+      <div id="s14-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.8;">来自一线团队与独立开发者的推荐</div>
+    </div>
+    <div id="s14-cards" style="position:absolute; inset:320px 64px 140px; display:flex; flex-direction:column; justify-content:center; gap:26px;"></div>
+  </section>
+
   <!-- ==================== GLOBAL CURSOR LAYER ==================== -->
   <div id="cursor-layer" style="position:absolute; inset:0; pointer-events:none; z-index:90;">
     <div id="cursor-ripple" style="position:absolute; width:96px; height:96px; margin:-48px 0 0 -48px; border-radius:999px; border:4px solid #d94e2a; opacity:0; transform:scale(0.2);"></div>
@@ -560,6 +608,9 @@
   <div class="grain"></div>
 </div>
 
+<script src="./modules/shaders.js"></script>
+<script src="./modules/particles.js"></script>
+<script src="./modules/transitions.js"></script>
 <script src="./engine.js"></script>
 </body>
 </html>
