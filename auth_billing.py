@@ -317,6 +317,67 @@ def is_admin(member: dict[str, Any] | None) -> bool:
     return bool(member) and member.get("role") == "admin"
 
 
+def _youju_db_path() -> Path | None:
+    raw = os.environ.get("PROMO_YOUJU_DB_PATH", "").strip()
+    if not raw:
+        return None
+    p = Path(raw)
+    return p if p.is_file() else None
+
+
+def _lookup_youju_admin(identifier: str) -> dict[str, Any] | None:
+    """Strictly read-only lookup of existing Youju admin accounts (username/phone + password_hash)."""
+    ident = identifier.strip()
+    p = _youju_db_path()
+    if not ident or p is None:
+        return None
+    conn: sqlite3.Connection | None = None
+    try:
+        try:
+            conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=3.0)
+        except sqlite3.OperationalError:
+            conn = sqlite3.connect(f"file:{p}?mode=ro&immutable=1", uri=True, timeout=3.0)
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            """SELECT phone, username, password_hash FROM phone_accounts
+               WHERE (phone = ? OR lower(username) = lower(?))
+                 AND role = 'admin' AND disabled = 0 AND password_hash IS NOT NULL
+               LIMIT 1""",
+            (ident, ident),
+        ).fetchone()
+        return dict(row) if row else None
+    except Exception:
+        return None
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+def _sync_youju_admin_local(row: dict[str, Any]) -> None:
+    """Mirror verified Youju admin identity into promo_studio.db so local sessions & audit trails stay valid."""
+    phone = str(row.get("phone") or "").strip()
+    username = str(row.get("username") or "").strip()
+    pw_hash = str(row.get("password_hash") or "").strip()
+    if not phone or not username or not pw_hash:
+        return
+    now = int(time.time())
+    with get_db().transaction() as conn:
+        conn.execute(
+            """INSERT INTO phone_accounts(phone, created, username, password_hash, disabled, role, last_seen)
+               VALUES(?,?,?,?,0,'admin',?)
+               ON CONFLICT(phone) DO UPDATE SET
+                 username = excluded.username,
+                 password_hash = excluded.password_hash,
+                 disabled = 0,
+                 role = 'admin',
+                 last_seen = excluded.last_seen""",
+            (phone, now, username, pw_hash, now),
+        )
+
+
 def current_member(request: Request) -> dict[str, Any] | None:
     token = request.cookies.get(COOKIE)
     if not token:
@@ -402,7 +463,7 @@ def _issue_session(phone: str, request: Request, response: Response) -> dict[str
         conn.execute("INSERT INTO phone_sessions(token_hash, phone, expires) VALUES(?,?,?)", (_digest(token), phone, now + ttl))
         conn.execute("UPDATE phone_accounts SET last_login = ?, last_seen = ? WHERE phone = ?", (now, now, phone))
     _set_cookie(request, response, token, ttl)
-    return {"id": phone, "phone": _masked_phone(phone), "username": row["username"], "role": row["role"]}
+    return {"id": phone, "phone": _masked_phone(phone), "username": row["username"], "role": row["role"], "can_admin": row["role"] == "admin"}
 
 
 def _issue_admin_session(request: Request, response: Response) -> dict[str, Any]:
@@ -482,7 +543,7 @@ def record_usage(user_id: str, action: str, model: str, cost_micro: int, detail:
 
 
 def credit_summary(user_id: str) -> dict[str, Any]:
-    if not user_id or user_id in EXEMPT:
+    if not user_id or user_id in EXEMPT or _is_member_admin(user_id):
         return {"exempt": True, "granted_micro": None, "used_micro": None, "balance_micro": None, "since": None}
     db = get_db()
     g = db.query_one(
@@ -502,7 +563,7 @@ def credit_summary(user_id: str) -> dict[str, Any]:
 
 
 def paid_recharge_micro(user_id: str) -> int:
-    if not user_id or user_id in EXEMPT:
+    if not user_id or user_id in EXEMPT or _is_member_admin(user_id):
         return TRIAL_UNLOCK_MICRO
     row = get_db().query_one(
         """SELECT COALESCE(SUM(amount_micro), 0) AS total FROM credit_grants
@@ -788,6 +849,9 @@ def register_routes(app: FastAPI) -> None:
     @auth_router.post("/verify", dependencies=[Depends(_mutation_guard)])
     def sms_login(body: SMSLogin, request: Request, response: Response):
         _consume_sms(body.phone, body, "login")
+        youju_adm = _lookup_youju_admin(body.phone)
+        if youju_adm:
+            _sync_youju_admin_local(youju_adm)
         return _issue_session(body.phone, request, response)
 
     @auth_router.post("/password", dependencies=[Depends(_mutation_guard)])
@@ -799,6 +863,11 @@ def register_routes(app: FastAPI) -> None:
             if not h:
                 raise HTTPException(401, "管理员密码错误")
             return _issue_admin_session(request, response)
+        youju_adm = _lookup_youju_admin(ident)
+        if youju_adm:
+            _verify_hash(youju_adm["password_hash"], f"member:{ident.lower()}", body.password.get_secret_value(), request, "手机号/用户名或密码错误")
+            _sync_youju_admin_local(youju_adm)
+            return _issue_session(str(youju_adm["phone"]), request, response)
         row = get_db().query_one(
             "SELECT phone, password_hash, disabled FROM phone_accounts WHERE (phone = ? OR lower(username) = lower(?)) AND password_hash IS NOT NULL",
             (ident, ident),
@@ -838,11 +907,28 @@ def register_routes(app: FastAPI) -> None:
 
     @auth_router.post("/admin", dependencies=[Depends(_mutation_guard)])
     def admin_login(body: AdminLogin, request: Request, response: Response):
-        h = _admin_hash()
-        if body.username.strip().lower() != ADMIN_USERNAME or not h:
-            _verify_hash(_DUMMY_HASH, f"admin:{ADMIN_USERNAME}", body.password.get_secret_value(), request, "管理员账号或密码错误")
-        _verify_hash(h, f"admin:{ADMIN_USERNAME}", body.password.get_secret_value(), request, "管理员账号或密码错误")
-        return _issue_admin_session(request, response)
+        ident = body.username.strip()
+        if ident.lower() == ADMIN_USERNAME:
+            h = _admin_hash()
+            if not h:
+                _verify_hash(_DUMMY_HASH, f"admin:{ADMIN_USERNAME}", body.password.get_secret_value(), request, "管理员账号或密码错误")
+            _verify_hash(h, f"admin:{ADMIN_USERNAME}", body.password.get_secret_value(), request, "管理员账号或密码错误")
+            return _issue_admin_session(request, response)
+
+        youju_adm = _lookup_youju_admin(ident)
+        if youju_adm:
+            _verify_hash(youju_adm["password_hash"], f"admin:{youju_adm['phone']}", body.password.get_secret_value(), request, "管理员账号或密码错误")
+            _sync_youju_admin_local(youju_adm)
+            return _issue_session(str(youju_adm["phone"]), request, response)
+
+        local_adm = get_db().query_one(
+            "SELECT phone, password_hash, disabled FROM phone_accounts WHERE (phone = ? OR lower(username) = lower(?)) AND role = 'admin' AND password_hash IS NOT NULL",
+            (ident, ident),
+        )
+        _verify_hash(local_adm["password_hash"] if local_adm else None, f"admin:{ident.lower()}", body.password.get_secret_value(), request, "管理员账号或密码错误")
+        if local_adm and local_adm["disabled"]:
+            raise HTTPException(403, "该管理员账号已停用")
+        return _issue_session(str(local_adm["phone"]), request, response)  # type: ignore[index]
 
     @auth_router.post("/logout", status_code=204, dependencies=[Depends(_mutation_guard)])
     def logout(request: Request, response: Response):

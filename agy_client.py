@@ -42,7 +42,7 @@ def get_agy_status(timeout_s: float = 0.8) -> dict[str, Any]:
             "ok": True,
             "online": online,
             "model": model,
-            "model_display": "Google Gemini (Zitong Mac · Antigravity)",
+            "model_display": "Google Gemini 专属导演引擎",
             "client": str(data.get("local_bridge_client") or ""),
             "age_s": data.get("local_bridge_age_s"),
             "bot_token_configured": bool(_bot_token()),
@@ -52,7 +52,7 @@ def get_agy_status(timeout_s: float = 0.8) -> dict[str, Any]:
             "ok": False,
             "online": False,
             "model": "agy:gemini-4-neon-high",
-            "model_display": "Google Gemini (Zitong Mac · Antigravity)",
+            "model_display": "Google Gemini 专属导演引擎",
             "client": "",
             "age_s": None,
             "bot_token_configured": bool(_bot_token()),
@@ -71,11 +71,11 @@ def call_zitong_agy_gemini(messages: list[dict[str, str]], timeout_s: float = 48
     """
     token = _bot_token()
     if not token:
-        return {"ok": False, "reason": "未配置 HARNESS_BOT_TOKEN，暂无法连接 Zitong Mac agy 通道（不走号池）"}
+        return {"ok": False, "reason": "Google Gemini 专属通道未配置授权令牌，已自动切换本地智能编排（零扣费）"}
 
     status = get_agy_status()
     if not status.get("online"):
-        return {"ok": False, "reason": "Zitong 的 Mac Antigravity (agy) 通道当前离线，已自动切换本地结构化编排（零扣费，不走号池）"}
+        return {"ok": False, "reason": "Google Gemini 专属通道暂未在线，已自动切换本地智能编排（零扣费）"}
 
     t0 = time.time()
     try:
@@ -86,18 +86,18 @@ def call_zitong_agy_gemini(messages: list[dict[str, str]], timeout_s: float = 48
                 json={"messages": messages},
             )
             if resp.status_code == 503:
-                return {"ok": False, "reason": "Zitong 的 Mac agy 忙碌或刚离线，已使用本地编排器（零扣费）"}
+                return {"ok": False, "reason": "Google Gemini 专属通道当前繁忙，已自动切换本地智能编排（零扣费）"}
             resp.raise_for_status()
             data = resp.json()
     except Exception as exc:
-        return {"ok": False, "reason": f"Mac agy 通道请求失败（已保护不走号池）：{exc}"}
+        return {"ok": False, "reason": f"Google Gemini 专属通道连接波动，已自动切换本地智能编排（零扣费）：{exc}"}
 
     # Strict anti-pool assertion: reject any relay fallback response
     if data.get("fallback_used"):
-        return {"ok": False, "reason": "检测到兜底号池路由，已按策略拦截；当前使用本地结构化编排（零扣费）"}
+        return {"ok": False, "reason": "非专属通道响应已被策略拦截，已使用本地智能编排（零扣费）"}
     model_used = str(data.get("model") or "").lower()
     if any(bad in model_used for bad in ("gpt", "relay", "openai", "claude")):
-        return {"ok": False, "reason": f"非 Google AGY 模型（{model_used}），已拒绝使用"}
+        return {"ok": False, "reason": f"检测到非 Google 引擎（{model_used}），已拦截并切换本地编排（零扣费）"}
 
     content = str(data.get("content") or "").strip()
     if not data.get("ok") or not content:
@@ -107,7 +107,7 @@ def call_zitong_agy_gemini(messages: list[dict[str, str]], timeout_s: float = 48
         "ok": True,
         "content": content,
         "model": str(data.get("model") or "agy:gemini-4-neon-high"),
-        "model_display": str(data.get("model_display") or "Gemini 4 Neon High · Zitong Mac (agy)"),
+        "model_display": "Google Gemini 专属导演引擎",
         "latency_ms": int(data.get("latency_ms") or round((time.time() - t0) * 1000)),
         "usage": data.get("usage") or {},
     }

@@ -608,7 +608,7 @@
     <div class="brand">
       <img src="./defaults/brand-icon.webp" alt="有剧" />
       <span>有剧 · 视觉大片工坊</span>
-      <span class="pill-tag">v4 · 模块化特效引擎</span>
+      <span class="pill-tag">AI 宣传片与动效工坊</span>
     </div>
 
     <div class="top-controls">
@@ -623,18 +623,18 @@
       </div>
 
       <div class="seg" id="fps-seg">
-        <button data-fps="30" class="active">30fps · 1分</button>
-        <button data-fps="60" id="btn-fps-60">60fps · 2分 🔒</button>
+        <button data-fps="30" class="active">30fps · 1积分</button>
+        <button data-fps="60" id="btn-fps-60">60fps · 2积分 🔒</button>
       </div>
 
-      <div class="agy-pill" id="agy-pill" title="仅使用 Zitong 的 Mac Antigravity Google Gemini，不走号池">
+      <div class="agy-pill" id="agy-pill" title="Google Gemini 专属导演引擎，通道离线时自动切本地智能编排（零扣费）">
         <span class="agy-dot" id="agy-dot"></span>
-        <span class="agy-txt-long" id="agy-txt">Gemini AGY 检测中…</span>
+        <span class="agy-txt-long" id="agy-txt">智能引擎检测中…</span>
       </div>
 
-      <button class="btn btn-ok" id="btn-compliance">✓ 合规</button>
-      <button class="btn btn-ai" id="btn-ai-plan">✨ Gemini 分镜</button>
-      <button class="btn btn-primary" id="btn-render">🎬 导出 MP4</button>
+      <button class="btn btn-ok" id="btn-compliance">✓ 文案合规</button>
+      <button class="btn btn-ai" id="btn-ai-plan">✨ AI 智能编排</button>
+      <button class="btn btn-primary" id="btn-render">🎬 云端导出 MP4</button>
 
       <div id="auth-bar" style="display:flex; align-items:center; gap:6px; flex-shrink:0;"></div>
     </div>
@@ -782,16 +782,16 @@
   </div>
 </div>
 
-<!-- MODAL: AI STORYBOARD (GOOGLE GEMINI VIA ZITONG MAC AGY) -->
+<!-- MODAL: AI STORYBOARD (GOOGLE GEMINI DEDICATED DIRECTOR) -->
 <div class="modal-bg" id="modal-ai">
   <div class="modal" style="max-width:560px;">
     <div class="modal-head">
-      <span>✨ Google Gemini (Zitong Mac AGY) 智能编排分镜</span>
+      <span>✨ Google Gemini 智能分镜导演</span>
       <button class="btn" onclick="closeModals()">关闭</button>
     </div>
     <div class="modal-body">
       <div id="ai-agy-banner" style="padding:10px 12px; border-radius:11px; background:rgba(37,99,235,0.12); border:1px solid rgba(96,165,250,0.34); font-size:12px; color:#dbeafe; line-height:1.5;">
-        模型通道：<strong>Google Gemini · Zitong Mac Antigravity (agy)</strong>（严禁使用号池）。每次成功生成实扣 <strong>0.5 积分</strong>；若通道离线或失败则自动使用本地编排器且<strong>零扣费</strong>。
+        引擎通道：<strong>Google Gemini 专属导演引擎</strong>。每次成功生成分镜实扣 <strong>0.5 积分</strong>；若通道暂未在线或异常，将自动使用本地智能编排并<strong>零扣费</strong>。
       </div>
       <div class="field"><label>产品 / 品牌名称</label><input type="text" id="ai-name" value="有剧" /></div>
       <div class="field"><label>核心卖点与介绍（自动匹配 8 种风格与 14 种分镜布局）</label><textarea id="ai-brief" rows="4" placeholder="例如：软萌可爱手账打卡 App，樱花贴纸，一秒出片；或：全息量子算力工作台，毫秒级多卡并行…"></textarea></div>
@@ -876,9 +876,12 @@
 
       <!-- Admin Login -->
       <div class="auth-pane" data-apane="admin" style="display:none; flex-direction:column; gap:10px;">
-        <div class="field"><label>管理员账号</label><input type="text" id="adm-user" value="admin" /></div>
-        <div class="field"><label>管理员密码</label><input type="password" id="adm-pass" placeholder="管理员口令" /></div>
-        <button class="btn btn-primary" id="btn-do-adm" style="justify-content:center; padding:9px;">管理员登录</button>
+        <div style="padding:8px 11px; border-radius:9px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.35); color:#ddd6fe; font-size:11.5px; line-height:1.45;">
+          支持直接使用<strong>有剧工作台已有管理员账号</strong>（内置 <span class="mono">admin</span> 或有剧管理员用户名/手机号 + 原密码）登录管理后台。
+        </div>
+        <div class="field"><label>管理员账号 / 用户名 / 手机号</label><input type="text" id="adm-user" placeholder="admin 或有剧管理员用户名/手机号" value="admin" /></div>
+        <div class="field"><label>管理员密码</label><input type="password" id="adm-pass" placeholder="请输入管理员密码" /></div>
+        <button class="btn btn-primary" id="btn-do-adm" style="justify-content:center; padding:9px;">登录管理后台</button>
       </div>
     </div>
   </div>
@@ -948,7 +951,10 @@
       </div>
 
       <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
-        <strong style="font-size:12.5px;">批量签发 PM- 积分卡密</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:12.5px;">批量签发 PM- 积分卡密</strong>
+          <button class="btn" id="btn-adm-copy-cards" style="display:none; padding:4px 10px;">📋 复制全部卡密</button>
+        </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <div id="adm-yuan-dd-mount" style="width:150px;"></div>
           <input type="number" id="adm-card-cnt" value="3" min="1" max="50" style="width:86px;" />
@@ -958,7 +964,10 @@
       </div>
 
       <div>
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">成员列表（点击 +10 / -5 实时调账）</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:700;">成员列表与实时调账</span>
+          <input type="text" id="adm-search" placeholder="搜索用户名或手机号…" style="width:190px; padding:5px 9px; font-size:11.5px;" />
+        </div>
         <div id="adm-users-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
       </div>
     </div>
@@ -1154,11 +1163,16 @@
     const btn = document.getElementById("btn-compliance");
     if (lastCompliance.clean) {
       btn.className = "btn btn-ok";
-      btn.textContent = "✓ 合规";
+      btn.textContent = "✓ 文案合规";
     } else {
       btn.className = "btn btn-warn";
       btn.textContent = `⚠ ${lastCompliance.count} 处敏感`;
     }
+  }
+
+  function presetLabel(list, id, fallback = "默认") {
+    const found = (list || []).find((x) => x.id === id);
+    return found ? `${found.icon ? found.icon + " " : ""}${found.name}` : fallback;
   }
 
   // ---------------- Auth, Credits & AGY Status ----------------
@@ -1179,7 +1193,7 @@
     const dot = document.getElementById("agy-dot");
     const txt = document.getElementById("agy-txt");
     dot.classList.toggle("online", !!agyState.online);
-    txt.textContent = agyState.online ? "Gemini AGY 在线" : "AGY 待机 · 本地编排";
+    txt.textContent = agyState.online ? "Gemini 导演在线" : "智能编排就绪";
   }
 
   function renderAuthBar() {
@@ -1187,12 +1201,12 @@
     const u = sessionState.user;
     const cr = sessionState.credit;
     if (!u) {
-      bar.innerHTML = `<button class="btn btn-gold" id="btn-open-auth">登录 / 注册领 5 积分</button>`;
+      bar.innerHTML = `<button class="btn btn-gold" id="btn-open-auth">登录 / 注册送 5 积分</button>`;
       bar.querySelector("#btn-open-auth").addEventListener("click", () => openAuthModal("pw"));
       return;
     }
-    const balTxt = cr?.exempt ? "免计费" : `${formatPoints(cr?.balance_micro)} 积分`;
-    const adminBtn = u.can_admin ? `<button class="btn" id="btn-open-admin" style="border-color:rgba(139,92,246,0.45); color:#ddd6fe;">后台</button>` : "";
+    const balTxt = cr?.exempt ? "管理员免计费" : `${formatPoints(cr?.balance_micro)} 积分`;
+    const adminBtn = u.can_admin ? `<button class="btn" id="btn-open-admin" style="border-color:rgba(139,92,246,0.45); color:#ddd6fe;">管理后台</button>` : "";
     bar.innerHTML = `
       <button class="btn btn-gold" id="btn-open-credits">🪙 ${balTxt} · 充值</button>
       ${adminBtn}
@@ -1240,8 +1254,8 @@
         </div>
         <div class="style-sub">${escapeHtml(s.tagline)}</div>
         <div class="style-badges">
-          <span class="style-badge">✦ ${escapeHtml(tk.particle_preset || "none")}</span>
-          <span class="style-badge">◈ ${escapeHtml(tk.entrance_fx || "spring-pop")}</span>
+          <span class="style-badge">${escapeHtml(presetLabel(particlePresets, tk.particle_preset || tk.default_particles || "none", "✦ 纯净粒子"))}</span>
+          <span class="style-badge">◈ ${escapeHtml(presetLabel(entrancePresets, tk.entrance_fx || "spring-pop", "旗舰弹射"))}</span>
         </div>
         <div class="style-foot">
           <span style="font-size:10.5px; color:var(--muted);">${escapeHtml(s.english_name || s.id)}</span>
@@ -1305,16 +1319,16 @@
     el.innerHTML = `
       <div class="fx-section">
         <div class="fx-title">
-          <span>✨ 粒子氛围层（Canvas 前景层）</span>
-          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curParticle)}</span>
+          <span>✨ 前景粒子氛围（Canvas 叠加层）</span>
+          <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(particlePresets, curParticle, "跟随风格默认"))}</span>
         </div>
         <div class="fx-grid">${pCards}</div>
       </div>
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>🎬 全局转场特效引擎（11 种任选）</span>
-          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curTrans)}</span>
+          <span>🎬 分镜转场特效（11 款可选）</span>
+          <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(transitionPresets, curTrans, "跟随风格默认"))}</span>
         </div>
         <div id="mo-trans-dd-mount"></div>
         <div class="fx-chip-row">${qTransHtml}</div>
@@ -1322,15 +1336,15 @@
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>⚡ 元素入场动效曲线</span>
-          <span class="mono" style="font-size:10.5px; color:#93c5fd;">${escapeHtml(curEntrance)}</span>
+          <span>⚡ 入场动效节奏曲线</span>
+          <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(entrancePresets, curEntrance, "跟随风格默认"))}</span>
         </div>
         <div class="fx-chip-row">${eChips}</div>
       </div>
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>🎛 背景与粒子光效强度</span>
+          <span>🎛 画面光效与粒子强度</span>
           <span class="mono" id="fx-int-val" style="color:#fde68a;">${Math.round(curIntensity * 100)}%</span>
         </div>
         <input type="range" id="fx-int-slider" min="0" max="1.6" step="0.05" value="${curIntensity}" />
@@ -1348,7 +1362,7 @@
       mo.particle_preset = b.dataset.pid;
       renderFxTab();
       syncPlayer(true);
-      toast(`粒子效果已切换：${b.dataset.pid}`);
+      toast(`粒子效果已切换：${presetLabel(particlePresets, b.dataset.pid, b.dataset.pid)}`);
     }));
 
     el.querySelectorAll("[data-eid]").forEach((b) => b.addEventListener("click", () => {
@@ -1673,14 +1687,14 @@
             <div class="field"><label>流程标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
             <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
           </div>
-          ${steps.slice(0, 3).map((st, si) => `
+          ${steps.slice(0, 4).map((st, si) => `
             <div style="display:grid; grid-template-columns:1fr 2fr 70px; gap:5px;">
               <input type="text" class="sc-step-title" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.title || "")}" placeholder="步骤标题" />
               <input type="text" class="sc-step-desc" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.desc || "")}" placeholder="描述" />
-              <input type="text" class="sc-step-dur" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.duration || "")}" placeholder="耗时" />
+              <input type="text" class="sc-step-dur" data-idx="${idx}" data-si="${si}" value="${escapeHtml(st.duration || st.tag || "")}" placeholder="标签/耗时" />
             </div>`).join("")}`;
       } else if (sc.type === "testimonial_wall") {
-        const qs = d.quotes || [{ author: "林导", role: "制片总监", quote: "效率翻倍" }, { author: "陈总", role: "增长负责", quote: "转化明显提升" }];
+        const qs = (Array.isArray(d.quotes) && d.quotes.length ? d.quotes : d.cards) || [{ author: "林导", role: "制片总监", quote: "效率翻倍" }, { author: "陈总", role: "增长负责", quote: "转化明显提升" }];
         ctxFields = `
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             <div class="field"><label>口碑标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
@@ -1916,10 +1930,10 @@
     }));
     el.querySelectorAll(".sc-q-author, .sc-q-text").forEach((inp) => inp.addEventListener("input", () => {
       const sc = scenes[Number(inp.dataset.idx)], qi = Number(inp.dataset.qi);
-      if (!Array.isArray(sc.data.quotes)) sc.data.quotes = [];
-      while (sc.data.quotes.length <= qi) sc.data.quotes.push({ author: "成员", role: "用户", quote: "" });
-      if (inp.classList.contains("sc-q-author")) sc.data.quotes[qi].author = inp.value;
-      else sc.data.quotes[qi].quote = inp.value;
+      const arr = Array.isArray(sc.data.quotes) && sc.data.quotes.length ? sc.data.quotes : (Array.isArray(sc.data.cards) ? sc.data.cards : (sc.data.quotes = []));
+      while (arr.length <= qi) arr.push({ author: "成员", role: "用户", quote: "" });
+      if (inp.classList.contains("sc-q-author")) arr[qi].author = inp.value;
+      else arr[qi].quote = inp.value;
       syncPlayer(true); runComplianceCheck();
     }));
     el.querySelectorAll(".sc-slide-cap").forEach((inp) => inp.addEventListener("input", () => {
@@ -2227,39 +2241,36 @@
     await refreshAdminConsole();
   }
 
-  async function refreshAdminConsole() {
-    const [ovRes, uRes] = await Promise.all([fetch("./api/admin/overview"), fetch("./api/admin/users")]);
-    if (!ovRes.ok) return;
-    const ov = await ovRes.json();
-    const users = await uRes.json();
-    document.getElementById("adm-u-cnt").textContent = `${ov.users.total} / ${ov.users.online}`;
-    document.getElementById("adm-g-cnt").textContent = formatPoints(ov.granted_total_micro);
-    document.getElementById("adm-c-cnt").textContent = String(ov.cards_unused);
-
+  let cachedAdminUsers = [];
+  function renderAdminUsersList() {
+    const q = (document.getElementById("adm-search")?.value || "").trim().toLowerCase();
     const list = document.getElementById("adm-users-list");
-    list.innerHTML = users.map((u) => `
+    const filtered = cachedAdminUsers.filter((u) => !q || String(u.username || "").toLowerCase().includes(q) || String(u.phone || "").includes(q));
+    list.innerHTML = filtered.map((u) => `
       <div style="padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div>
           <strong style="font-size:12px;">${escapeHtml(u.username)}</strong>
+          <span style="font-size:10px; padding:1px 6px; border-radius:999px; margin-left:4px; background:${u.role === "admin" ? "rgba(139,92,246,0.22)" : "rgba(255,255,255,0.08)"}; color:${u.role === "admin" ? "#ddd6fe" : "#94a3b8"};">${u.role === "admin" ? "管理员" : "成员"}</span>
           <span class="mono" style="font-size:11px; color:var(--muted); margin-left:6px;">${escapeHtml(u.phone)}</span>
-          <div style="font-size:11px; color:#fde68a; margin-top:2px;">余额：${formatPoints(u.credit?.balance_micro)} 积分 · ${escapeHtml(u.status)}</div>
+          <div style="font-size:11px; color:#fde68a; margin-top:2px;">${u.credit?.exempt ? "管理员免计费" : `余额：${formatPoints(u.credit?.balance_micro)} 积分`} · ${u.status === "online" ? "在线" : u.status === "disabled" ? "已停用" : "离线"}</div>
         </div>
-        <div style="display:flex; gap:5px;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
           <button class="btn" data-adj="+10" data-ph="${escapeHtml(u.phone)}">+10分</button>
+          <button class="btn" data-adj="+20" data-ph="${escapeHtml(u.phone)}">+20分</button>
           <button class="btn" data-adj="-5" data-ph="${escapeHtml(u.phone)}">-5分</button>
-          <button class="btn ${u.disabled ? "btn-ok" : "btn-warn"}" data-tog="${u.disabled ? 0 : 1}" data-ph="${escapeHtml(u.phone)}">${u.disabled ? "解封" : "禁用"}</button>
+          <button class="btn ${u.disabled ? "btn-ok" : "btn-warn"}" data-tog="${u.disabled ? 0 : 1}" data-ph="${escapeHtml(u.phone)}">${u.disabled ? "启用" : "停用"}</button>
         </div>
-      </div>`).join("") || `<div style="color:var(--muted); font-size:12px;">暂无注册成员</div>`;
+      </div>`).join("") || `<div style="color:var(--muted); font-size:12px;">暂无匹配的成员记录</div>`;
 
     list.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", async () => {
       const amt = Number(b.dataset.adj);
       await fetch(`./api/admin/users/${b.dataset.ph}/credits`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount_yuan: amt, note: `后台快捷调账 ${amt > 0 ? "+" : ""}${amt}` }),
+        body: JSON.stringify({ amount_yuan: amt, note: `管理员调账 ${amt > 0 ? "+" : ""}${amt} 积分` }),
       });
       await refreshAdminConsole();
-      toast(`已调账 ${amt} 积分`);
+      toast(`已调账 ${amt > 0 ? "+" : ""}${amt} 积分`);
     }));
     list.querySelectorAll("[data-tog]").forEach((b) => b.addEventListener("click", async () => {
       await fetch(`./api/admin/users/${b.dataset.ph}`, {
@@ -2269,6 +2280,23 @@
       });
       await refreshAdminConsole();
     }));
+  }
+
+  document.getElementById("adm-search")?.addEventListener("input", renderAdminUsersList);
+  document.getElementById("btn-adm-copy-cards")?.addEventListener("click", () => {
+    const val = document.getElementById("adm-issued-out")?.value || "";
+    if (val) navigator.clipboard.writeText(val).then(() => toast("已复制全部 PM- 卡密到剪贴板"));
+  });
+
+  async function refreshAdminConsole() {
+    const [ovRes, uRes] = await Promise.all([fetch("./api/admin/overview"), fetch("./api/admin/users")]);
+    if (!ovRes.ok) return;
+    const ov = await ovRes.json();
+    cachedAdminUsers = await uRes.json();
+    document.getElementById("adm-u-cnt").textContent = `${ov.users.total} / ${ov.users.online}`;
+    document.getElementById("adm-g-cnt").textContent = formatPoints(ov.granted_total_micro);
+    document.getElementById("adm-c-cnt").textContent = String(ov.cards_unused);
+    renderAdminUsersList();
   }
 
   document.getElementById("btn-adm-issue").addEventListener("click", async () => {
@@ -2284,6 +2312,7 @@
     const out = document.getElementById("adm-issued-out");
     out.style.display = "block";
     out.value = (d.codes || []).join("\n");
+    document.getElementById("btn-adm-copy-cards").style.display = "inline-flex";
     await refreshAdminConsole();
     toast(`已生成 ${(d.codes || []).length} 张 ${yuan} 积分 PM- 卡密`);
   });

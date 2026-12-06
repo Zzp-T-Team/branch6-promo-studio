@@ -541,14 +541,14 @@ def ai_storyboard(req: AIStoryboardRequest, request: Request) -> dict:
                     "recommended_style": parsed.get("recommended_style") or style["id"],
                     "blueprint_id": parsed.get("blueprint_id") or bp.get("id", "saas_launch"),
                     "reason": parsed.get("reason") or reason,
-                    "note": f"已由 Google Gemini（Zitong Mac agy）生成 · 实扣 0.5 积分（{agy_res.get('latency_ms')}ms）",
+                    "note": f"已由 Google Gemini 专属导演生成 · 实扣 0.5 积分（{agy_res.get('latency_ms')}ms）",
                     "storyboard": comp["sanitized_storyboard"],
                     "compliance": comp,
                 }
         except Exception as exc:
-            note = f"Google Gemini 返回解析异常（已零扣费并切换本地编排器）: {exc}"
+            note = f"Google Gemini 返回解析异常，已切换本地智能编排（零扣费）: {exc}"
     else:
-        note = str(agy_res.get("reason") or "Google Gemini 通道暂不可用，已使用本地结构化编排（零扣费）")
+        note = str(agy_res.get("reason") or "Google Gemini 专属通道暂未在线，已使用本地智能编排（零扣费）")
 
     res = _structured_plan(req, base_sb, style["id"], bp.get("id", "saas_launch"), reason, note=note)
     res["cost_points"] = 0.0

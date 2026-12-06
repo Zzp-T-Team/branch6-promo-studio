@@ -895,13 +895,13 @@
         const stepBadgeCol = idx === 0 ? tk.grad_start : idx === 1 ? tk.grad_mid : tk.grad_end;
         el.innerHTML = `
           <div style="display:flex; align-items:center; gap:22px; flex:1; flex-direction:${isLandOrSq ? "column" : "row"}; align-items:${isLandOrSq ? "flex-start" : "center"};">
-            <div class="mono" style="width:74px; height:74px; border-radius:${isSwiss ? "4px" : isCyber ? "12px" : "999px"}; background:${stepBadgeCol}; color:${isJitter ? "#09090b" : "#fff"}; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; flex-shrink:0;">${st.num || `0${idx + 1}`}</div>
+            <div class="mono" style="width:74px; height:74px; border-radius:${isSwiss ? "4px" : isCyber ? "12px" : "999px"}; background:${stepBadgeCol}; color:${isJitter ? "#09090b" : "#fff"}; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; flex-shrink:0;">${String(st.num || st.tag || `0${idx + 1}`).replace(/[^\w\d]/g, "").slice(-2) || `0${idx + 1}`}</div>
             <div>
               <div style="font-size:${isLandOrSq ? "32px" : "36px"}; font-weight:900; line-height:1.15;">${st.title || ""}</div>
               <div style="margin-top:8px; font-size:${isLandOrSq ? "22px" : "24px"}; opacity:0.78; line-height:1.35;">${st.desc || ""}</div>
             </div>
           </div>
-          <span class="mono" style="padding:8px 18px; border-radius:999px; background:${hexToRgba(tk.accent, 0.16)}; border:1px solid ${hexToRgba(tk.accent, 0.45)}; color:${tk.accent}; font-size:20px; font-weight:800; flex-shrink:0;">${st.duration || "READY"}</span>`;
+          <span class="mono" style="padding:8px 18px; border-radius:999px; background:${hexToRgba(tk.accent, 0.16)}; border:1px solid ${hexToRgba(tk.accent, 0.45)}; color:${tk.accent}; font-size:20px; font-weight:800; flex-shrink:0;">${st.duration || st.tag || "READY"}</span>`;
         box.appendChild(el);
         s13StepEls.push(el);
       });
@@ -914,7 +914,8 @@
       const box = document.getElementById("s14-cards");
       box.innerHTML = "";
       s14CardEls = [];
-      const quotes = Array.isArray(d.quotes) && d.quotes.length ? d.quotes : [
+      const rawQuotes = Array.isArray(d.quotes) && d.quotes.length ? d.quotes : (Array.isArray(d.cards) && d.cards.length ? d.cards : null);
+      const quotes = rawQuotes || [
         { author: "林导", role: "制片总监", quote: "从前两天剪一条宣传片，现在十分钟直出 60FPS 成片。" },
         { author: "陈总", role: "增长负责人", quote: "多种动效主题切换太顺滑，获客转化肉眼可见提升。" },
         { author: "周工", role: "独立开发者", quote: "产品上线当天用它做了竖屏发布视频，质感媲美大厂发布会。" },
@@ -1503,7 +1504,7 @@
 
     // For dynamic opener/montage light flips, derive accurate canvas bg contrast
     const bgIsDark = isColorDark(stage.style.background);
-    const particleId = mo.particle_preset && mo.particle_preset !== "auto" ? mo.particle_preset : (tk.particle_preset || "none");
+    const particleId = mo.particle_preset && mo.particle_preset !== "auto" ? mo.particle_preset : (tk.particle_preset || tk.default_particles || "none");
     drawAtmosphere(shaderId, t, bgIsDark, tk, fxIntensity);
     drawParticles(particleId, t, bgIsDark, tk, fxIntensity);
 
