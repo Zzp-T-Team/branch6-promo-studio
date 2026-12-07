@@ -4,7 +4,7 @@ credit ledger, shared WB- voucher redemption, local PM- cards, and admin APIs.""
 from __future__ import annotations
 
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import logging
@@ -21,7 +21,7 @@ import uuid
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from dotenv import dotenv_values
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
@@ -384,7 +384,7 @@ def current_member(request: Request) -> dict[str, Any] | None:
         return None
     db, hashed, now = get_db(), _digest(token), int(time.time())
     row = db.query_one(
-        """SELECT a.phone, a.username, a.last_seen, a.role FROM phone_sessions s
+        """SELECT a.phone, a.username, a.created, a.last_seen, a.role FROM phone_sessions s
            JOIN phone_accounts a ON a.phone = s.phone
            WHERE s.token_hash = ? AND s.expires > ?
              AND a.username IS NOT NULL AND a.password_hash IS NOT NULL AND a.disabled = 0""",
@@ -397,6 +397,7 @@ def current_member(request: Request) -> dict[str, Any] | None:
             "id": row["phone"],
             "phone": row["phone"],
             "username": row["username"],
+            "created": row["created"],
             "role": "admin" if row["role"] == "admin" else "member",
             "can_admin": row["role"] == "admin",
         }
@@ -428,6 +429,7 @@ def public_member(row: dict[str, Any] | None) -> dict[str, Any] | None:
         "id": row["id"],
         "phone": _masked_phone(row["phone"]) if row.get("phone") else "",
         "username": row["username"],
+        "created": row.get("created"),
         "role": row.get("role", "member"),
         "can_admin": bool(row.get("can_admin")),
     }
@@ -451,7 +453,7 @@ def _issue_session(phone: str, request: Request, response: Response) -> dict[str
     old = _digest(request.cookies.get(COOKIE, ""))
     with db.transaction() as conn:
         row = conn.execute(
-            "SELECT username, disabled, role FROM phone_accounts WHERE phone = ? AND password_hash IS NOT NULL",
+            "SELECT username, created, disabled, role FROM phone_accounts WHERE phone = ? AND password_hash IS NOT NULL",
             (phone,),
         ).fetchone()
         if not row or not row["username"]:
@@ -463,7 +465,7 @@ def _issue_session(phone: str, request: Request, response: Response) -> dict[str
         conn.execute("INSERT INTO phone_sessions(token_hash, phone, expires) VALUES(?,?,?)", (_digest(token), phone, now + ttl))
         conn.execute("UPDATE phone_accounts SET last_login = ?, last_seen = ? WHERE phone = ?", (now, now, phone))
     _set_cookie(request, response, token, ttl)
-    return {"id": phone, "phone": _masked_phone(phone), "username": row["username"], "role": row["role"], "can_admin": row["role"] == "admin"}
+    return {"id": phone, "phone": _masked_phone(phone), "username": row["username"], "created": row["created"], "role": row["role"], "can_admin": row["role"] == "admin"}
 
 
 def _issue_admin_session(request: Request, response: Response) -> dict[str, Any]:
@@ -902,7 +904,10 @@ def register_routes(app: FastAPI) -> None:
                 raise HTTPException(400, "手机号与当前账号不一致")
             _consume_sms(phone, Proof(challenge=body.challenge or "", code=body.code or ""), "reset")
         encoded = hasher.hash(body.new_password.get_secret_value())
-        get_db().execute("UPDATE phone_accounts SET password_hash = ? WHERE phone = ?", (encoded, phone))
+        cur_hash = _digest(request.cookies.get(COOKIE, ""))
+        with get_db().transaction() as conn:
+            conn.execute("UPDATE phone_accounts SET password_hash = ? WHERE phone = ?", (encoded, phone))
+            conn.execute("DELETE FROM phone_sessions WHERE phone = ? AND token_hash != ?", (phone, cur_hash))
         return {"ok": True}
 
     @auth_router.post("/admin", dependencies=[Depends(_mutation_guard)])
@@ -962,6 +967,49 @@ def register_routes(app: FastAPI) -> None:
         )
         return {"grants": grants, "usages": usages}
 
+    @billing_router.get("/usage")
+    def billing_usage(days: int = Query(30, ge=1, le=365), member=Depends(require_member)):
+        uid = member["id"]
+        bj_tz = timezone(timedelta(hours=8))
+        since_dt = datetime.now(timezone.utc) - timedelta(days=days)
+        cutoff = since_dt.isoformat(timespec="seconds")
+        rows = get_db().query(
+            "SELECT id, action, model, cost_micro, detail, created_at FROM usage_events WHERE user_id = ? AND created_at >= ? ORDER BY created_at DESC",
+            (uid, cutoff),
+        )
+        by_action_map: dict[str, dict[str, Any]] = {}
+        by_day_map: dict[str, dict[str, Any]] = {}
+        total_cost = 0
+        for r in rows:
+            act = r["action"] or "other"
+            cost = int(r["cost_micro"] or 0)
+            total_cost += cost
+            a_item = by_action_map.setdefault(act, {"action": act, "calls": 0, "cost_micro": 0})
+            a_item["calls"] += 1
+            a_item["cost_micro"] += cost
+            try:
+                day_key = datetime.fromisoformat(str(r["created_at"])).astimezone(bj_tz).strftime("%Y-%m-%d")
+            except Exception:
+                day_key = str(r["created_at"])[:10]
+            d_item = by_day_map.setdefault(day_key, {"day": day_key, "calls": 0, "cost_micro": 0})
+            d_item["calls"] += 1
+            d_item["cost_micro"] += cost
+        grants = get_db().query(
+            "SELECT id, amount_micro, reason, created_at, created_by FROM credit_grants WHERE user_id = ? ORDER BY created_at DESC LIMIT 50",
+            (uid,),
+        )
+        cred = credit_summary(uid)
+        cred["trial"] = trial_status(member)
+        return {
+            "days": days,
+            "credit": cred,
+            "total": {"calls": len(rows), "cost_micro": total_cost},
+            "by_action": sorted(by_action_map.values(), key=lambda x: (-x["cost_micro"], -x["calls"])),
+            "by_day": sorted(by_day_map.values(), key=lambda x: x["day"], reverse=True),
+            "recent": rows[:50],
+            "grants": grants,
+        }
+
     @billing_router.post("/redemptions")
     def redeem_voucher(body: RedeemIn, member=Depends(require_member)):
         amount, _ = redeem_card(member["id"], body.code)
@@ -980,9 +1028,26 @@ def register_routes(app: FastAPI) -> None:
             "disabled": one("SELECT COUNT(*) AS n FROM phone_accounts WHERE disabled = 1"),
         }
         usage_total = one("SELECT COALESCE(SUM(cost_micro), 0) AS n FROM usage_events")
+        usage_calls = one("SELECT COUNT(*) AS n FROM usage_events")
         granted_total = one("SELECT COALESCE(SUM(amount_micro), 0) AS n FROM credit_grants")
         cards_unused = one("SELECT COUNT(*) AS n FROM local_credit_cards WHERE grant_id IS NULL")
-        return {"users": users, "usage_total_micro": usage_total, "granted_total_micro": granted_total, "cards_unused": cards_unused}
+        cards_used = one("SELECT COUNT(*) AS n FROM local_credit_cards WHERE grant_id IS NOT NULL")
+        recent_usages = db.query(
+            """SELECT u.id, u.user_id, COALESCE(a.username, u.user_id) AS username, u.action, u.model, u.cost_micro, u.detail, u.created_at
+               FROM usage_events u
+               LEFT JOIN phone_accounts a ON a.phone = u.user_id
+               ORDER BY u.created_at DESC LIMIT 40"""
+        )
+        return {
+            "users": users,
+            "usage_total_micro": usage_total,
+            "usage_calls": usage_calls,
+            "granted_total_micro": granted_total,
+            "cards_unused": cards_unused,
+            "cards_used": cards_used,
+            "youju_sync_ready": bool(_youju_db_path()),
+            "recent_usages": recent_usages,
+        }
 
     @admin_router.get("/users")
     def admin_users():
@@ -1019,6 +1084,36 @@ def register_routes(app: FastAPI) -> None:
         if body.role is not None:
             get_db().execute("UPDATE phone_accounts SET role = ? WHERE phone = ?", (body.role, phone))
         return {"ok": True}
+
+    @admin_router.post("/users/{phone}/logout")
+    def admin_force_logout(phone: str):
+        acc = get_db().query_one("SELECT phone FROM phone_accounts WHERE phone = ?", (phone,))
+        if not acc:
+            raise HTTPException(404, "用户不存在")
+        get_db().execute("DELETE FROM phone_sessions WHERE phone = ?", (phone,))
+        return {"ok": True}
+
+    @admin_router.get("/cards")
+    def admin_cards():
+        rows = get_db().query(
+            """SELECT c.code_hash, c.yuan, c.grant_id, c.created_at,
+                      g.created_at AS redeemed_at, COALESCE(a.username, g.user_id) AS redeemed_by
+               FROM local_credit_cards c
+               LEFT JOIN credit_grants g ON g.id = c.grant_id
+               LEFT JOIN phone_accounts a ON a.phone = g.user_id
+               ORDER BY c.created_at DESC LIMIT 100"""
+        )
+        return [
+            {
+                "code_preview": str(r["code_hash"])[:8],
+                "yuan": r["yuan"],
+                "status": "used" if r["grant_id"] else "unused",
+                "created_at": r["created_at"],
+                "redeemed_at": r["redeemed_at"],
+                "redeemed_by": r["redeemed_by"],
+            }
+            for r in rows
+        ]
 
     @admin_router.post("/cards/issue")
     def admin_issue_cards(body: IssueCardsIn):

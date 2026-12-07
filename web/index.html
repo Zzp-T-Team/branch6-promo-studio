@@ -36,6 +36,8 @@
       display: grid;
       grid-template-rows: 58px 1fr;
       height: 100vh;
+      max-width: 100vw;
+      overflow-x: hidden;
     }
 
     /* Top Bar */
@@ -49,6 +51,8 @@
       border-bottom: 1px solid var(--border);
       gap: 10px;
       z-index: 30;
+      min-width: 0;
+      max-width: 100%;
     }
     .brand {
       display: flex;
@@ -79,6 +83,7 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
+      min-width: 0;
     }
     .top-controls::-webkit-scrollbar { display: none; }
 
@@ -592,6 +597,21 @@
       display: none;
       box-shadow: 0 12px 34px rgba(0,0,0,0.55);
     }
+    @media (max-width: 1560px) {
+      .topbar { padding: 0 10px; gap: 6px; }
+      .brand { font-size: 12.5px; gap: 6px; }
+      .brand img { width: 24px; height: 24px; }
+      .top-controls { gap: 4px; min-width: 0; }
+      .top-controls .btn { padding: 4px 7px; font-size: 11px; }
+      .seg button { padding: 4px 6px; font-size: 11px; }
+      .agy-pill { padding: 4px 7px; font-size: 11px; }
+      .cui-credit-pill { padding: 4px 7px; font-size: 11px; }
+      .cui-avatar-btn { padding: 2px 7px 2px 3px; font-size: 11px; }
+      .youju-home-link { padding: 3px 7px; font-size: 11px; }
+      .youju-home-link .yhl-full { display: none; }
+      .youju-home-link .yhl-short { display: inline; }
+      #proj-dd-mount { width: 128px !important; }
+    }
     @media (max-width: 1120px) {
       body { overflow: auto; }
       .app { height: auto; min-height: 100vh; }
@@ -600,6 +620,7 @@
       .col-left, .col-right { max-height: 620px; border: 0; border-top: 1px solid var(--border); }
     }
   </style>
+  <link rel="stylesheet" href="./commercial-ui.css?v=4.1" />
 </head>
 <body>
 <div class="app">
@@ -609,10 +630,11 @@
       <img src="./defaults/brand-icon.webp" alt="有剧" />
       <span>有剧 · 视觉大片工坊</span>
       <span class="pill-tag">AI 宣传片与动效工坊</span>
+      <a class="youju-home-link" href="https://bianju.webaiproxy.top/" target="_blank" rel="noopener noreferrer" title="返回有剧 AI 短剧创作工作台">🎬 <span class="yhl-full">有剧工作台</span><span class="yhl-short" style="display:none;">有剧</span> ↗</a>
     </div>
 
     <div class="top-controls">
-      <div id="proj-dd-mount" style="width:176px; flex-shrink:0;"></div>
+      <div id="proj-dd-mount" style="width:146px; flex-shrink:0;"></div>
       <button class="btn" id="btn-save-proj">保存项目</button>
       <button class="btn" id="btn-new-proj">+ 新建</button>
 
@@ -812,189 +834,6 @@
   </div>
 </div>
 
-<!-- MODAL: AUTH (YOUJU COMPATIBLE) -->
-<div class="modal-bg" id="modal-auth">
-  <div class="modal" style="max-width:480px;">
-    <div class="modal-head">
-      <span>成员登录与注册（与有剧工作台一致）</span>
-      <button class="btn" onclick="closeModals()">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div class="auth-tabs" id="auth-tabs">
-        <button class="auth-tab active" data-atab="pw">密码登录</button>
-        <button class="auth-tab" data-atab="sms">短信登录</button>
-        <button class="auth-tab" data-atab="reg">注册送5分</button>
-        <button class="auth-tab" data-atab="reset">找回密码</button>
-        <button class="auth-tab" data-atab="admin">管理员</button>
-      </div>
-      <div class="err-banner" id="auth-err"></div>
-
-      <!-- Password Login -->
-      <div class="auth-pane" data-apane="pw" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="field"><label>手机号或用户名</label><input type="text" id="pw-ident" placeholder="11 位手机号或用户名" /></div>
-        <div class="field"><label>登录密码</label><input type="password" id="pw-pass" placeholder="请输入密码" /></div>
-        <button class="btn btn-primary" id="btn-do-pw" style="justify-content:center; padding:9px;">登录工作台</button>
-      </div>
-
-      <!-- SMS Login -->
-      <div class="auth-pane" data-apane="sms" style="display:none; flex-direction:column; gap:10px;">
-        <div class="field"><label>手机号</label><input type="text" id="sms-phone" placeholder="11 位中国大陆手机号" /></div>
-        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
-          <div class="field"><label>短信验证码</label><input type="text" id="sms-code" placeholder="6 位验证码" /></div>
-          <button class="btn" id="btn-sms-send">发送验证码</button>
-        </div>
-        <button class="btn btn-primary" id="btn-do-sms" style="justify-content:center; padding:9px;">短信验证登录</button>
-      </div>
-
-      <!-- Register -->
-      <div class="auth-pane" data-apane="reg" style="display:none; flex-direction:column; gap:10px;">
-        <div style="padding:8px 11px; border-radius:9px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); color:#86efac; font-size:12px;">
-          🎁 新用户完成手机号验证即自动获赠 <strong>5 积分</strong>（可立即生成 AI 分镜与导出 30FPS 成片）
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div class="field"><label>用户名</label><input type="text" id="reg-user" placeholder="3-32 位字母/中文/数字" /></div>
-          <div class="field"><label>手机号</label><input type="text" id="reg-phone" placeholder="11 位手机号" /></div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
-          <div class="field"><label>短信验证码</label><input type="text" id="reg-code" placeholder="6 位验证码" /></div>
-          <button class="btn" id="btn-reg-send">发送验证码</button>
-        </div>
-        <div class="field"><label>设置密码（至少 6 位）</label><input type="password" id="reg-pass" placeholder="请设置登录密码" /></div>
-        <button class="btn btn-primary" id="btn-do-reg" style="justify-content:center; padding:9px;">注册并领取 5 积分</button>
-      </div>
-
-      <!-- Reset Password -->
-      <div class="auth-pane" data-apane="reset" style="display:none; flex-direction:column; gap:10px;">
-        <div class="field"><label>注册手机号</label><input type="text" id="rst-phone" placeholder="11 位手机号" /></div>
-        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
-          <div class="field"><label>短信验证码</label><input type="text" id="rst-code" placeholder="6 位验证码" /></div>
-          <button class="btn" id="btn-rst-send">发送验证码</button>
-        </div>
-        <div class="field"><label>新密码（至少 6 位）</label><input type="password" id="rst-pass" placeholder="设置新密码" /></div>
-        <button class="btn btn-primary" id="btn-do-rst" style="justify-content:center; padding:9px;">重置密码并登录</button>
-      </div>
-
-      <!-- Admin Login -->
-      <div class="auth-pane" data-apane="admin" style="display:none; flex-direction:column; gap:10px;">
-        <div style="padding:8px 11px; border-radius:9px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.35); color:#ddd6fe; font-size:11.5px; line-height:1.45;">
-          支持直接使用<strong>有剧工作台已有管理员账号</strong>（内置 <span class="mono">admin</span> 或有剧管理员用户名/手机号 + 原密码）登录管理后台。
-        </div>
-        <div class="field"><label>管理员账号 / 用户名 / 手机号</label><input type="text" id="adm-user" placeholder="admin 或有剧管理员用户名/手机号" value="admin" /></div>
-        <div class="field"><label>管理员密码</label><input type="password" id="adm-pass" placeholder="请输入管理员密码" /></div>
-        <button class="btn btn-primary" id="btn-do-adm" style="justify-content:center; padding:9px;">登录管理后台</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: CREDITS & RECHARGE -->
-<div class="modal-bg" id="modal-credits">
-  <div class="modal" style="max-width:660px;">
-    <div class="modal-head">
-      <span>🪙 积分账户、卡密兑换与账单明细</span>
-      <button class="btn" onclick="closeModals()">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div class="kpi-grid">
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">当前可用积分</div><div class="kpi-val" id="cr-bal" style="color:#fde68a;">--</div></div>
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计发放 / 充值</div><div class="kpi-val" id="cr-grant" style="color:#86efac;">--</div></div>
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计消耗</div><div class="kpi-val" id="cr-used" style="color:#93c5fd;">--</div></div>
-      </div>
-
-      <div id="cr-trial-box" style="padding:11px 13px; border-radius:11px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); display:flex; flex-direction:column; gap:7px;">
-        <div style="display:flex; justify-content:space-between; font-size:12px;">
-          <strong style="color:#fcd34d;" id="cr-trial-title">试用体验版（30FPS 与 AI 分镜可用）</strong>
-          <span class="mono" id="cr-trial-num" style="color:#fde68a;">0 / 10 积分</span>
-        </div>
-        <div class="pbar"><div id="cr-trial-bar" style="width:0%"></div></div>
-        <div style="font-size:11px; color:#cbd5e1;">累计付费充值满 10 积分，立即解锁 60FPS 旗舰导出版！</div>
-      </div>
-
-      <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong style="font-size:12.5px;">🎟 兑换充值卡密（兼容有剧工作台 WB- 卡密 &amp; 工坊 PM- 卡密）</strong>
-          <a id="shop-link" href="https://wzyp.cn/shop/261BN7IY" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="text-decoration:none;">🛒 前往链动小铺购卡</a>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="redeem-code" placeholder="输入 WB- 或 PM- 开头兑换码（如 WB-XXXX...）" />
-          <button class="btn btn-primary" id="btn-redeem" style="padding:7px 16px;">立即兑换</button>
-        </div>
-        <div style="font-size:11px; color:var(--muted);">计费透明标准：Google Gemini 分镜 <strong>0.5 积分/次</strong> · 30FPS 导出 <strong>1 积分/条</strong> · 60FPS 旗舰导出 <strong>2 积分/条</strong> · 离线或渲染失败 <strong>0 扣费</strong></div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">充值与赠金流水</div>
-          <div id="cr-grants-list" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
-        </div>
-        <div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">扣费消费明细</div>
-          <div id="cr-usages-list" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ADMIN CONSOLE -->
-<div class="modal-bg" id="modal-admin">
-  <div class="modal" style="max-width:780px;">
-    <div class="modal-head">
-      <span>🛡 管理员计费与卡密总控台</span>
-      <button class="btn" onclick="closeModals()">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div class="kpi-grid">
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">注册成员 / 在线</div><div class="kpi-val" id="adm-u-cnt">--</div></div>
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">累计积分发放</div><div class="kpi-val" id="adm-g-cnt" style="color:#86efac;">--</div></div>
-        <div class="kpi-box"><div style="font-size:11px; color:var(--muted);">待核销 PM 卡密</div><div class="kpi-val" id="adm-c-cnt" style="color:#93c5fd;">--</div></div>
-      </div>
-
-      <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="font-size:12.5px;">批量签发 PM- 积分卡密</strong>
-          <button class="btn" id="btn-adm-copy-cards" style="display:none; padding:4px 10px;">📋 复制全部卡密</button>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <div id="adm-yuan-dd-mount" style="width:150px;"></div>
-          <input type="number" id="adm-card-cnt" value="3" min="1" max="50" style="width:86px;" />
-          <button class="btn btn-primary" id="btn-adm-issue">生成 PM- 卡密</button>
-        </div>
-        <textarea id="adm-issued-out" rows="3" readonly placeholder="生成的 PM- 卡密将显示在这里，可直接复制发放给用户" style="display:none;"></textarea>
-      </div>
-
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <span style="font-size:12px; font-weight:700;">成员列表与实时调账</span>
-          <input type="text" id="adm-search" placeholder="搜索用户名或手机号…" style="width:190px; padding:5px 9px; font-size:11.5px;" />
-        </div>
-        <div id="adm-users-list" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ACCOUNT MENU -->
-<div class="modal-bg" id="modal-account">
-  <div class="modal" style="max-width:440px;">
-    <div class="modal-head">
-      <span id="acc-title">账号设置</span>
-      <button class="btn" onclick="closeModals()">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div id="acc-info" style="font-size:12.5px; color:#cbd5e1; line-height:1.6;"></div>
-      <div id="acc-pw-box" style="display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
-        <div class="field"><label>当前密码</label><input type="password" id="chg-cur-pw" /></div>
-        <div class="field"><label>新密码（至少 6 位）</label><input type="password" id="chg-new-pw" /></div>
-        <button class="btn" id="btn-chg-pw">修改登录密码</button>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-warn" id="btn-logout">退出登录</button>
-    </div>
-  </div>
-</div>
-
 <!-- MODAL: COMPLIANCE -->
 <div class="modal-bg" id="modal-comp">
   <div class="modal" style="max-width:560px;">
@@ -1024,6 +863,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="./ui-controls.js"></script>
+<script src="./commercial-ui.js?v=4.1"></script>
 <script>
 (() => {
   const SLOTS = [
@@ -1078,22 +918,25 @@
 
   // Auth / Billing / AGY State
   let sessionState = { user: null, credit: null, configured: false, voucher_configured: false, shop_url: "https://wzyp.cn/shop/261BN7IY" };
-  let agyState = { ok: false, online: false, model_display: "Google Gemini (Zitong Mac)" };
-  const smsChallenges = { sms: "", reg: "", rst: "" };
+  let agyState = { ok: false, online: false, model_display: "Google Gemini 专属导演引擎" };
+  let uiInitialized = false;
 
   // Dropdown instances
   let ddProj = null;
   let ddBgm = null;
   let ddAiBp = null;
   let ddFxTrans = null;
-  let ddAdmYuan = null;
   let ddAddScene = null;
   const sceneDropdowns = [];
 
   const playerFrame = document.getElementById("player-frame");
-  const { createDropdown, formatPoints, escapeHtml } = window.PromoUI;
+  const { createDropdown, escapeHtml } = window.PromoUI;
 
-  function toast(msg) {
+  function toast(msg, type = "info") {
+    if (window.PromoCommercialUI?.toast) {
+      window.PromoCommercialUI.toast(msg, type);
+      return;
+    }
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
@@ -1177,9 +1020,13 @@
 
   // ---------------- Auth, Credits & AGY Status ----------------
   async function loadSession() {
-    const r = await fetch("./api/auth/session", { cache: "no-store" });
-    sessionState = await r.json();
-    renderAuthBar();
+    if (window.PromoCommercialUI) {
+      const s = await window.PromoCommercialUI.refreshSession();
+      if (s) sessionState = s;
+    } else {
+      const r = await fetch("./api/auth/session", { cache: "no-store" });
+      sessionState = await r.json();
+    }
     renderProjectSelector();
   }
 
@@ -1196,32 +1043,10 @@
     txt.textContent = agyState.online ? "Gemini 导演在线" : "智能编排就绪";
   }
 
-  function renderAuthBar() {
-    const bar = document.getElementById("auth-bar");
-    const u = sessionState.user;
-    const cr = sessionState.credit;
-    if (!u) {
-      bar.innerHTML = `<button class="btn btn-gold" id="btn-open-auth">登录 / 注册送 5 积分</button>`;
-      bar.querySelector("#btn-open-auth").addEventListener("click", () => openAuthModal("pw"));
-      return;
-    }
-    const balTxt = cr?.exempt ? "管理员免计费" : `${formatPoints(cr?.balance_micro)} 积分`;
-    const adminBtn = u.can_admin ? `<button class="btn" id="btn-open-admin" style="border-color:rgba(139,92,246,0.45); color:#ddd6fe;">管理后台</button>` : "";
-    bar.innerHTML = `
-      <button class="btn btn-gold" id="btn-open-credits">🪙 ${balTxt} · 充值</button>
-      ${adminBtn}
-      <button class="btn" id="btn-open-account" title="账号设置">👤 ${escapeHtml(u.username || u.phone || "成员")}</button>
-    `;
-    bar.querySelector("#btn-open-credits").addEventListener("click", openCreditsModal);
-    bar.querySelector("#btn-open-account").addEventListener("click", openAccountModal);
-    const ab = bar.querySelector("#btn-open-admin");
-    if (ab) ab.addEventListener("click", openAdminModal);
-  }
-
   function requireLoginOrToast() {
     if (sessionState.user) return true;
-    toast("请先登录或注册（新用户免费领 5 积分）");
-    openAuthModal("pw");
+    toast("请先登录或注册（新用户免费领 5 积分）", "info");
+    window.PromoCommercialUI?.openAuth("pw", "请先登录后再调用 AI 智能编排或导出高清 MP4。");
     return false;
   }
 
@@ -1998,325 +1823,6 @@
     });
   }
 
-  // ---------------- Modals: Auth / Credits / Admin ----------------
-  function setAuthError(msg) {
-    const el = document.getElementById("auth-err");
-    if (!msg) { el.style.display = "none"; el.textContent = ""; }
-    else { el.style.display = "block"; el.textContent = msg; }
-  }
-
-  function openAuthModal(tab = "pw") {
-    setAuthError("");
-    document.querySelectorAll("#auth-tabs .auth-tab").forEach((b) => b.classList.toggle("active", b.dataset.atab === tab));
-    document.querySelectorAll(".auth-pane").forEach((p) => { p.style.display = p.dataset.apane === tab ? "flex" : "none"; });
-    document.getElementById("modal-auth").classList.add("open");
-  }
-
-  document.querySelectorAll("#auth-tabs .auth-tab").forEach((b) => {
-    b.addEventListener("click", () => openAuthModal(b.dataset.atab));
-  });
-
-  async function requestSmsCode(phone, purpose, btn, key) {
-    setAuthError("");
-    btn.disabled = true;
-    try {
-      const r = await fetch("./api/auth/code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.trim(), purpose }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || "发送失败");
-      smsChallenges[key] = data.challenge;
-      if (data.dev_code) {
-        toast(`本地测试验证码：${data.dev_code}`);
-      } else {
-        toast("验证码已发送至手机，请查收");
-      }
-      let left = Number(data.retry_after || 60);
-      const tmr = setInterval(() => {
-        left -= 1;
-        if (left <= 0) { clearInterval(tmr); btn.disabled = false; btn.textContent = "发送验证码"; }
-        else btn.textContent = `${left}s`;
-      }, 1000);
-    } catch (err) {
-      btn.disabled = false;
-      setAuthError(err.message || "验证码发送失败");
-    }
-  }
-
-  document.getElementById("btn-sms-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("sms-phone").value, "login", e.target, "sms"));
-  document.getElementById("btn-reg-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("reg-phone").value, "register", e.target, "reg"));
-  document.getElementById("btn-rst-send").addEventListener("click", (e) => requestSmsCode(document.getElementById("rst-phone").value, "reset", e.target, "rst"));
-
-  async function onAuthSuccess(msg) {
-    closeModals();
-    await Promise.all([loadSession(), loadProjects(), loadAssets(), loadRenders()]);
-    toast(msg);
-  }
-
-  document.getElementById("btn-do-pw").addEventListener("click", async () => {
-    setAuthError("");
-    const r = await fetch("./api/auth/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        identifier: document.getElementById("pw-ident").value.trim(),
-        password: document.getElementById("pw-pass").value,
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { setAuthError(d.detail || "登录失败"); return; }
-    await onAuthSuccess("欢迎回来");
-  });
-
-  document.getElementById("btn-do-sms").addEventListener("click", async () => {
-    setAuthError("");
-    const r = await fetch("./api/auth/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        phone: document.getElementById("sms-phone").value.trim(),
-        challenge: smsChallenges.sms,
-        code: document.getElementById("sms-code").value.trim(),
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { setAuthError(d.detail || "短信登录失败"); return; }
-    await onAuthSuccess("短信登录成功");
-  });
-
-  document.getElementById("btn-do-reg").addEventListener("click", async () => {
-    setAuthError("");
-    const r = await fetch("./api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: document.getElementById("reg-user").value.trim(),
-        phone: document.getElementById("reg-phone").value.trim(),
-        challenge: smsChallenges.reg,
-        code: document.getElementById("reg-code").value.trim(),
-        password: document.getElementById("reg-pass").value,
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { setAuthError(d.detail || "注册失败"); return; }
-    await onAuthSuccess("注册成功！已赠 5 积分");
-  });
-
-  document.getElementById("btn-do-rst").addEventListener("click", async () => {
-    setAuthError("");
-    const r = await fetch("./api/auth/password/reset", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        phone: document.getElementById("rst-phone").value.trim(),
-        challenge: smsChallenges.rst,
-        code: document.getElementById("rst-code").value.trim(),
-        password: document.getElementById("rst-pass").value,
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { setAuthError(d.detail || "密码重置失败"); return; }
-    await onAuthSuccess("密码已重置并登录");
-  });
-
-  document.getElementById("btn-do-adm").addEventListener("click", async () => {
-    setAuthError("");
-    const r = await fetch("./api/auth/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: document.getElementById("adm-user").value.trim(),
-        password: document.getElementById("adm-pass").value,
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { setAuthError(d.detail || "管理员认证失败"); return; }
-    await onAuthSuccess("管理员已登录");
-  });
-
-  async function openCreditsModal() {
-    if (!requireLoginOrToast()) return;
-    document.getElementById("shop-link").href = sessionState.shop_url || "https://wzyp.cn/shop/261BN7IY";
-    document.getElementById("modal-credits").classList.add("open");
-    await refreshCreditsModal();
-  }
-
-  async function refreshCreditsModal() {
-    const [meRes, redRes] = await Promise.all([fetch("./api/credits/me"), fetch("./api/credits/redemptions")]);
-    const me = await meRes.json();
-    const red = await redRes.json();
-    sessionState.credit = me;
-    renderAuthBar();
-    renderProjectSelector();
-
-    document.getElementById("cr-bal").textContent = me.exempt ? "管理员免扣费" : `${formatPoints(me.balance_micro)} 积分`;
-    document.getElementById("cr-grant").textContent = me.exempt ? "∞" : `${formatPoints(me.granted_micro)} 积分`;
-    document.getElementById("cr-used").textContent = me.exempt ? "0" : `${formatPoints(me.used_micro)} 积分`;
-
-    const tr = me.trial || {};
-    const paidPts = Number(tr.paid_micro || 0) / 1_000_000;
-    const unlPts = Number(tr.unlock_points || 10);
-    const pct = Math.min(100, Math.round((paidPts / unlPts) * 100));
-    document.getElementById("cr-trial-title").textContent = tr.active ? "试用体验版（累计充值 10 分解锁 60FPS）" : "✓ 已解锁全功能（含 60FPS 旗舰导出版）";
-    document.getElementById("cr-trial-num").textContent = `${paidPts.toFixed(1).replace(/\.0$/, "")} / ${unlPts} 积分`;
-    document.getElementById("cr-trial-bar").style.width = `${pct}%`;
-
-    const gList = document.getElementById("cr-grants-list");
-    gList.innerHTML = (red.grants || []).map((g) => `
-      <div style="padding:7px 9px; border-radius:8px; background:var(--card); border:1px solid var(--border); font-size:11px; display:flex; justify-content:space-between; gap:6px;">
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(g.reason)}</span>
-        <strong style="color:${g.amount_micro >= 0 ? "#86efac" : "#fca5a5"};">${g.amount_micro >= 0 ? "+" : ""}${formatPoints(g.amount_micro)}</strong>
-      </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">暂无记录</div>`;
-
-    const uList = document.getElementById("cr-usages-list");
-    uList.innerHTML = (red.usages || []).map((u) => `
-      <div style="padding:7px 9px; border-radius:8px; background:var(--card); border:1px solid var(--border); font-size:11px; display:flex; justify-content:space-between; gap:6px;">
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(u.detail || u.action)}</span>
-        <strong style="color:#93c5fd;">-${formatPoints(u.cost_micro)}</strong>
-      </div>`).join("") || `<div style="color:var(--muted); font-size:11px;">暂无消费记录</div>`;
-  }
-
-  document.getElementById("btn-redeem").addEventListener("click", async () => {
-    const code = document.getElementById("redeem-code").value.trim();
-    if (!code) { toast("请输入 WB- 或 PM- 兑换码"); return; }
-    const r = await fetch("./api/credits/redemptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code }),
-    });
-    const d = await r.json();
-    if (!r.ok) { toast(d.detail || "兑换失败"); return; }
-    document.getElementById("redeem-code").value = "";
-    toast(`🎉 兑换成功！到账 ${formatPoints(d.amount_micro)} 积分`);
-    await refreshCreditsModal();
-  });
-
-  function openAccountModal() {
-    const u = sessionState.user;
-    if (!u) return;
-    document.getElementById("acc-title").textContent = `账号设置 · ${u.username || "管理员"}`;
-    document.getElementById("acc-info").innerHTML = `
-      <div>用户名：<strong>${escapeHtml(u.username || "admin")}</strong></div>
-      <div>手机号：<strong>${escapeHtml(u.phone || "系统管理员")}</strong></div>
-      <div>角色：<strong>${escapeHtml(u.role)}</strong></div>`;
-    document.getElementById("acc-pw-box").style.display = u.role === "admin" ? "none" : "flex";
-    document.getElementById("modal-account").classList.add("open");
-  }
-
-  document.getElementById("btn-chg-pw").addEventListener("click", async () => {
-    const r = await fetch("./api/auth/password/change", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        current_password: document.getElementById("chg-cur-pw").value,
-        new_password: document.getElementById("chg-new-pw").value,
-      }),
-    });
-    const d = await r.json();
-    if (!r.ok) { toast(d.detail || "修改失败"); return; }
-    document.getElementById("chg-cur-pw").value = "";
-    document.getElementById("chg-new-pw").value = "";
-    closeModals();
-    toast("登录密码已修改");
-  });
-
-  document.getElementById("btn-logout").addEventListener("click", async () => {
-    await fetch("./api/auth/logout", { method: "POST" });
-    closeModals();
-    await Promise.all([loadSession(), loadProjects(), loadAssets(), loadRenders()]);
-    toast("已退出登录");
-  });
-
-  async function openAdminModal() {
-    if (!sessionState.user?.can_admin) return;
-    document.getElementById("modal-admin").classList.add("open");
-    if (!ddAdmYuan) {
-      ddAdmYuan = createDropdown(document.getElementById("adm-yuan-dd-mount"), {
-        value: "20",
-        options: [10, 20, 30, 50, 100].map((v) => ({ value: String(v), label: `${v} 元（${v} 积分）` })),
-      });
-    }
-    await refreshAdminConsole();
-  }
-
-  let cachedAdminUsers = [];
-  function renderAdminUsersList() {
-    const q = (document.getElementById("adm-search")?.value || "").trim().toLowerCase();
-    const list = document.getElementById("adm-users-list");
-    const filtered = cachedAdminUsers.filter((u) => !q || String(u.username || "").toLowerCase().includes(q) || String(u.phone || "").includes(q));
-    list.innerHTML = filtered.map((u) => `
-      <div style="padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <div>
-          <strong style="font-size:12px;">${escapeHtml(u.username)}</strong>
-          <span style="font-size:10px; padding:1px 6px; border-radius:999px; margin-left:4px; background:${u.role === "admin" ? "rgba(139,92,246,0.22)" : "rgba(255,255,255,0.08)"}; color:${u.role === "admin" ? "#ddd6fe" : "#94a3b8"};">${u.role === "admin" ? "管理员" : "成员"}</span>
-          <span class="mono" style="font-size:11px; color:var(--muted); margin-left:6px;">${escapeHtml(u.phone)}</span>
-          <div style="font-size:11px; color:#fde68a; margin-top:2px;">${u.credit?.exempt ? "管理员免计费" : `余额：${formatPoints(u.credit?.balance_micro)} 积分`} · ${u.status === "online" ? "在线" : u.status === "disabled" ? "已停用" : "离线"}</div>
-        </div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-          <button class="btn" data-adj="+10" data-ph="${escapeHtml(u.phone)}">+10分</button>
-          <button class="btn" data-adj="+20" data-ph="${escapeHtml(u.phone)}">+20分</button>
-          <button class="btn" data-adj="-5" data-ph="${escapeHtml(u.phone)}">-5分</button>
-          <button class="btn ${u.disabled ? "btn-ok" : "btn-warn"}" data-tog="${u.disabled ? 0 : 1}" data-ph="${escapeHtml(u.phone)}">${u.disabled ? "启用" : "停用"}</button>
-        </div>
-      </div>`).join("") || `<div style="color:var(--muted); font-size:12px;">暂无匹配的成员记录</div>`;
-
-    list.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", async () => {
-      const amt = Number(b.dataset.adj);
-      await fetch(`./api/admin/users/${b.dataset.ph}/credits`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount_yuan: amt, note: `管理员调账 ${amt > 0 ? "+" : ""}${amt} 积分` }),
-      });
-      await refreshAdminConsole();
-      toast(`已调账 ${amt > 0 ? "+" : ""}${amt} 积分`);
-    }));
-    list.querySelectorAll("[data-tog]").forEach((b) => b.addEventListener("click", async () => {
-      await fetch(`./api/admin/users/${b.dataset.ph}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ disabled: b.dataset.tog === "1" }),
-      });
-      await refreshAdminConsole();
-    }));
-  }
-
-  document.getElementById("adm-search")?.addEventListener("input", renderAdminUsersList);
-  document.getElementById("btn-adm-copy-cards")?.addEventListener("click", () => {
-    const val = document.getElementById("adm-issued-out")?.value || "";
-    if (val) navigator.clipboard.writeText(val).then(() => toast("已复制全部 PM- 卡密到剪贴板"));
-  });
-
-  async function refreshAdminConsole() {
-    const [ovRes, uRes] = await Promise.all([fetch("./api/admin/overview"), fetch("./api/admin/users")]);
-    if (!ovRes.ok) return;
-    const ov = await ovRes.json();
-    cachedAdminUsers = await uRes.json();
-    document.getElementById("adm-u-cnt").textContent = `${ov.users.total} / ${ov.users.online}`;
-    document.getElementById("adm-g-cnt").textContent = formatPoints(ov.granted_total_micro);
-    document.getElementById("adm-c-cnt").textContent = String(ov.cards_unused);
-    renderAdminUsersList();
-  }
-
-  document.getElementById("btn-adm-issue").addEventListener("click", async () => {
-    const yuan = Number(ddAdmYuan?.getValue() || 20);
-    const count = Number(document.getElementById("adm-card-cnt").value || 1);
-    const r = await fetch("./api/admin/cards/issue", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ yuan, count }),
-    });
-    const d = await r.json();
-    if (!r.ok) { toast(d.detail || "制卡失败"); return; }
-    const out = document.getElementById("adm-issued-out");
-    out.style.display = "block";
-    out.value = (d.codes || []).join("\n");
-    document.getElementById("btn-adm-copy-cards").style.display = "inline-flex";
-    await refreshAdminConsole();
-    toast(`已生成 ${(d.codes || []).length} 张 ${yuan} 积分 PM- 卡密`);
-  });
-
   // ---------------- Modals: Prompt Vault & Slots ----------------
   function switchPromptTab(tabKey) {
     document.querySelectorAll("#pm-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.pmtab === tabKey));
@@ -2408,7 +1914,23 @@
   }
 
   async function init() {
-    const [stRes] = await Promise.all([fetch("./api/styles"), loadSession(), loadAgyStatus()]);
+    const [stRes, sess] = await Promise.all([
+      fetch("./api/styles"),
+      window.PromoCommercialUI.init({
+        onSessionChange: (s) => {
+          sessionState = s || { user: null, credit: null, configured: false, voucher_configured: false, shop_url: "https://wzyp.cn/shop/261BN7IY" };
+          if (uiInitialized) {
+            renderProjectSelector();
+            loadProjects();
+            loadAssets();
+            loadRenders();
+          }
+        },
+        getAgyStatus: () => agyState,
+      }),
+      loadAgyStatus(),
+    ]);
+    if (sess) sessionState = sess;
     const stData = await stRes.json();
     styles = stData.styles || [];
     contentBlueprints = stData.content_blueprints || [];
@@ -2432,6 +1954,7 @@
     renderTransportPills();
     renderStoryboardEditor();
     await Promise.all([loadAssets(), loadRenders(), runComplianceCheck()]);
+    uiInitialized = true;
 
     playerFrame.addEventListener("load", () => syncPlayer(true));
     setTimeout(() => syncPlayer(true), 250);
@@ -2641,14 +2164,14 @@
         }),
       });
       const data = await res.json();
-      if (res.status === 401) { openAuthModal("pw"); return; }
-      if (res.status === 402) { toast(data.detail || "积分不足，请充值"); openCreditsModal(); return; }
-      if (!res.ok) { toast(data.detail || "编排失败"); return; }
+      if (res.status === 401) { window.PromoCommercialUI.openAuth("pw", "请先登录后再调用 AI 智能编排。"); return; }
+      if (res.status === 402) { toast(data.detail || "积分不足，请充值", "err"); window.PromoCommercialUI.openCenter("recharge", data.detail || "当前余额不足，请购卡或兑换后继续"); return; }
+      if (!res.ok) { toast(data.detail || "编排失败", "err"); return; }
 
       const keptAssets = currentProject.storyboard.assets || {};
       currentProject.storyboard = { ...data.storyboard, assets: keptAssets };
       if (autoStyle && data.recommended_style) currentProject.style_id = data.recommended_style;
-      if (data.credits) { sessionState.credit = data.credits; renderAuthBar(); }
+      if (data.credits) await window.PromoCommercialUI.refreshSession();
       expandedSceneIdx = 0;
       currentFrame = 0;
       renderStylesList();
@@ -2713,9 +2236,9 @@
       }),
     });
     const job = await res.json();
-    if (res.status === 401) { openAuthModal("pw"); return; }
-    if (res.status === 402) { toast(job.detail || "积分不足或需要解锁 60FPS"); openCreditsModal(); return; }
-    if (!res.ok) { toast(job.detail || "提交渲染失败"); return; }
+    if (res.status === 401) { window.PromoCommercialUI.openAuth("pw", "请先登录后再导出云端 MP4。"); return; }
+    if (res.status === 402) { toast(job.detail || "积分不足或需要解锁 60FPS", "err"); window.PromoCommercialUI.openCenter("recharge", job.detail || "积分不足或需要解锁 60FPS 旗舰导出"); return; }
+    if (!res.ok) { toast(job.detail || "提交渲染失败", "err"); return; }
     document.querySelector('.tab-btn[data-tab="renders"]').click();
     await loadRenders();
     toast("已提交云端渲染队列（完成后自动扣费，失败零扣费）");
