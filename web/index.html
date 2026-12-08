@@ -703,7 +703,7 @@
     <aside class="col-right">
       <div class="tabs">
         <button class="tab-btn active" data-tab="fx">特效模块</button>
-        <button class="tab-btn" data-tab="assets">素材绑定</button>
+        <button class="tab-btn" data-tab="assets">素材成片</button>
         <button class="tab-btn" data-tab="storyboard">分镜编排</button>
         <button class="tab-btn" data-tab="renders">成品库 <span id="render-badge"></span></button>
       </div>
@@ -711,24 +711,41 @@
       <!-- TAB 0: MODULAR FX -->
       <div class="panel-body" id="tab-fx"></div>
 
-      <!-- TAB 1: ASSETS -->
+      <!-- TAB 1: ASSETS -> MATERIAL-TO-VIDEO HUB -->
       <div class="panel-body" id="tab-assets" style="display:none;">
-        <div class="dropzone" id="dropzone">
-          <div style="font-weight:700; color:#fff;">+ 上传本地图片 / 截图 / Logo / BGM</div>
-          <div style="font-size:11px; margin-top:4px;">支持 PNG / JPG / WEBP / MP3 / WAV（拖拽或点击）</div>
-          <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.mp3,.wav,.m4a,.ogg" style="display:none;" />
+        <div id="mat-hero-action" style="padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(217,78,42,0.18), rgba(139,92,246,0.18)); border:1px solid rgba(249,115,22,0.42); display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:12.5px; color:#fff;">🎬 多图 / 视频一键成片</strong>
+            <span class="mono" id="mat-sel-count" style="font-size:11px; color:#fde68a;">已选 0 个素材</span>
+          </div>
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.45;">上传你的实拍照片、UI 截图或 MP4/MOV 短视频片段，勾选后让 AI 按素材构图定制专属分镜大片。</div>
+          <button class="btn btn-ai" id="btn-mat-generate" style="justify-content:center; padding:8px;">✨ 按已选素材生成专属大片</button>
         </div>
+
+        <div class="dropzone" id="dropzone">
+          <div style="font-weight:700; color:#fff;">+ 拖拽或点击上传图片 / 视频片段 / BGM</div>
+          <div style="font-size:11px; margin-top:4px;">图片 PNG·JPG·WEBP · 视频 MP4·MOV·WEBM · 音频 MP3·WAV</div>
+          <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.mp4,.mov,.webm,.mp3,.wav,.m4a,.ogg" style="display:none;" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:2px;">
+          <span style="font-size:12px; font-weight:700;">我的素材池（勾选纳入成片）</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-link" id="btn-mat-sel-all">全选</button>
+            <button type="button" class="mini-link" id="btn-mat-sel-none">清空</button>
+          </div>
+        </div>
+        <div id="asset-gallery" style="display:flex; flex-direction:column; gap:8px;"></div>
 
         <div class="field">
           <label>背景配乐（BGM）</label>
           <div id="bgm-dd-mount"></div>
         </div>
 
-        <div style="font-size:12px; font-weight:700; margin-top:4px;">画面槽位绑定（点击选择或恢复默认）</div>
-        <div id="slot-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-        <div style="font-size:12px; font-weight:700; margin-top:6px;">我上传的素材库</div>
-        <div class="asset-grid" id="asset-gallery"></div>
+        <details style="border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:rgba(255,255,255,0.02);">
+          <summary style="cursor:pointer; font-size:11.5px; font-weight:700; color:var(--muted);">高级：按默认演示槽位手动替换</summary>
+          <div id="slot-list" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+        </details>
       </div>
 
       <!-- TAB 2: STORYBOARD -->
@@ -804,32 +821,45 @@
   </div>
 </div>
 
-<!-- MODAL: AI STORYBOARD (GOOGLE GEMINI DEDICATED DIRECTOR) -->
+<!-- MODAL: AI STORYBOARD (MATERIAL-FIRST + GOOGLE GEMINI DIRECTOR) -->
 <div class="modal-bg" id="modal-ai">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal" style="max-width:600px;">
     <div class="modal-head">
-      <span>✨ Google Gemini 智能分镜导演</span>
+      <span>✨ 素材智能成片 · Google Gemini 导演</span>
       <button class="btn" onclick="closeModals()">关闭</button>
     </div>
     <div class="modal-body">
       <div id="ai-agy-banner" style="padding:10px 12px; border-radius:11px; background:rgba(37,99,235,0.12); border:1px solid rgba(96,165,250,0.34); font-size:12px; color:#dbeafe; line-height:1.5;">
-        引擎通道：<strong>Google Gemini 专属导演引擎</strong>。每次成功生成分镜实扣 <strong>0.5 积分</strong>；若通道暂未在线或异常，将自动使用本地智能编排并<strong>零扣费</strong>。
+        引擎通道：<strong>Google Gemini 专属导演引擎</strong>（实扣 0.5 分；通道离线自动切换<strong>零扣费本地智能材质编排</strong>，同样结合你上传的素材生成全新分镜）。
       </div>
-      <div class="field"><label>产品 / 品牌名称</label><input type="text" id="ai-name" value="有剧" /></div>
-      <div class="field"><label>核心卖点与介绍（自动匹配 8 种风格与 14 种分镜布局）</label><textarea id="ai-brief" rows="4" placeholder="例如：软萌可爱手账打卡 App，樱花贴纸，一秒出片；或：全息量子算力工作台，毫秒级多卡并行…"></textarea></div>
+
+      <div class="field">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>参与本次成片的实拍 / 截图 / 视频素材</label>
+          <button type="button" class="mini-link" id="ai-upload-more">+ 上传新素材</button>
+        </div>
+        <div id="ai-mat-strip" style="display:flex; gap:8px; overflow-x:auto; padding:6px 2px;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>产品 / 品牌 / 主题名称</label><input type="text" id="ai-name" value="有剧" /></div>
+        <div class="field"><label>成片叙事模式</label><div id="ai-goal-dd-mount"></div></div>
+      </div>
+
+      <div class="field"><label>核心卖点、故事梗概或画面说明（越具体成片差异化越强）</label><textarea id="ai-brief" rows="3" placeholder="例如：海边复古咖啡馆新品冷萃，强调手工烘焙风味、窗边午后光影与周末打卡氛围…"></textarea></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end;">
         <div class="field">
-          <label>内容结构蓝图</label>
+          <label>参考结构模板（无自定义素材时生效）</label>
           <div id="ai-content-dd-mount"></div>
         </div>
         <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:#cbd5e1; padding:8px 4px; cursor:pointer;">
-          <input type="checkbox" id="ai-autostyle" checked /> 自动切换到最匹配的视觉风格
+          <input type="checkbox" id="ai-autostyle" checked /> 自动匹配最契合的视觉风格
         </label>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModals()">取消</button>
-      <button class="btn btn-ai" id="ai-go">✨ 调用 Gemini 生成（0.5 积分）</button>
+      <button class="btn btn-ai" id="ai-go">✨ 生成专属大片分镜</button>
     </div>
   </div>
 </div>
@@ -925,9 +955,11 @@
   let ddProj = null;
   let ddBgm = null;
   let ddAiBp = null;
+  let ddAiGoal = null;
   let ddFxTrans = null;
   let ddAddScene = null;
   const sceneDropdowns = [];
+  const selectedAssetIds = new Set();
 
   const playerFrame = document.getElementById("player-frame");
   const { createDropdown, escapeHtml } = window.PromoUI;
@@ -1278,8 +1310,66 @@
     resizePlayerShell();
   }
 
+  function getDynamicAssetOptions() {
+    const sb = currentProject?.storyboard || {};
+    const sbAssets = sb.assets || {};
+    const sbMeta = sb.asset_meta || {};
+    const customOpts = [];
+    Object.keys(sbAssets).forEach((k) => {
+      if (k.startsWith("m_")) {
+        const m = sbMeta[k] || {};
+        const tag = m.kind === "video" ? "视频" : (m.orientation === "portrait" ? "竖图" : m.orientation === "square" ? "方图" : "横图");
+        customOpts.push({ value: k, label: `${k} · ${m.caption || "上传素材"} (${tag})` });
+      }
+    });
+    const usedVals = new Set(customOpts.map((o) => o.value));
+    const defaults = ASSET_KEYS.filter((o) => !usedVals.has(o.value));
+    return [...customOpts, ...defaults];
+  }
+
+  function updateMatCounter() {
+    const visualAssets = assets.filter((a) => a.kind === "image" || a.kind === "video");
+    const chosen = visualAssets.filter((a) => selectedAssetIds.has(a.id));
+    const imgs = chosen.filter((a) => a.kind === "image").length;
+    const vids = chosen.filter((a) => a.kind === "video").length;
+    const el = document.getElementById("mat-sel-count");
+    if (el) el.textContent = chosen.length ? `已选 ${imgs} 图 + ${vids} 视频` : "未勾选（将使用默认演示图）";
+  }
+
+  function renderAiMaterialStrip() {
+    const strip = document.getElementById("ai-mat-strip");
+    if (!strip) return;
+    const visualAssets = assets.filter((a) => a.kind === "image" || a.kind === "video");
+    if (!visualAssets.length) {
+      strip.innerHTML = `<div style="font-size:11.5px; color:var(--muted); padding:6px 4px;">暂未上传自定义素材（点击右上「+ 上传新素材」可立即上传图片/MP4，未上传时按文字自动生成）。</div>`;
+      return;
+    }
+    strip.innerHTML = visualAssets.map((a) => {
+      const sel = selectedAssetIds.has(a.id);
+      const thumb = a.poster_url || a.url;
+      const badge = a.kind === "video" ? `▶ ${Number(a.duration || 0).toFixed(1)}s` : (a.orientation === "portrait" ? "竖" : a.orientation === "square" ? "方" : "横");
+      return `
+        <div class="ai-mat-chip" data-aid="${escapeHtml(a.id)}" style="position:relative; width:82px; flex-shrink:0; border-radius:9px; border:1.5px solid ${sel ? "#f97316" : "var(--border)"}; background:var(--card); overflow:hidden; cursor:pointer;">
+          <img src="${thumb}" style="width:100%; height:52px; object-fit:cover; display:block;" />
+          <div style="font-size:10px; padding:3px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:${sel ? "#fff" : "var(--muted)"};">${escapeHtml(a.caption || a.name)}</div>
+          <span style="position:absolute; top:3px; left:3px; font-size:9.5px; padding:1px 5px; border-radius:99px; background:rgba(0,0,0,0.72); color:#e2e8f0;">${badge}</span>
+          <span style="position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:99px; background:${sel ? "#f97316" : "rgba(0,0,0,0.6)"}; color:#fff; font-size:10px; display:flex; align-items:center; justify-content:center;">${sel ? "✓" : ""}</span>
+        </div>`;
+    }).join("");
+    strip.querySelectorAll(".ai-mat-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const aid = chip.dataset.aid;
+        if (selectedAssetIds.has(aid)) selectedAssetIds.delete(aid);
+        else selectedAssetIds.add(aid);
+        renderAiMaterialStrip();
+        renderAssetsUI();
+      });
+    });
+  }
+
   function renderAssetsUI() {
-    const sb = currentProject.storyboard;
+    if (!currentProject) return;
+    const sb = currentProject.storyboard || (currentProject.storyboard = { assets: {} });
     if (!sb.assets) sb.assets = {};
 
     const audioAssets = assets.filter((a) => a.kind === "audio");
@@ -1316,24 +1406,75 @@
     });
 
     const gal = document.getElementById("asset-gallery");
-    const imgAssets = assets.filter((a) => a.kind === "image");
-    if (imgAssets.length === 0) {
-      gal.innerHTML = `<div style="grid-column:span 2; color:var(--muted); font-size:11.5px; padding:10px; text-align:center;">暂无自定义上传，当前正使用内置演示素材。</div>`;
+    const visualAssets = assets.filter((a) => a.kind === "image" || a.kind === "video");
+    updateMatCounter();
+    if (visualAssets.length === 0) {
+      gal.innerHTML = `<div style="color:var(--muted); font-size:11.5px; padding:12px; text-align:center; border:1px dashed var(--border); border-radius:10px;">暂无上传的图片或视频，点击上方虚线框上传即可用于一键成片。</div>`;
       return;
     }
     gal.innerHTML = "";
-    imgAssets.forEach((a) => {
+    visualAssets.forEach((a) => {
+      const sel = selectedAssetIds.has(a.id);
+      const thumb = a.poster_url || a.url;
+      const oriTag = a.kind === "video"
+        ? `▶ ${Number(a.duration || 0).toFixed(1)}s 视频`
+        : (a.orientation === "portrait" ? "竖图" : a.orientation === "square" ? "方图" : "横图");
+      const role = a.role || "auto";
       const item = document.createElement("div");
-      item.className = "asset-item";
+      item.style.cssText = `padding:8px; border-radius:11px; border:1px solid ${sel ? "rgba(249,115,22,0.55)" : "var(--border)"}; background:${sel ? "rgba(249,115,22,0.08)" : "var(--card)"}; display:flex; flex-direction:column; gap:7px;`;
       item.innerHTML = `
-        <img src="${a.url}" />
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-          <span style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.name)}</span>
-          <button class="mini-link" style="color:#fca5a5;">删</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="checkbox" class="mat-chk" ${sel ? "checked" : ""} style="width:auto; flex-shrink:0; accent-color:#f97316; cursor:pointer;" />
+          <img src="${thumb}" style="width:54px; height:38px; object-fit:cover; border-radius:6px; background:#05070e; flex-shrink:0;" />
+          <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:3px;">
+            <input type="text" class="mat-cap" value="${escapeHtml(a.caption || a.name)}" maxlength="40" placeholder="画面主题/说明（将融入分镜文案）" style="padding:3px 6px; font-size:11.5px;" />
+            <div style="display:flex; align-items:center; gap:5px; font-size:10px; color:var(--muted);">
+              <span style="padding:1px 6px; border-radius:99px; background:rgba(255,255,255,0.08); color:#cbd5e1;">${oriTag}</span>
+              ${a.width && a.height ? `<span class="mono">${a.width}×${a.height}</span>` : ""}
+            </div>
+          </div>
+          <button type="button" class="mini-link mat-del" style="color:#fca5a5; flex-shrink:0;">删</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding-left:22px;">
+          <span style="font-size:10.5px; color:var(--muted);">用途角色：</span>
+          <div style="display:flex; gap:4px;">
+            ${[["auto", "通用"], ["hero", "主视觉"], ["logo", "Logo"]].map(([rk, rl]) => `
+              <button type="button" class="scene-pill mat-role" data-role="${rk}" style="padding:2px 7px; font-size:10px; ${role === rk ? "background:#d94e2a; color:#fff; border-color:#d94e2a;" : ""}">${rl}</button>
+            `).join("")}
+          </div>
         </div>`;
-      item.querySelector("button").addEventListener("click", async () => {
+
+      item.querySelector(".mat-chk").addEventListener("change", (e) => {
+        if (e.target.checked) selectedAssetIds.add(a.id);
+        else selectedAssetIds.delete(a.id);
+        renderAssetsUI();
+      });
+      item.querySelector(".mat-cap").addEventListener("change", async (e) => {
+        const val = e.target.value.trim();
+        await fetch(`./api/assets/${a.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ caption: val }),
+        });
+        a.caption = val;
+        toast("已更新素材画面说明");
+      });
+      item.querySelectorAll(".mat-role").forEach((rb) => {
+        rb.addEventListener("click", async () => {
+          const nextRole = rb.dataset.role;
+          await fetch(`./api/assets/${a.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ role: nextRole }),
+          });
+          a.role = nextRole;
+          renderAssetsUI();
+        });
+      });
+      item.querySelector(".mat-del").addEventListener("click", async () => {
         if (!requireLoginOrToast()) return;
         await fetch(`./api/assets/${a.id}`, { method: "DELETE" });
+        selectedAssetIds.delete(a.id);
         await loadAssets();
         toast("素材已删除");
       });
@@ -1392,6 +1533,7 @@
   }
 
   function renderStoryboardEditor() {
+    if (!currentProject) return;
     while (sceneDropdowns.length) sceneDropdowns.pop().destroy();
     if (ddAddScene) { ddAddScene.destroy(); ddAddScene = null; }
 
@@ -1412,6 +1554,7 @@
         </div>`;
     }).join("");
 
+    const dynAssetOpts = getDynamicAssetOptions();
     const ddRequests = [];
     const sceneCardsHtml = scenes.map((sc, idx) => {
       const open = idx === expandedSceneIdx;
@@ -1421,7 +1564,7 @@
         ddRequests.push({
           id: mid,
           value: cur,
-          options: ASSET_KEYS,
+          options: dynAssetOpts,
           onChange(v) { d[field] = v; syncPlayer(true); },
         });
         return `<div id="${mid}"></div>`;
@@ -1547,8 +1690,47 @@
           </div>
           ${slides.map((sl, si) => {
             const sid = `sc-dd-sl-${idx}-${si}`;
-            ddRequests.push({ id: sid, value: sl.asset_key || "ui_welcome", options: ASSET_KEYS, onChange(v) { sl.asset_key = v; syncPlayer(true); } });
+            ddRequests.push({ id: sid, value: sl.asset_key || "ui_welcome", options: dynAssetOpts, onChange(v) { sl.asset_key = v; syncPlayer(true); } });
             return `<div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;"><div id="${sid}"></div><input type="text" class="sc-slide-cap" data-idx="${idx}" data-si="${si}" value="${escapeHtml(sl.caption || "")}" placeholder="说明" /></div>`;
+          }).join("")}`;
+      } else if (sc.type === "media_spotlight") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>顶部角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="eyebrow" value="${escapeHtml(d.eyebrow || "")}" /></div>
+          </div>
+          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>绑定素材</label>${assetMount("asset_key", d.asset_key || "m_0")}</div>
+            <div class="field"><label>标签（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="tags" value="${escapeHtml((d.tags || []).join("，"))}" /></div>
+          </div>`;
+      } else if (sc.type === "media_split_story") {
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>绑定素材</label>${assetMount("asset_key", d.asset_key || "m_0")}</div>
+          </div>
+          <div class="field"><label>正文说明</label><input type="text" class="sc-df" data-idx="${idx}" data-df="body" value="${escapeHtml(d.body || "")}" /></div>
+          <div class="field"><label>核心要点（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="bullets" value="${escapeHtml((d.bullets || []).join("，"))}" /></div>`;
+      } else if (sc.type === "media_collage_grid") {
+        const items = d.items || [];
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>拼贴标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          </div>
+          ${items.map((it, ii) => {
+            const cid = `sc-dd-coll-${idx}-${ii}`;
+            ddRequests.push({ id: cid, value: it.asset_key || "m_0", options: dynAssetOpts, onChange(v) { it.asset_key = v; syncPlayer(true); } });
+            return `<div style="display:grid; grid-template-columns:1fr 1.5fr; gap:6px;"><div id="${cid}"></div><input type="text" class="sc-coll-cap" data-idx="${idx}" data-ii="${ii}" value="${escapeHtml(it.caption || "")}" placeholder="格栏说明" /></div>`;
+          }).join("")}`;
+      } else if (sc.type === "media_filmstrip") {
+        const frames = d.frames || [];
+        ctxFields = `
+          ${frames.map((fr, fi) => {
+            const fid = `sc-dd-film-${idx}-${fi}`;
+            ddRequests.push({ id: fid, value: fr.asset_key || "m_0", options: dynAssetOpts, onChange(v) { fr.asset_key = v; syncPlayer(true); } });
+            return `<div style="display:grid; grid-template-columns:1fr 1.3fr 70px; gap:5px;"><div id="${fid}"></div><input type="text" class="sc-film-head" data-idx="${idx}" data-fi="${fi}" value="${escapeHtml(fr.headline || "")}" placeholder="标题" /><input type="text" class="sc-film-tag" data-idx="${idx}" data-fi="${fi}" value="${escapeHtml(fr.tag || "")}" placeholder="标签" /></div>`;
           }).join("")}`;
       } else if (sc.type === "feature_montage") {
         ctxFields = `
@@ -1766,6 +1948,19 @@
       if (sc.data.slides?.[si]) sc.data.slides[si].caption = inp.value;
       syncPlayer(true); runComplianceCheck();
     }));
+    el.querySelectorAll(".sc-coll-cap").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)], ii = Number(inp.dataset.ii);
+      if (sc.data.items?.[ii]) sc.data.items[ii].caption = inp.value;
+      syncPlayer(true); runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-film-head, .sc-film-tag").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)], fi = Number(inp.dataset.fi);
+      if (sc.data.frames?.[fi]) {
+        if (inp.classList.contains("sc-film-head")) sc.data.frames[fi].headline = inp.value;
+        else sc.data.frames[fi].tag = inp.value;
+      }
+      syncPlayer(true); runComplianceCheck();
+    }));
 
     el.querySelector("#btn-add-scene").addEventListener("click", () => {
       const tVal = ddAddScene.getValue();
@@ -1917,13 +2112,13 @@
     const [stRes, sess] = await Promise.all([
       fetch("./api/styles"),
       window.PromoCommercialUI.init({
-        onSessionChange: (s) => {
+        onSessionChange: async (s) => {
           sessionState = s || { user: null, credit: null, configured: false, voucher_configured: false, shop_url: "https://wzyp.cn/shop/261BN7IY" };
           if (uiInitialized) {
+            await loadProjects();
             renderProjectSelector();
-            loadProjects();
-            loadAssets();
-            loadRenders();
+            await Promise.all([loadAssets(), loadRenders()]);
+            renderStoryboardEditor();
           }
         },
         getAgyStatus: () => agyState,
@@ -1941,6 +2136,16 @@
     defaultStoryboard = stData.default_storyboard || {};
 
     await loadProjects();
+    ddAiGoal = createDropdown(document.getElementById("ai-goal-dd-mount"), {
+      value: "auto",
+      options: [
+        { value: "auto", label: "✨ 自动按素材构图" },
+        { value: "brand_film", label: "🎬 品牌质感大片" },
+        { value: "product_showcase", label: "🛍️ 产品卖点展示" },
+        { value: "social_sizzle", label: "⚡ 社媒高燃快剪" },
+        { value: "software_demo", label: "💻 软件/SaaS 演示" },
+      ],
+    });
     ddAiBp = createDropdown(document.getElementById("ai-content-dd-mount"), {
       value: "auto",
       options: [
@@ -2082,14 +2287,25 @@
 
   async function uploadFiles(files) {
     if (!requireLoginOrToast()) return;
+    let uploadedCnt = 0;
     for (const f of files) {
       const fd = new FormData();
       fd.append("file", f);
       const r = await fetch("./api/assets/upload", { method: "POST", body: fd });
-      if (!r.ok) { toast(`上传失败：${f.name}`); continue; }
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        toast(`上传失败：${f.name}${err.detail ? ` (${err.detail})` : ""}`, "err");
+        continue;
+      }
+      const meta = await r.json();
+      if (meta.kind === "image" || meta.kind === "video") {
+        selectedAssetIds.add(meta.id);
+      }
+      uploadedCnt += 1;
     }
     await loadAssets();
-    toast("素材上传成功，可在槽位中绑定");
+    renderAiMaterialStrip();
+    if (uploadedCnt > 0) toast(`已上传 ${uploadedCnt} 份素材并自动勾选加入创作池`, "ok");
   }
 
   // Save Style Modal
@@ -2140,16 +2356,31 @@
     toast("风格与固化 Prompt 已保存");
   });
 
-  // AI Storyboard Modal
-  document.getElementById("btn-ai-plan").addEventListener("click", () => {
+  // AI Storyboard Modal & Material Center Shortcuts
+  function openAiDirectorModal() {
     loadAgyStatus();
+    renderAiMaterialStrip();
     document.getElementById("modal-ai").classList.add("open");
+  }
+  document.getElementById("btn-ai-plan").addEventListener("click", openAiDirectorModal);
+  document.getElementById("btn-mat-generate").addEventListener("click", openAiDirectorModal);
+  document.getElementById("ai-upload-more").addEventListener("click", () => fi.click());
+  document.getElementById("btn-mat-sel-all").addEventListener("click", () => {
+    assets.filter((a) => a.kind === "image" || a.kind === "video").forEach((a) => selectedAssetIds.add(a.id));
+    renderAssetsUI();
+    renderAiMaterialStrip();
+  });
+  document.getElementById("btn-mat-sel-none").addEventListener("click", () => {
+    selectedAssetIds.clear();
+    renderAssetsUI();
+    renderAiMaterialStrip();
   });
   document.getElementById("ai-go").addEventListener("click", async () => {
     if (!requireLoginOrToast()) return;
     const btn = document.getElementById("ai-go");
+    const chosenAssetIds = Array.from(selectedAssetIds);
     btn.disabled = true;
-    btn.textContent = "正在请求 Google Gemini…";
+    btn.textContent = chosenAssetIds.length ? `正在结合 ${chosenAssetIds.length} 份素材编排…` : "正在智能编排…";
     try {
       const autoStyle = document.getElementById("ai-autostyle").checked;
       const res = await fetch("./api/ai/storyboard", {
@@ -2161,6 +2392,8 @@
           style_id: currentProject.style_id,
           content_type: ddAiBp?.getValue() || "auto",
           auto_style: autoStyle,
+          asset_ids: chosenAssetIds,
+          video_goal: ddAiGoal?.getValue() || "auto",
         }),
       });
       const data = await res.json();
@@ -2168,23 +2401,28 @@
       if (res.status === 402) { toast(data.detail || "积分不足，请充值", "err"); window.PromoCommercialUI.openCenter("recharge", data.detail || "当前余额不足，请购卡或兑换后继续"); return; }
       if (!res.ok) { toast(data.detail || "编排失败", "err"); return; }
 
-      const keptAssets = currentProject.storyboard.assets || {};
-      currentProject.storyboard = { ...data.storyboard, assets: keptAssets };
+      if (chosenAssetIds.length > 0 && data.storyboard?.assets) {
+        currentProject.storyboard = structuredClone(data.storyboard);
+      } else {
+        const keptAssets = currentProject.storyboard.assets || {};
+        currentProject.storyboard = { ...data.storyboard, assets: keptAssets };
+      }
       if (autoStyle && data.recommended_style) currentProject.style_id = data.recommended_style;
       if (data.credits) await window.PromoCommercialUI.refreshSession();
       expandedSceneIdx = 0;
       currentFrame = 0;
       renderStylesList();
       renderFxTab();
+      renderAssetsUI();
       renderTransportPills();
       renderStoryboardEditor();
       syncPlayer(true);
       await runComplianceCheck();
       closeModals();
-      toast(data.note || data.reason || "分镜编排完成");
+      toast(data.note || data.reason || "分镜编排完成", "ok");
     } finally {
       btn.disabled = false;
-      btn.textContent = "✨ 调用 Gemini 生成（0.5 积分）";
+      btn.textContent = "✨ 生成专属大片分镜";
     }
   });
 

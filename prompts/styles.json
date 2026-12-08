@@ -506,6 +506,65 @@
           { "author": "DevForge", "role": "技术负责人", "badge": "强推", "quote": "⌘K 开场配上霓虹激光切幕，技术产品片直接拉满。" }
         ]
       }
+    },
+    {
+      "type": "media_spotlight",
+      "name": "全屏电影运镜",
+      "desc": "图片与视频素材全幅平滑 Ken Burns 推拉/摇移 + 影院渐晕标题排版",
+      "icon": "🎥",
+      "default_data": {
+        "asset_key": "m_0",
+        "eyebrow": "FEATURE // SPOTLIGHT",
+        "title": "质感，一眼可见",
+        "subtitle": "真实照片与视频片段全屏电影运镜直出",
+        "tags": ["真材实料", "平滑运镜", "电影光影"],
+        "ken_burns": "zoom-in",
+        "frame_mode": "editorial"
+      }
+    },
+    {
+      "type": "media_split_story",
+      "name": "画报图文分屏",
+      "desc": "自适应手机框/无框画报/桌面窗展示任意素材 + 侧栏杂志级卖点解读",
+      "icon": "📰",
+      "default_data": {
+        "asset_key": "m_0",
+        "layout": "media-left",
+        "frame_mode": "auto",
+        "eyebrow": "STORY // 01",
+        "title": "细节与格调兼具",
+        "body": "上传任意横屏、竖屏或方形素材，自动匹配最佳框型与光影景深。",
+        "bullets": ["横竖自适应装框", "支持实拍视频嵌入", "模块化标题排版"]
+      }
+    },
+    {
+      "type": "media_collage_grid",
+      "name": "多素材杂志拼贴",
+      "desc": "2~4 张上传素材与视频同步错峰入场，打造高密度杂志感画报墙",
+      "icon": "🖼️",
+      "default_data": {
+        "title": "多维视角 · 精彩集结",
+        "subtitle": "多组实景照片与视频同屏错落叙事",
+        "items": [
+          { "asset_key": "m_0", "caption": "主视觉定调" },
+          { "asset_key": "m_1", "caption": "核心细节特写" },
+          { "asset_key": "m_2", "caption": "真实场景呈现" }
+        ]
+      }
+    },
+    {
+      "type": "media_filmstrip",
+      "name": "节奏画卷快剪",
+      "desc": "3~6 份上传图片与视频踩拍极速切换，打造高燃社交短片快剪序列",
+      "icon": "🎞️",
+      "default_data": {
+        "title": "高能时刻 · 一气呵成",
+        "frames": [
+          { "asset_key": "m_0", "headline": "第一拍 · 惊艳开局", "tag": "BEAT 01" },
+          { "asset_key": "m_1", "headline": "第二拍 · 质感升级", "tag": "BEAT 02" },
+          { "asset_key": "m_2", "headline": "第三拍 · 即刻体验", "tag": "BEAT 03" }
+        ]
+      }
     }
   ],
   "content_blueprints": [

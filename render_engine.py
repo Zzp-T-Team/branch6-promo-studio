@@ -55,7 +55,7 @@ def _render_chunk(
         page.evaluate(f"(cfg) => window.loadProject(cfg)", json.loads(config_json))
 
         for f in range(start_f, end_f):
-            page.evaluate(f"window.renderAt({f}, {fps})")
+            page.evaluate(f"() => window.renderFrameReady ? window.renderFrameReady({f}, {fps}) : window.renderAt({f}, {fps})")
             jpg = page.screenshot(type="jpeg", quality=96)
             proc.stdin.write(jpg)
             progress_cb(1)
@@ -120,7 +120,7 @@ def render_promo_video(
             page.goto(player_url, wait_until="load")
             page.evaluate("() => window.readyPromise")
             page.evaluate("(cfg) => window.loadProject(cfg)", config)
-            page.evaluate(f"window.renderAt({poster_frame}, {fps})")
+            page.evaluate(f"() => window.renderFrameReady ? window.renderFrameReady({poster_frame}, {fps}) : window.renderAt({poster_frame}, {fps})")
             page.screenshot(path=str(out_poster), type="jpeg", quality=92)
             browser.close()
 

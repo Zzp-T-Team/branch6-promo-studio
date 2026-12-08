@@ -188,6 +188,78 @@
       z-index: 0;
     }
 
+    /* Material-First Framing & Adaptive Media Utilities */
+    .media-phone-frame {
+      position: relative;
+      border-radius: 52px;
+      padding: 14px;
+      background: linear-gradient(145deg, #272e3f, #0d121c);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 38px 96px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-phone-notch {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 24px;
+      border-radius: 999px;
+      background: #05070d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 8;
+      pointer-events: none;
+    }
+    .media-phone-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 40px;
+      overflow: hidden;
+      background: #070a12;
+      position: relative;
+    }
+    .media-gallery-frame {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.45);
+      background: #0a0f1a;
+    }
+    .media-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 21px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+    }
+    .media-collage-tile {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      background: #090d18;
+    }
+    .media-tile-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 36px 22px 18px;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.82));
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
+      z-index: 5;
+      pointer-events: none;
+    }
+
     /* Fullscreen Transition Engine Canvas */
     #fx-transition {
       position: absolute;
@@ -594,6 +666,57 @@
       <div id="s14-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.8;">来自一线团队与独立开发者的推荐</div>
     </div>
     <div id="s14-cards" style="position:absolute; inset:320px 64px 140px; display:flex; flex-direction:column; justify-content:center; gap:26px;"></div>
+  </section>
+
+  <!-- ==================== SCENE 15: MEDIA SPOTLIGHT (CINEMATIC KEN BURNS) ==================== -->
+  <section id="scene15" class="scene">
+    <div id="s15-backdrop" style="position:absolute; inset:0; overflow:hidden;"></div>
+    <div id="s15-scrim" style="position:absolute; inset:0; pointer-events:none; z-index:4;"></div>
+    <div id="s15-card-wrap" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:88px 64px 230px; z-index:3; pointer-events:none;">
+      <div id="s15-card" class="media-gallery-frame" style="width:920px; height:580px; display:none;"></div>
+    </div>
+    <div id="s15-copy" style="position:absolute; left:68px; right:68px; bottom:110px; z-index:8; display:flex; flex-direction:column; gap:14px;">
+      <div id="s15-eyebrow" class="mono" style="font-size:21px; font-weight:800; letter-spacing:0.2em;">SPOTLIGHT // 01</div>
+      <div class="matte-clip"><span id="s15-title" style="font-size:82px; font-weight:900; line-height:1.12; letter-spacing:-0.02em;">质感，一眼可见</span></div>
+      <div id="s15-sub" style="font-size:30px; font-weight:600; opacity:0.86; line-height:1.4; max-width:920px;"></div>
+      <div id="s15-tags" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 16: MEDIA SPLIT STORY (ADAPTIVE MEDIA + COPY) ==================== -->
+  <section id="scene16" class="scene">
+    <div id="s16-grid" style="position:absolute; inset:110px 64px 110px; display:grid; grid-template-columns:1fr; gap:36px; align-items:center; justify-items:center;">
+      <div id="s16-media-col" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;"></div>
+      <div id="s16-copy-col" style="display:flex; flex-direction:column; justify-content:center; gap:18px; width:100%;">
+        <div id="s16-eyebrow" class="mono" style="font-size:20px; font-weight:800; letter-spacing:0.2em;">STORY // 02</div>
+        <div class="matte-clip"><span id="s16-title" style="font-size:66px; font-weight:900; line-height:1.14; letter-spacing:-0.02em;">细节与格调兼具</span></div>
+        <div id="s16-body" style="font-size:28px; font-weight:500; line-height:1.45; opacity:0.84;"></div>
+        <div id="s16-bullets" style="display:flex; flex-direction:column; gap:12px; margin-top:6px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 17: MEDIA COLLAGE GRID (2-4 ITEMS) ==================== -->
+  <section id="scene17" class="scene">
+    <div id="s17-header" style="position:absolute; top:128px; left:64px; right:64px; text-align:center; z-index:12;">
+      <div class="matte-clip"><span id="s17-title" class="grad-text" style="font-size:74px; font-weight:900; line-height:1.14;">多维视角 · 精彩集结</span></div>
+      <div id="s17-sub" style="margin-top:10px; font-size:26px; font-weight:600; opacity:0.8;"></div>
+    </div>
+    <div id="s17-grid" style="position:absolute; inset:290px 64px 120px; display:grid; gap:20px; z-index:10;"></div>
+  </section>
+
+  <!-- ==================== SCENE 18: MEDIA FILMSTRIP (RAPID BEAT REEL) ==================== -->
+  <section id="scene18" class="scene">
+    <div id="s18-stage" style="position:absolute; inset:0; overflow:hidden;"></div>
+    <div id="s18-scrim" style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.78) 100%); pointer-events:none; z-index:5;"></div>
+    <div style="position:absolute; top:112px; left:64px; right:64px; display:flex; align-items:center; justify-content:space-between; z-index:10;">
+      <span id="s18-tag" class="mono" style="padding:8px 20px; border-radius:999px; font-size:20px; font-weight:900; color:#fff;">BEAT 01</span>
+      <span id="s18-progress" class="mono" style="padding:8px 18px; border-radius:999px; background:rgba(0,0,0,0.52); border:1px solid rgba(255,255,255,0.22); color:#fff; font-size:19px; font-weight:800;">01 / 04</span>
+    </div>
+    <div style="position:absolute; left:64px; right:64px; bottom:112px; z-index:10; text-align:center;">
+      <div id="s18-strip-dots" style="display:flex; gap:10px; justify-content:center; margin-bottom:24px;"></div>
+      <div class="matte-clip"><span id="s18-headline" style="font-size:84px; font-weight:900; color:#fff; text-shadow:0 10px 36px rgba(0,0,0,0.55); line-height:1.15;">高能时刻</span></div>
+    </div>
   </section>
 
   <!-- ==================== GLOBAL CURSOR LAYER ==================== -->
