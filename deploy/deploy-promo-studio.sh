@@ -17,7 +17,7 @@ ssh "$HOST" "set -e
   if [ ! -x $APP/.venv/bin/python ]; then
     /usr/local/bin/uv venv $APP/.venv --python 3.12 -q
   fi
-  /usr/local/bin/uv pip install --python $APP/.venv/bin/python -q fastapi uvicorn python-multipart playwright pillow numpy scipy httpx
+  /usr/local/bin/uv pip install --python $APP/.venv/bin/python -q fastapi uvicorn python-multipart playwright pillow numpy scipy httpx argon2-cffi python-dotenv alibabacloud-dypnsapi20170525 edge-tts
   $APP/.venv/bin/playwright install chromium
 "
 

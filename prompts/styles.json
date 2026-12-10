@@ -1,5 +1,5 @@
 {
-  "version": "4.0",
+  "version": "7.0.0",
   "styles": [
     {
       "id": "apple-keynote",
@@ -214,7 +214,7 @@
       "transition_label": "🫧 泡泡糖果",
       "bpm": 124,
       "duration_sec": 25.8,
-      "audio_profile": "aurora_arp",
+      "audio_profile": "candy_pop",
       "tokens": {
         "bg_dark": "#2e1042",
         "bg_light": "#fff6fa",
@@ -248,7 +248,7 @@
       "transition_label": "⚡ RGB 故障",
       "bpm": 134,
       "duration_sec": 25.07,
-      "audio_profile": "obsidian_pulse",
+      "audio_profile": "cyber_arp",
       "tokens": {
         "bg_dark": "#030816",
         "bg_light": "#071226",
@@ -275,37 +275,201 @@
     }
   ],
   "particle_presets": [
-    { "id": "auto", "name": "跟随风格默认", "category": "默认", "icon": "🎯", "desc": "自动启用当前视觉风格匹配的预设粒子氛围" },
-    { "id": "none", "name": "纯净无粒子", "category": "极简", "icon": "◽", "desc": "极致留白不叠加粒子，适合苹果/瑞士极简风格" },
-    { "id": "kawaii-sparkle", "name": "糖果星芒 & 小爱心", "category": "可爱", "icon": "✨", "desc": "闪烁四角星与软萌悬浮粉紫爱心，元气感十足" },
-    { "id": "sakura-petals", "name": "浪漫飘落樱花瓣", "category": "可爱", "icon": "🌸", "desc": "柔粉樱花瓣伴随轻风曲线旋转飘落，治愈唯美" },
-    { "id": "cyber-matrix", "name": "赛博数字流光", "category": "科技", "icon": "💠", "desc": "高速穿梭的青紫等宽数字流柱与微粒脉冲" },
-    { "id": "nebula-constellation", "name": "星云连线粒子网", "category": "科技", "icon": "🕸️", "desc": "动态悬浮量子节点与实时几何连线网络" },
-    { "id": "gold-bokeh", "name": "电影黄金焦外光斑", "category": "电影", "icon": "🟡", "desc": "温暖香槟金色散景光斑与影院浮尘粒子" },
-    { "id": "confetti-pop", "name": "派对五彩几何彩屑", "category": "高能", "icon": "🎉", "desc": "电蓝/亮黄/珊瑚粉旋转跳动纸屑，炸裂社交氛围" },
-    { "id": "prism-orbs", "name": "棱镜虹彩光球", "category": "极光", "icon": "🫧", "desc": "多色半透明立体虹彩光球缓慢升腾" }
+    {
+      "id": "auto",
+      "name": "跟随风格默认",
+      "category": "默认",
+      "icon": "🎯",
+      "desc": "自动启用当前视觉风格匹配的预设粒子氛围"
+    },
+    {
+      "id": "none",
+      "name": "纯净无粒子",
+      "category": "极简",
+      "icon": "◽",
+      "desc": "极致留白不叠加粒子，适合苹果/瑞士极简风格"
+    },
+    {
+      "id": "kawaii-sparkle",
+      "name": "糖果星芒 & 小爱心",
+      "category": "可爱",
+      "icon": "✨",
+      "desc": "闪烁四角星与软萌悬浮粉紫爱心，元气感十足"
+    },
+    {
+      "id": "sakura-petals",
+      "name": "浪漫飘落樱花瓣",
+      "category": "可爱",
+      "icon": "🌸",
+      "desc": "柔粉樱花瓣伴随轻风曲线旋转飘落，治愈唯美"
+    },
+    {
+      "id": "cyber-matrix",
+      "name": "赛博数字流光",
+      "category": "科技",
+      "icon": "💠",
+      "desc": "高速穿梭的青紫等宽数字流柱与微粒脉冲"
+    },
+    {
+      "id": "nebula-constellation",
+      "name": "星云连线粒子网",
+      "category": "科技",
+      "icon": "🕸️",
+      "desc": "动态悬浮量子节点与实时几何连线网络"
+    },
+    {
+      "id": "gold-bokeh",
+      "name": "电影黄金焦外光斑",
+      "category": "电影",
+      "icon": "🟡",
+      "desc": "温暖香槟金色散景光斑与影院浮尘粒子"
+    },
+    {
+      "id": "confetti-pop",
+      "name": "派对五彩几何彩屑",
+      "category": "高能",
+      "icon": "🎉",
+      "desc": "电蓝/亮黄/珊瑚粉旋转跳动纸屑，炸裂社交氛围"
+    },
+    {
+      "id": "prism-orbs",
+      "name": "棱镜虹彩光球",
+      "category": "极光",
+      "icon": "🫧",
+      "desc": "多色半透明立体虹彩光球缓慢升腾"
+    }
   ],
   "transition_presets": [
-    { "id": "auto", "name": "跟随风格默认", "category": "默认", "icon": "🎯", "desc": "使用当前风格的原生招牌转场" },
-    { "id": "apple-sculpt", "name": "苹果雕塑虹膜 & 扩卡", "category": "极简", "icon": "✦", "desc": "黑白圆环扩瞳与雕塑圆角卡极速切幕" },
-    { "id": "linear-laser", "name": "Linear 霓虹激光扫描", "category": "科技", "icon": "⚡", "desc": "电光蓝激光射线伴随深空幕帘扫屏切换" },
-    { "id": "swiss-shutter", "name": "瑞士 5 栏机械百叶", "category": "平面", "icon": "▦", "desc": "朱红/炭黑/暖白错峰砸落的建筑感百叶窗" },
-    { "id": "aurora-liquid", "name": "液态丝绸极光浪潮", "category": "极光", "icon": "〰", "desc": "三色流动极光丝绸斜向涌过全屏" },
-    { "id": "cinema-anamorphic", "name": "变形镜头琥珀光斑", "category": "电影", "icon": "◈", "desc": "影院压黑配超宽横向暖金镜头光斑" },
-    { "id": "jitter-slash", "name": "24° 四色多巴胺斜切", "category": "高能", "icon": "⟋", "desc": "撞色粗黑边几何斜带高速划屏" },
-    { "id": "pixel-dissolve", "name": "方块像素矩阵溶解", "category": "科技", "icon": "🟦", "desc": "赛博方块阵列依次点亮密封再逐格掀开" },
-    { "id": "kawaii-bubble", "name": "糖果泡泡涌升遮罩", "category": "可爱", "icon": "🫧", "desc": "奶油粉紫薄荷大泡泡弹性翻涌切换" },
-    { "id": "glitch-rgb", "name": "RGB 赛博故障切片", "category": "科技", "icon": "📡", "desc": "电青与洋红错位信号扫描条纹切屏" },
-    { "id": "prism-fold", "name": "双开门棱镜折叠", "category": "高级", "icon": "◫", "desc": "对称高光金属双扉快速合拢又向两侧推开" },
-    { "id": "starburst-iris", "name": "十六芒星光辐射开合", "category": "高能", "icon": "✴️", "desc": "绚丽星芒形状从中心爆炸张开穿透转场" }
+    {
+      "id": "auto",
+      "name": "跟随风格默认",
+      "category": "默认",
+      "icon": "🎯",
+      "desc": "使用当前风格的原生招牌转场"
+    },
+    {
+      "id": "optical-glass",
+      "name": "苹果光学毛玻璃流光",
+      "category": "旗舰",
+      "icon": "✨",
+      "desc": "柔和景深雾化配双层高光折射流光带斜向扫屏，丝滑不割裂"
+    },
+    {
+      "id": "zoom-morph",
+      "name": "空间景深缩放穿透",
+      "category": "旗舰",
+      "icon": "🔭",
+      "desc": "同心光学光圈推镜穿透，配合跨镜头缩放接力塑造一镜到底感"
+    },
+    {
+      "id": "apple-sculpt",
+      "name": "苹果雕塑虹膜 & 扩卡",
+      "category": "极简",
+      "icon": "✦",
+      "desc": "黑白圆环扩瞳与雕塑圆角卡极速切幕"
+    },
+    {
+      "id": "linear-laser",
+      "name": "Linear 霓虹激光扫描",
+      "category": "科技",
+      "icon": "⚡",
+      "desc": "电光蓝激光射线伴随深空幕帘扫屏切换"
+    },
+    {
+      "id": "swiss-shutter",
+      "name": "瑞士 5 栏机械百叶",
+      "category": "平面",
+      "icon": "▦",
+      "desc": "朱红/炭黑/暖白错峰砸落的建筑感百叶窗"
+    },
+    {
+      "id": "aurora-liquid",
+      "name": "液态丝绸极光浪潮",
+      "category": "极光",
+      "icon": "〰",
+      "desc": "三色流动极光丝绸斜向涌过全屏"
+    },
+    {
+      "id": "cinema-anamorphic",
+      "name": "变形镜头琥珀光斑",
+      "category": "电影",
+      "icon": "◈",
+      "desc": "影院压黑配超宽横向暖金镜头光斑"
+    },
+    {
+      "id": "jitter-slash",
+      "name": "24° 四色多巴胺斜切",
+      "category": "高能",
+      "icon": "⟋",
+      "desc": "撞色粗黑边几何斜带高速划屏"
+    },
+    {
+      "id": "pixel-dissolve",
+      "name": "方块像素矩阵溶解",
+      "category": "科技",
+      "icon": "🟦",
+      "desc": "赛博方块阵列依次点亮密封再逐格掀开"
+    },
+    {
+      "id": "kawaii-bubble",
+      "name": "糖果泡泡涌升遮罩",
+      "category": "可爱",
+      "icon": "🫧",
+      "desc": "奶油粉紫薄荷大泡泡弹性翻涌切换"
+    },
+    {
+      "id": "glitch-rgb",
+      "name": "RGB 赛博故障切片",
+      "category": "科技",
+      "icon": "📡",
+      "desc": "电青与洋红错位信号扫描条纹切屏"
+    },
+    {
+      "id": "prism-fold",
+      "name": "双开门棱镜折叠",
+      "category": "高级",
+      "icon": "◫",
+      "desc": "对称高光金属双扉快速合拢又向两侧推开"
+    },
+    {
+      "id": "starburst-iris",
+      "name": "十六芒星光辐射开合",
+      "category": "高能",
+      "icon": "✴️",
+      "desc": "绚丽星芒形状从中心爆炸张开穿透转场"
+    }
   ],
   "entrance_fx_presets": [
-    { "id": "auto", "name": "跟随风格默认物理", "desc": "按当前风格匹配对应的运动物理" },
-    { "id": "spring-pop", "name": "旗舰阻尼弹簧", "desc": "Crisp 过冲回弹物理" },
-    { "id": "kawaii-bounce", "name": "软萌果冻摇摆", "desc": "带 Q 弹微摇摆与果冻缩放感" },
-    { "id": "cyber-glitch", "name": "科技微颤解码", "desc": "开场瞬间轻微电波水平微震锁定" },
-    { "id": "cinematic-drift", "name": "电影稳重慢推", "desc": "零抖动极缓推进呼吸感" },
-    { "id": "swiss-snap", "name": "瑞士机械硬切", "desc": "利落阶跃入画，绝不拖泥带水" }
+    {
+      "id": "auto",
+      "name": "跟随风格默认物理",
+      "desc": "按当前风格匹配对应的运动物理"
+    },
+    {
+      "id": "spring-pop",
+      "name": "旗舰阻尼弹簧",
+      "desc": "Crisp 过冲回弹物理"
+    },
+    {
+      "id": "kawaii-bounce",
+      "name": "软萌果冻摇摆",
+      "desc": "带 Q 弹微摇摆与果冻缩放感"
+    },
+    {
+      "id": "cyber-glitch",
+      "name": "科技微颤解码",
+      "desc": "开场瞬间轻微电波水平微震锁定"
+    },
+    {
+      "id": "cinematic-drift",
+      "name": "电影稳重慢推",
+      "desc": "零抖动极缓推进呼吸感"
+    },
+    {
+      "id": "swiss-snap",
+      "name": "瑞士机械硬切",
+      "desc": "利落阶跃入画，绝不拖泥带水"
+    }
   ],
   "scene_archetypes": [
     {
@@ -314,7 +478,12 @@
       "desc": "频闪 / ⌘K 指令板 / 瑞士分屏 / 液态胶囊 / 宽银幕序言 / 波普卡堆 + 破题金句",
       "icon": "⚡",
       "default_data": {
-        "words": ["快", "准", "稳", "强"],
+        "words": [
+          "快",
+          "准",
+          "稳",
+          "强"
+        ],
         "punchline": "一步到位。",
         "badge_text": "PRO WORKBENCH"
       }
@@ -369,7 +538,14 @@
         "count_badge": "7",
         "title": "项核心拆解",
         "subtitle": "结构直出",
-        "items": ["故事大纲", "核心卖点", "关键钩子", "人物关系", "事件节点", "节奏曲线"],
+        "items": [
+          "故事大纲",
+          "核心卖点",
+          "关键钩子",
+          "人物关系",
+          "事件节点",
+          "节奏曲线"
+        ],
         "exit_text": "直通专业交付 →",
         "caption": "真实工作台 · 一眼看透全局结构",
         "asset_key": "ui_breakdown"
@@ -385,10 +561,18 @@
         "subtitle": "工作流前后对比",
         "before_label": "传统模式 · BEFORE",
         "before_title": "通宵扒片 · 人工手写",
-        "before_points": ["3 小时仅拆 1 集", "台词翻译生硬违和", "多版反复改稿内耗"],
+        "before_points": [
+          "3 小时仅拆 1 集",
+          "台词翻译生硬违和",
+          "多版反复改稿内耗"
+        ],
         "after_label": "全新引擎 · AFTER",
         "after_title": "并行拆解 · 一步成稿",
-        "after_points": ["12 集并发秒级直出", "地道母语级本地重构", "三版融合自动定稿 ✓"]
+        "after_points": [
+          "12 集并发秒级直出",
+          "地道母语级本地重构",
+          "三版融合自动定稿 ✓"
+        ]
       }
     },
     {
@@ -398,7 +582,11 @@
       "icon": "❝",
       "default_data": {
         "eyebrow": "MANIFESTO // 创作主张",
-        "lines": ["真正打动观众的", "不是堆砌辞藻", "而是分秒精准的戏剧张力"],
+        "lines": [
+          "真正打动观众的",
+          "不是堆砌辞藻",
+          "而是分秒精准的戏剧张力"
+        ],
         "highlight_line": "分秒精准",
         "attribution": "—— 为下一代内容创作者而造"
       }
@@ -412,9 +600,21 @@
         "title": "实测效率跃迁",
         "subtitle": "全链路性能基准",
         "metrics": [
-          { "value": "12×", "label": "并行处理加速", "pct": 92 },
-          { "value": "98%", "label": "结构保留完整度", "pct": 98 },
-          { "value": "3s", "label": "平均响应延时", "pct": 85 }
+          {
+            "value": "12×",
+            "label": "并行处理加速",
+            "pct": 92
+          },
+          {
+            "value": "98%",
+            "label": "结构保留完整度",
+            "pct": 98
+          },
+          {
+            "value": "3s",
+            "label": "平均响应延时",
+            "pct": 85
+          }
         ]
       }
     },
@@ -427,12 +627,22 @@
         "contrast_title": "本土化重构",
         "contrast_sub": "地道出海，拒绝机翻",
         "contrast_pairs": [
-          { "from": "豪门退婚", "to": "Prenup Fallout" },
-          { "from": "隐姓继承人", "to": "Undercover Heir" }
+          {
+            "from": "豪门退婚",
+            "to": "Prenup Fallout"
+          },
+          {
+            "from": "隐姓继承人",
+            "to": "Undercover Heir"
+          }
         ],
         "fusion_title": "三版抽卡 · 合一成稿",
         "fusion_sub": "锁定精华脉络 · 自动融合出稿",
-        "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"],
+        "fusion_cards": [
+          "高能复仇",
+          "双强拉扯",
+          "悬疑迷局"
+        ],
         "fusion_result": "爆款仿写正文"
       }
     },
@@ -445,10 +655,22 @@
         "title": "核心场景全景预览",
         "subtitle": "每一屏皆为旗舰设计细节",
         "slides": [
-          { "asset_key": "ui_welcome", "caption": "AI 导演协同首页" },
-          { "asset_key": "ui_breakdown", "caption": "七维剧本结构拆解" },
-          { "asset_key": "ui_docs", "caption": "高精度分场编辑器" },
-          { "asset_key": "ui_room", "caption": "团队实时共创空间" }
+          {
+            "asset_key": "ui_welcome",
+            "caption": "AI 导演协同首页"
+          },
+          {
+            "asset_key": "ui_breakdown",
+            "caption": "七维剧本结构拆解"
+          },
+          {
+            "asset_key": "ui_docs",
+            "caption": "高精度分场编辑器"
+          },
+          {
+            "asset_key": "ui_room",
+            "caption": "团队实时共创空间"
+          }
         ]
       }
     },
@@ -458,7 +680,11 @@
       "desc": "黑白/彩高燃 3 连切展示多界面与核心金句卡片",
       "icon": "🎬",
       "default_data": {
-        "beats": ["全链路工作台", "AI 润色", "团队共创"],
+        "beats": [
+          "全链路工作台",
+          "AI 润色",
+          "团队共创"
+        ],
         "ai_line": "台词张力，瞬间拉满",
         "room_pill": "实时协作 · 全团队同步",
         "asset_start": "ui_start",
@@ -473,7 +699,9 @@
       "default_data": {
         "brand_name": "有剧",
         "brand_subtitle": "AI 短剧创作台",
-        "tagline": "好剧本，更进一步。"
+        "tagline": "好剧本，更进一步。",
+        "cta_text": "",
+        "website_url": ""
       }
     },
     {
@@ -485,10 +713,26 @@
         "title": "四步轻松出大片",
         "subtitle": "零剪辑基础也能分钟级成片",
         "steps": [
-          { "tag": "STEP 01", "title": "拖入产品截图", "desc": "任意界面与图片自动 3D 立体装框" },
-          { "tag": "STEP 02", "title": "选风格定蓝图", "desc": "Google Gemini 按内容智能重写分镜" },
-          { "tag": "STEP 03", "title": "叠加炫酷粒子", "desc": "星芒/樱花/赛博节点/11种转场随心搭" },
-          { "tag": "STEP 04", "title": "60FPS 高清导出", "desc": "自带节奏配乐一键渲染 MP4 交付" }
+          {
+            "tag": "STEP 01",
+            "title": "拖入产品截图",
+            "desc": "任意界面与图片自动 3D 立体装框"
+          },
+          {
+            "tag": "STEP 02",
+            "title": "选风格定蓝图",
+            "desc": "Google Gemini 按内容智能重写分镜"
+          },
+          {
+            "tag": "STEP 03",
+            "title": "叠加炫酷粒子",
+            "desc": "星芒/樱花/赛博节点/11种转场随心搭"
+          },
+          {
+            "tag": "STEP 04",
+            "title": "60FPS 高清导出",
+            "desc": "自带节奏配乐一键渲染 MP4 交付"
+          }
         ]
       }
     },
@@ -501,9 +745,24 @@
         "title": "创作者真实口碑",
         "subtitle": "用完再也回不去的手工剪辑",
         "cards": [
-          { "author": "Lin Studio", "role": "独立产品设计师", "badge": "好评 +99", "quote": "拖入截图瞬间就有苹果发布会质感，客户当场拍板！" },
-          { "author": "Momo 剧社", "role": "短剧制片人", "badge": "效率 ×10", "quote": "同一套素材切换可爱糖果与赛博风，几分钟做出 4 版投放。" },
-          { "author": "DevForge", "role": "技术负责人", "badge": "强推", "quote": "⌘K 开场配上霓虹激光切幕，技术产品片直接拉满。" }
+          {
+            "author": "Lin Studio",
+            "role": "独立产品设计师",
+            "badge": "好评 +99",
+            "quote": "拖入截图瞬间就有苹果发布会质感，客户当场拍板！"
+          },
+          {
+            "author": "Momo 剧社",
+            "role": "短剧制片人",
+            "badge": "效率 ×10",
+            "quote": "同一套素材切换可爱糖果与赛博风，几分钟做出 4 版投放。"
+          },
+          {
+            "author": "DevForge",
+            "role": "技术负责人",
+            "badge": "强推",
+            "quote": "⌘K 开场配上霓虹激光切幕，技术产品片直接拉满。"
+          }
         ]
       }
     },
@@ -517,7 +776,11 @@
         "eyebrow": "FEATURE // SPOTLIGHT",
         "title": "质感，一眼可见",
         "subtitle": "真实照片与视频片段全屏电影运镜直出",
-        "tags": ["真材实料", "平滑运镜", "电影光影"],
+        "tags": [
+          "真材实料",
+          "平滑运镜",
+          "电影光影"
+        ],
         "ken_burns": "zoom-in",
         "frame_mode": "editorial"
       }
@@ -534,7 +797,11 @@
         "eyebrow": "STORY // 01",
         "title": "细节与格调兼具",
         "body": "上传任意横屏、竖屏或方形素材，自动匹配最佳框型与光影景深。",
-        "bullets": ["横竖自适应装框", "支持实拍视频嵌入", "模块化标题排版"]
+        "bullets": [
+          "横竖自适应装框",
+          "支持实拍视频嵌入",
+          "模块化标题排版"
+        ]
       }
     },
     {
@@ -546,9 +813,18 @@
         "title": "多维视角 · 精彩集结",
         "subtitle": "多组实景照片与视频同屏错落叙事",
         "items": [
-          { "asset_key": "m_0", "caption": "主视觉定调" },
-          { "asset_key": "m_1", "caption": "核心细节特写" },
-          { "asset_key": "m_2", "caption": "真实场景呈现" }
+          {
+            "asset_key": "m_0",
+            "caption": "主视觉定调"
+          },
+          {
+            "asset_key": "m_1",
+            "caption": "核心细节特写"
+          },
+          {
+            "asset_key": "m_2",
+            "caption": "真实场景呈现"
+          }
         ]
       }
     },
@@ -560,14 +836,218 @@
       "default_data": {
         "title": "高能时刻 · 一气呵成",
         "frames": [
-          { "asset_key": "m_0", "headline": "第一拍 · 惊艳开局", "tag": "BEAT 01" },
-          { "asset_key": "m_1", "headline": "第二拍 · 质感升级", "tag": "BEAT 02" },
-          { "asset_key": "m_2", "headline": "第三拍 · 即刻体验", "tag": "BEAT 03" }
+          {
+            "asset_key": "m_0",
+            "headline": "第一拍 · 惊艳开局",
+            "tag": "BEAT 01"
+          },
+          {
+            "asset_key": "m_1",
+            "headline": "第二拍 · 质感升级",
+            "tag": "BEAT 02"
+          },
+          {
+            "asset_key": "m_2",
+            "headline": "第三拍 · 即刻体验",
+            "tag": "BEAT 03"
+          }
         ]
+      }
+    },
+    {
+      "type": "browser_url_launch",
+      "name": "地址栏输入破题",
+      "desc": "毛玻璃 Spotlight 地址栏逐字敲入网址或指令，回车高光一闪无缝展开为 3D 网页首屏",
+      "icon": "🌐",
+      "default_data": {
+        "url_text": "promo.youju.studio",
+        "title": "新一代智能创作官网",
+        "subtitle": "打开浏览器 · 零门槛即刻投入专业创作",
+        "asset_key": "ui_welcome",
+        "camera_angle": "auto"
+      }
+    },
+    {
+      "type": "interactive_focus_zoom",
+      "name": "微距光标交互特写",
+      "desc": "Screen Studio 级 3D 局部微距推镜 + 聚光灯背景压暗 + 贝塞尔弧线光标点击波纹（支持点图拾取焦点）",
+      "icon": "🖱️",
+      "default_data": {
+        "eyebrow": "INTERACTIVE // SPOTLIGHT",
+        "title": "核心交互 · 一键直达",
+        "callout_pill": "✦ 毫秒级响应 · 所见即所得",
+        "asset_key": "ui_docs",
+        "focus_preset": "auto",
+        "zoom_scale": 1.85,
+        "show_cursor": true,
+        "camera_angle": "auto"
+      }
+    },
+    {
+      "type": "theme_flip_compare",
+      "name": "昼夜双态流光对比",
+      "desc": "3D 浏览器内发光激光分割线丝滑扫过，展示 Light / Dark 双主题或改版前后蜕变",
+      "icon": "🌗",
+      "default_data": {
+        "title": "全天候美学 · 双态丝滑切换",
+        "subtitle": "像素级色彩与对比度调校 · 昼夜皆出众",
+        "asset_left": "ui_start",
+        "asset_right": "ui_welcome",
+        "label_left": "LIGHT MODE",
+        "label_right": "DARK MODE",
+        "camera_angle": "auto"
+      }
+    },
+    {
+      "type": "webpage_scroll_tour",
+      "name": "长网页纵向丝滑漫游",
+      "desc": "在 3D 透视毛玻璃浏览器中沿弹簧曲线丝滑向下滚动，全景呈现长网页排版与章节亮点",
+      "icon": "📜",
+      "default_data": {
+        "eyebrow": "FULLPAGE // EXPERIENCE",
+        "title": "沉浸式长页排版 · 一气呵成",
+        "subtitle": "从首屏主张到功能细节，每一屏都经得起审视",
+        "asset_key": "ui_breakdown",
+        "url_bar": "promo.youju.studio/features",
+        "chapters": [
+          "首屏视觉主张",
+          "模块化核心特性",
+          "一键高效交付"
+        ],
+        "camera_angle": "tilt-left"
+      }
+    },
+    {
+      "type": "device_duo_showcase",
+      "name": "桌面+手机跨端双机秀",
+      "desc": "苹果发布会同款：macOS 毛玻璃浏览器主屏与 iPhone 灵动岛竖屏手机双机位 3D 悬浮视差同台",
+      "icon": "📱",
+      "default_data": {
+        "badge": "CROSS-PLATFORM // SYNC",
+        "title": "桌面与移动 · 全端无缝自适应",
+        "subtitle": "无论宽屏工作台还是掌上移动视图，同样丝滑出众",
+        "desktop_key": "ui_welcome",
+        "mobile_key": "ui_docs",
+        "url_bar": "promo.youju.studio",
+        "camera_angle": "auto"
       }
     }
   ],
   "content_blueprints": [
+    {
+      "id": "web_product_promo",
+      "name": "🌐 官网 / 网页旗舰宣传片",
+      "recommended_style": "apple-keynote",
+      "tagline": "地址栏敲入破题 → 桌面+手机跨端同台 → 微距光标点击 → 昼夜双态扫屏 → 长网页漫游 → 官网落版",
+      "storyboard": {
+        "blueprint_id": "web_product_promo",
+        "brand_name": "有剧工坊",
+        "brand_subtitle": "新一代模块化网页大片引擎",
+        "tagline": "粘贴链接，即刻生成发布会级宣传片。",
+        "scenes": [
+          {
+            "id": "sc-1",
+            "title": "01 地址栏输入亮相",
+            "type": "browser_url_launch",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "optical-glass",
+            "data": {
+              "url_text": "promo.youju.studio",
+              "title": "网页级美学 · 一键成片",
+              "subtitle": "粘贴任意网址或上传截图，自动构建 3D 舞台",
+              "asset_key": "ui_welcome",
+              "camera_angle": "auto"
+            }
+          },
+          {
+            "id": "sc-2",
+            "title": "02 桌面+移动跨端同台",
+            "type": "device_duo_showcase",
+            "theme": "dark",
+            "duration_weight": 1.05,
+            "transition_out": "optical-glass",
+            "data": {
+              "badge": "DESKTOP + MOBILE // 60FPS",
+              "title": "全平台响应式视野",
+              "subtitle": "桌面浏览器与灵动岛手机双机位 3D 视差协同",
+              "desktop_key": "ui_welcome",
+              "mobile_key": "ui_start",
+              "url_bar": "promo.youju.studio",
+              "camera_angle": "auto"
+            }
+          },
+          {
+            "id": "sc-3",
+            "title": "03 核心按钮微距点击",
+            "type": "interactive_focus_zoom",
+            "theme": "light",
+            "duration_weight": 1.15,
+            "transition_out": "zoom-morph",
+            "data": {
+              "eyebrow": "MACRO // INTERACTION",
+              "title": "Screen Studio 级微距引导",
+              "callout_pill": "✦ 智能聚焦核心按钮 · 丝滑光标点击",
+              "asset_key": "ui_docs",
+              "focus_preset": "center-right",
+              "zoom_scale": 1.9,
+              "show_cursor": true
+            }
+          },
+          {
+            "id": "sc-4",
+            "title": "04 昼夜双态流光切换",
+            "type": "theme_flip_compare",
+            "theme": "dark",
+            "duration_weight": 1.0,
+            "transition_out": "optical-glass",
+            "data": {
+              "title": "昼夜双主题 · 无缝流光切换",
+              "subtitle": "一套设计语言，全天候高对比度视觉表现",
+              "asset_left": "ui_start",
+              "asset_right": "ui_room",
+              "label_left": "DAYLIGHT UI",
+              "label_right": "MIDNIGHT UI"
+            }
+          },
+          {
+            "id": "sc-5",
+            "title": "05 长页面丝滑漫游",
+            "type": "webpage_scroll_tour",
+            "theme": "light",
+            "duration_weight": 1.1,
+            "transition_out": "optical-glass",
+            "data": {
+              "eyebrow": "SCROLL // SHOWCASE",
+              "title": "完整页面脉络 · 纵享丝滑",
+              "subtitle": "3D 浏览器自动纵向滚动，全方位展示产品结构",
+              "asset_key": "ui_breakdown",
+              "url_bar": "promo.youju.studio/overview",
+              "chapters": [
+                "视觉首屏破题",
+                "核心特性矩阵",
+                "云端渲染交付"
+              ],
+              "camera_angle": "tilt-left"
+            }
+          },
+          {
+            "id": "sc-6",
+            "title": "06 品牌高光落版",
+            "type": "brand_finale",
+            "theme": "dark",
+            "duration_weight": 0.95,
+            "transition_out": "auto",
+            "data": {
+              "brand_name": "有剧工坊",
+              "brand_subtitle": "新一代模块化网页大片引擎",
+              "tagline": "好产品，值得一部发布会级宣传片。",
+              "cta_text": "立即开启体验 →"
+            }
+          }
+        ]
+      }
+    },
     {
       "id": "saas_launch",
       "name": "AI / 软件旗舰发布",
@@ -596,7 +1076,16 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "auto",
-            "data": { "words": ["看片", "拆剧", "改写", "仿写"], "punchline": "一步到位。", "badge_text": "有剧 · AI 短剧创作台" }
+            "data": {
+              "words": [
+                "看片",
+                "拆剧",
+                "改写",
+                "仿写"
+              ],
+              "punchline": "一步到位。",
+              "badge_text": "有剧 · AI 短剧创作台"
+            }
           },
           {
             "id": "sc-2",
@@ -605,7 +1094,14 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "auto",
-            "data": { "hero_title": "AI 导演", "hero_sub": "为短剧编剧而生", "welcome_title": "协同创作工作台", "welcome_sub": "像素显影 · 八大能力一站直达", "asset_key": "ui_welcome", "window_tag": "LIVE // WORKSPACE" }
+            "data": {
+              "hero_title": "AI 导演",
+              "hero_sub": "为短剧编剧而生",
+              "welcome_title": "协同创作工作台",
+              "welcome_sub": "像素显影 · 八大能力一站直达",
+              "asset_key": "ui_welcome",
+              "window_tag": "LIVE // WORKSPACE"
+            }
           },
           {
             "id": "sc-3",
@@ -614,7 +1110,12 @@
             "theme": "light",
             "duration_weight": 1.0,
             "transition_out": "auto",
-            "data": { "metric_number": "12×", "metric_label": "并行看片 · 自动成稿", "deliver_pill": "标准分场剧本 · Word 一键交付 ✓", "asset_key": "ui_docs" }
+            "data": {
+              "metric_number": "12×",
+              "metric_label": "并行看片 · 自动成稿",
+              "deliver_pill": "标准分场剧本 · Word 一键交付 ✓",
+              "asset_key": "ui_docs"
+            }
           },
           {
             "id": "sc-4",
@@ -623,7 +1124,22 @@
             "theme": "light",
             "duration_weight": 1.0,
             "transition_out": "auto",
-            "data": { "count_badge": "7", "title": "项剧本拆解", "subtitle": "结构直出", "items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"], "exit_text": "直通出海改编 →", "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表", "asset_key": "ui_breakdown" }
+            "data": {
+              "count_badge": "7",
+              "title": "项剧本拆解",
+              "subtitle": "结构直出",
+              "items": [
+                "故事大纲",
+                "爆款卖点",
+                "分集钩子",
+                "人物小传",
+                "核心事件",
+                "节奏曲线"
+              ],
+              "exit_text": "直通出海改编 →",
+              "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表",
+              "asset_key": "ui_breakdown"
+            }
           },
           {
             "id": "sc-5",
@@ -632,7 +1148,28 @@
             "theme": "dark",
             "duration_weight": 1.25,
             "transition_out": "auto",
-            "data": { "contrast_title": "本土化重构", "contrast_sub": "地道出海，拒绝机翻", "contrast_pairs": [{ "from": "豪门退婚", "to": "Prenup Fallout" }, { "from": "隐姓继承人", "to": "Undercover Heir" }], "fusion_title": "三版抽卡 · 合一成稿", "fusion_sub": "锁定精华脉络 · 自动融合出稿", "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"], "fusion_result": "爆款仿写正文" }
+            "data": {
+              "contrast_title": "本土化重构",
+              "contrast_sub": "地道出海，拒绝机翻",
+              "contrast_pairs": [
+                {
+                  "from": "豪门退婚",
+                  "to": "Prenup Fallout"
+                },
+                {
+                  "from": "隐姓继承人",
+                  "to": "Undercover Heir"
+                }
+              ],
+              "fusion_title": "三版抽卡 · 合一成稿",
+              "fusion_sub": "锁定精华脉络 · 自动融合出稿",
+              "fusion_cards": [
+                "高能复仇",
+                "双强拉扯",
+                "悬疑迷局"
+              ],
+              "fusion_result": "爆款仿写正文"
+            }
           },
           {
             "id": "sc-6",
@@ -641,7 +1178,17 @@
             "theme": "auto",
             "duration_weight": 0.8,
             "transition_out": "auto",
-            "data": { "beats": ["全链路工作台", "AI 润色", "团队共创"], "ai_line": "台词张力，瞬间拉满", "room_pill": "实时协作 · 全团队同步", "asset_start": "ui_start", "asset_room": "ui_room" }
+            "data": {
+              "beats": [
+                "全链路工作台",
+                "AI 润色",
+                "团队共创"
+              ],
+              "ai_line": "台词张力，瞬间拉满",
+              "room_pill": "实时协作 · 全团队同步",
+              "asset_start": "ui_start",
+              "asset_room": "ui_room"
+            }
           },
           {
             "id": "sc-7",
@@ -650,7 +1197,11 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+            "data": {
+              "brand_name": "有剧",
+              "brand_subtitle": "AI 短剧创作台",
+              "tagline": "好剧本，更进一步。"
+            }
           }
         ]
       }
@@ -683,7 +1234,16 @@
             "theme": "dark",
             "duration_weight": 0.95,
             "transition_out": "auto",
-            "data": { "words": ["熬夜", "卡文", "返工", "慢半拍"], "punchline": "今天终结。", "badge_text": "创作者效率革命" }
+            "data": {
+              "words": [
+                "熬夜",
+                "卡文",
+                "返工",
+                "慢半拍"
+              ],
+              "punchline": "今天终结。",
+              "badge_text": "创作者效率革命"
+            }
           },
           {
             "id": "sc-2",
@@ -692,7 +1252,24 @@
             "theme": "light",
             "duration_weight": 1.15,
             "transition_out": "auto",
-            "data": { "title": "工作流前后对比", "subtitle": "同样的创意，效率天壤之别", "before_label": "过去 · BEFORE", "before_title": "人工通宵扒片", "before_points": ["1 集拉片耗时 3 小时", "翻来覆去重写梗概", "出海译文生硬水土不服"], "after_label": "现在 · AFTER", "after_title": "AI 并行直出成稿", "after_points": ["12 集并发极速拆解", "一键抽卡融合爆款脉络", "地道本土化剧本直接交付 ✓"] }
+            "data": {
+              "title": "工作流前后对比",
+              "subtitle": "同样的创意，效率天壤之别",
+              "before_label": "过去 · BEFORE",
+              "before_title": "人工通宵扒片",
+              "before_points": [
+                "1 集拉片耗时 3 小时",
+                "翻来覆去重写梗概",
+                "出海译文生硬水土不服"
+              ],
+              "after_label": "现在 · AFTER",
+              "after_title": "AI 并行直出成稿",
+              "after_points": [
+                "12 集并发极速拆解",
+                "一键抽卡融合爆款脉络",
+                "地道本土化剧本直接交付 ✓"
+              ]
+            }
           },
           {
             "id": "sc-3",
@@ -701,7 +1278,27 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "auto",
-            "data": { "title": "真实生产力跃迁", "subtitle": "每个数字都直击交付速度", "metrics": [{ "value": "12×", "label": "看片拆剧吞吐", "pct": 94 }, { "value": "85%", "label": "初稿耗时节省", "pct": 85 }, { "value": "100%", "label": "格式零错直出", "pct": 100 }] }
+            "data": {
+              "title": "真实生产力跃迁",
+              "subtitle": "每个数字都直击交付速度",
+              "metrics": [
+                {
+                  "value": "12×",
+                  "label": "看片拆剧吞吐",
+                  "pct": 94
+                },
+                {
+                  "value": "85%",
+                  "label": "初稿耗时节省",
+                  "pct": 85
+                },
+                {
+                  "value": "100%",
+                  "label": "格式零错直出",
+                  "pct": 100
+                }
+              ]
+            }
           },
           {
             "id": "sc-4",
@@ -710,7 +1307,15 @@
             "theme": "light",
             "duration_weight": 1.1,
             "transition_out": "auto",
-            "data": { "title": "打开就能直接用", "subtitle": "从看片拆解到文档排版，全在一个工作区完成", "asset_key": "ui_start", "sat_left_key": "ui_docs", "sat_right_key": "ui_room", "badge": "ZERO FRICTION", "window_tag": "ALL-IN-ONE // WORKBENCH" }
+            "data": {
+              "title": "打开就能直接用",
+              "subtitle": "从看片拆解到文档排版，全在一个工作区完成",
+              "asset_key": "ui_start",
+              "sat_left_key": "ui_docs",
+              "sat_right_key": "ui_room",
+              "badge": "ZERO FRICTION",
+              "window_tag": "ALL-IN-ONE // WORKBENCH"
+            }
           },
           {
             "id": "sc-5",
@@ -719,7 +1324,17 @@
             "theme": "auto",
             "duration_weight": 0.9,
             "transition_out": "auto",
-            "data": { "beats": ["秒级成稿", "张力拉满", "即时协作"], "ai_line": "每集结尾钩子精准踩拍", "room_pill": "编剧 · 制片 · 责编同屏共创", "asset_start": "ui_breakdown", "asset_room": "ui_room" }
+            "data": {
+              "beats": [
+                "秒级成稿",
+                "张力拉满",
+                "即时协作"
+              ],
+              "ai_line": "每集结尾钩子精准踩拍",
+              "room_pill": "编剧 · 制片 · 责编同屏共创",
+              "asset_start": "ui_breakdown",
+              "asset_room": "ui_room"
+            }
           },
           {
             "id": "sc-6",
@@ -728,7 +1343,11 @@
             "theme": "dark",
             "duration_weight": 0.95,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "灵感落地，快人一步。" }
+            "data": {
+              "brand_name": "有剧",
+              "brand_subtitle": "AI 短剧创作台",
+              "tagline": "灵感落地，快人一步。"
+            }
           }
         ]
       }
@@ -761,7 +1380,16 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "cinema-anamorphic",
-            "data": { "words": ["光影", "结构", "节奏", "共鸣"], "punchline": "重新定义创作。", "badge_text": "ANAMORPHIC EDITION" }
+            "data": {
+              "words": [
+                "光影",
+                "结构",
+                "节奏",
+                "共鸣"
+              ],
+              "punchline": "重新定义创作。",
+              "badge_text": "ANAMORPHIC EDITION"
+            }
           },
           {
             "id": "sc-2",
@@ -770,7 +1398,16 @@
             "theme": "dark",
             "duration_weight": 1.15,
             "transition_out": "cinema-anamorphic",
-            "data": { "eyebrow": "CHAPTER I // THE CRAFT", "lines": ["每一部爆款短剧背后", "都是千百次结构推演", "与分秒精准的情绪落点"], "highlight_line": "分秒精准", "attribution": "—— 致敬专业剧本工程" }
+            "data": {
+              "eyebrow": "CHAPTER I // THE CRAFT",
+              "lines": [
+                "每一部爆款短剧背后",
+                "都是千百次结构推演",
+                "与分秒精准的情绪落点"
+              ],
+              "highlight_line": "分秒精准",
+              "attribution": "—— 致敬专业剧本工程"
+            }
           },
           {
             "id": "sc-3",
@@ -779,7 +1416,14 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "cinema-anamorphic",
-            "data": { "hero_title": "AI 导演内核", "hero_sub": "深度理解戏剧冲突与节奏", "welcome_title": "沉浸式创作舞台", "welcome_sub": "用工业级系统承载灵光一现", "asset_key": "ui_welcome", "window_tag": "CINEMA // ENGINE" }
+            "data": {
+              "hero_title": "AI 导演内核",
+              "hero_sub": "深度理解戏剧冲突与节奏",
+              "welcome_title": "沉浸式创作舞台",
+              "welcome_sub": "用工业级系统承载灵光一现",
+              "asset_key": "ui_welcome",
+              "window_tag": "CINEMA // ENGINE"
+            }
           },
           {
             "id": "sc-4",
@@ -788,7 +1432,28 @@
             "theme": "dark",
             "duration_weight": 1.25,
             "transition_out": "cinema-anamorphic",
-            "data": { "title": "全流程银幕实景", "subtitle": "每一处交互都如胶片般克制精准", "slides": [{ "asset_key": "ui_welcome", "caption": "AI 导演指挥中枢" }, { "asset_key": "ui_breakdown", "caption": "七维拉片拆解面板" }, { "asset_key": "ui_docs", "caption": "电影级剧本成稿台" }, { "asset_key": "ui_room", "caption": "主创团队实时对戏厅" }] }
+            "data": {
+              "title": "全流程银幕实景",
+              "subtitle": "每一处交互都如胶片般克制精准",
+              "slides": [
+                {
+                  "asset_key": "ui_welcome",
+                  "caption": "AI 导演指挥中枢"
+                },
+                {
+                  "asset_key": "ui_breakdown",
+                  "caption": "七维拉片拆解面板"
+                },
+                {
+                  "asset_key": "ui_docs",
+                  "caption": "电影级剧本成稿台"
+                },
+                {
+                  "asset_key": "ui_room",
+                  "caption": "主创团队实时对戏厅"
+                }
+              ]
+            }
           },
           {
             "id": "sc-5",
@@ -797,7 +1462,15 @@
             "theme": "dark",
             "duration_weight": 0.95,
             "transition_out": "cinema-anamorphic",
-            "data": { "eyebrow": "FINALE // NEXT CHAPTER", "lines": ["让工具隐于幕后", "让好故事站到台前"], "highlight_line": "好故事", "attribution": "有剧工作室出品" }
+            "data": {
+              "eyebrow": "FINALE // NEXT CHAPTER",
+              "lines": [
+                "让工具隐于幕后",
+                "让好故事站到台前"
+              ],
+              "highlight_line": "好故事",
+              "attribution": "有剧工作室出品"
+            }
           },
           {
             "id": "sc-6",
@@ -806,7 +1479,11 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+            "data": {
+              "brand_name": "有剧",
+              "brand_subtitle": "AI 短剧创作台",
+              "tagline": "好剧本，更进一步。"
+            }
           }
         ]
       }
@@ -839,7 +1516,16 @@
             "theme": "light",
             "duration_weight": 0.95,
             "transition_out": "swiss-shutter",
-            "data": { "words": ["秩序", "反差", "网格", "锋芒"], "punchline": "设计级呈现。", "badge_text": "PORTFOLIO 2026" }
+            "data": {
+              "words": [
+                "秩序",
+                "反差",
+                "网格",
+                "锋芒"
+              ],
+              "punchline": "设计级呈现。",
+              "badge_text": "PORTFOLIO 2026"
+            }
           },
           {
             "id": "sc-2",
@@ -848,7 +1534,28 @@
             "theme": "light",
             "duration_weight": 1.25,
             "transition_out": "swiss-shutter",
-            "data": { "title": "多维界面作品展", "subtitle": "真实工作台精选视角巡礼", "slides": [{ "asset_key": "ui_start", "caption": "极简起始工作区" }, { "asset_key": "ui_breakdown", "caption": "结构化拆解视图" }, { "asset_key": "ui_docs", "caption": "分场正文排版器" }, { "asset_key": "ui_welcome", "caption": "暗调 AI 引导空间" }] }
+            "data": {
+              "title": "多维界面作品展",
+              "subtitle": "真实工作台精选视角巡礼",
+              "slides": [
+                {
+                  "asset_key": "ui_start",
+                  "caption": "极简起始工作区"
+                },
+                {
+                  "asset_key": "ui_breakdown",
+                  "caption": "结构化拆解视图"
+                },
+                {
+                  "asset_key": "ui_docs",
+                  "caption": "分场正文排版器"
+                },
+                {
+                  "asset_key": "ui_welcome",
+                  "caption": "暗调 AI 引导空间"
+                }
+              ]
+            }
           },
           {
             "id": "sc-3",
@@ -857,7 +1564,22 @@
             "theme": "light",
             "duration_weight": 1.1,
             "transition_out": "swiss-shutter",
-            "data": { "count_badge": "6", "title": "大设计原则", "subtitle": "严丝合缝", "items": ["网格校准", "字体等级", "高对比色", "物理曲线", "零敏感词", "多画幅适配"], "exit_text": "跨端 9:16 / 16:9 / 1:1 →", "caption": "每一个组件都遵循国际主义视觉纪律", "asset_key": "ui_docs" }
+            "data": {
+              "count_badge": "6",
+              "title": "大设计原则",
+              "subtitle": "严丝合缝",
+              "items": [
+                "网格校准",
+                "字体等级",
+                "高对比色",
+                "物理曲线",
+                "零敏感词",
+                "多画幅适配"
+              ],
+              "exit_text": "跨端 9:16 / 16:9 / 1:1 →",
+              "caption": "每一个组件都遵循国际主义视觉纪律",
+              "asset_key": "ui_docs"
+            }
           },
           {
             "id": "sc-4",
@@ -866,7 +1588,15 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "swiss-shutter",
-            "data": { "title": "深浅双态皆出众", "subtitle": "无论深空协作还是纸感阅读，视觉体验始终端庄利落", "asset_key": "ui_room", "sat_left_key": "ui_welcome", "sat_right_key": "ui_start", "badge": "DUAL THEME", "window_tag": "FIG. 04 // SYSTEM" }
+            "data": {
+              "title": "深浅双态皆出众",
+              "subtitle": "无论深空协作还是纸感阅读，视觉体验始终端庄利落",
+              "asset_key": "ui_room",
+              "sat_left_key": "ui_welcome",
+              "sat_right_key": "ui_start",
+              "badge": "DUAL THEME",
+              "window_tag": "FIG. 04 // SYSTEM"
+            }
           },
           {
             "id": "sc-5",
@@ -875,7 +1605,27 @@
             "theme": "light",
             "duration_weight": 0.9,
             "transition_out": "swiss-shutter",
-            "data": { "title": "旗舰渲染规格", "subtitle": "60FPS 逐帧确定性输出", "metrics": [{ "value": "60fps", "label": "丝滑帧率基准", "pct": 100 }, { "value": "3 种", "label": "画幅一键适配", "pct": 90 }, { "value": "0 处", "label": "敏感信息泄露", "pct": 100 }] }
+            "data": {
+              "title": "旗舰渲染规格",
+              "subtitle": "60FPS 逐帧确定性输出",
+              "metrics": [
+                {
+                  "value": "60fps",
+                  "label": "丝滑帧率基准",
+                  "pct": 100
+                },
+                {
+                  "value": "3 种",
+                  "label": "画幅一键适配",
+                  "pct": 90
+                },
+                {
+                  "value": "0 处",
+                  "label": "敏感信息泄露",
+                  "pct": 100
+                }
+              ]
+            }
           },
           {
             "id": "sc-6",
@@ -884,7 +1634,11 @@
             "theme": "dark",
             "duration_weight": 0.9,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧", "brand_subtitle": "创意设计工坊", "tagline": "极简秩序 · 视觉锋芒。" }
+            "data": {
+              "brand_name": "有剧",
+              "brand_subtitle": "创意设计工坊",
+              "tagline": "极简秩序 · 视觉锋芒。"
+            }
           }
         ]
       }
@@ -917,7 +1671,16 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "linear-laser",
-            "data": { "words": ["解析管线", "并行引擎", "语义校验", "零错导出"], "punchline": "零延迟响应。", "badge_text": "SYS // KERNEL READY" }
+            "data": {
+              "words": [
+                "解析管线",
+                "并行引擎",
+                "语义校验",
+                "零错导出"
+              ],
+              "punchline": "零延迟响应。",
+              "badge_text": "SYS // KERNEL READY"
+            }
           },
           {
             "id": "sc-2",
@@ -926,7 +1689,27 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "linear-laser",
-            "data": { "title": "系统吞吐基准", "subtitle": "全异步流式管线架构", "metrics": [{ "value": "12路", "label": "并行视频分析", "pct": 95 }, { "value": "60fps", "label": "硬件加速预览", "pct": 100 }, { "value": "<2s", "label": "热重载响应", "pct": 88 }] }
+            "data": {
+              "title": "系统吞吐基准",
+              "subtitle": "全异步流式管线架构",
+              "metrics": [
+                {
+                  "value": "12路",
+                  "label": "并行视频分析",
+                  "pct": 95
+                },
+                {
+                  "value": "60fps",
+                  "label": "硬件加速预览",
+                  "pct": 100
+                },
+                {
+                  "value": "<2s",
+                  "label": "热重载响应",
+                  "pct": 88
+                }
+              ]
+            }
           },
           {
             "id": "sc-3",
@@ -935,7 +1718,12 @@
             "theme": "dark",
             "duration_weight": 1.1,
             "transition_out": "linear-laser",
-            "data": { "metric_number": "10×", "metric_label": "自动校准分场与交付格式", "deliver_pill": "一键导出标准化成品 ✓", "asset_key": "ui_docs" }
+            "data": {
+              "metric_number": "10×",
+              "metric_label": "自动校准分场与交付格式",
+              "deliver_pill": "一键导出标准化成品 ✓",
+              "asset_key": "ui_docs"
+            }
           },
           {
             "id": "sc-4",
@@ -944,7 +1732,24 @@
             "theme": "dark",
             "duration_weight": 1.05,
             "transition_out": "linear-laser",
-            "data": { "title": "串行手工 vs 并行工程", "subtitle": "管线重构前后对比", "before_label": "LEGACY // 单线程手工", "before_title": "上下文割裂低效", "before_points": ["多窗口来回复制粘贴", "术语译名全集不统一", "导出排版需额外精修"], "after_label": "ENGINE V3 // 精密并行", "after_title": "全链路语义贯通", "after_points": ["全局人物库锁定一致性", "自动化合规扫描拦截风险", "确定性结构直出文档 ✓"] }
+            "data": {
+              "title": "串行手工 vs 并行工程",
+              "subtitle": "管线重构前后对比",
+              "before_label": "LEGACY // 单线程手工",
+              "before_title": "上下文割裂低效",
+              "before_points": [
+                "多窗口来回复制粘贴",
+                "术语译名全集不统一",
+                "导出排版需额外精修"
+              ],
+              "after_label": "ENGINE V3 // 精密并行",
+              "after_title": "全链路语义贯通",
+              "after_points": [
+                "全局人物库锁定一致性",
+                "自动化合规扫描拦截风险",
+                "确定性结构直出文档 ✓"
+              ]
+            }
           },
           {
             "id": "sc-5",
@@ -953,7 +1758,28 @@
             "theme": "dark",
             "duration_weight": 1.1,
             "transition_out": "linear-laser",
-            "data": { "contrast_title": "跨语境精译", "contrast_sub": "锁定戏剧钩子 · 零机翻味", "contrast_pairs": [{ "from": "高能反转节点", "to": "High-Stakes Hook" }, { "from": "潜伏继承人", "to": "Covert Heir" }], "fusion_title": "多路推理 · 融合定稿", "fusion_sub": "并行生成 · 自动择优锁定", "fusion_cards": ["分支 A", "分支 B", "分支 C"], "fusion_result": "Production Ready" }
+            "data": {
+              "contrast_title": "跨语境精译",
+              "contrast_sub": "锁定戏剧钩子 · 零机翻味",
+              "contrast_pairs": [
+                {
+                  "from": "高能反转节点",
+                  "to": "High-Stakes Hook"
+                },
+                {
+                  "from": "潜伏继承人",
+                  "to": "Covert Heir"
+                }
+              ],
+              "fusion_title": "多路推理 · 融合定稿",
+              "fusion_sub": "并行生成 · 自动择优锁定",
+              "fusion_cards": [
+                "分支 A",
+                "分支 B",
+                "分支 C"
+              ],
+              "fusion_result": "Production Ready"
+            }
           },
           {
             "id": "sc-6",
@@ -962,7 +1788,11 @@
             "theme": "dark",
             "duration_weight": 0.9,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧", "brand_subtitle": "ENGINEERING WORKBENCH", "tagline": "精密驱动想象力。" }
+            "data": {
+              "brand_name": "有剧",
+              "brand_subtitle": "ENGINEERING WORKBENCH",
+              "tagline": "精密驱动想象力。"
+            }
           }
         ]
       }
@@ -995,7 +1825,16 @@
             "theme": "light",
             "duration_weight": 0.95,
             "transition_out": "kawaii-bubble",
-            "data": { "words": ["好可爱", "高质感", "超顺手", "秒出片"], "punchline": "一眼心动！", "badge_text": "KAWAII STUDIO ✨" }
+            "data": {
+              "words": [
+                "好可爱",
+                "高质感",
+                "超顺手",
+                "秒出片"
+              ],
+              "punchline": "一眼心动！",
+              "badge_text": "KAWAII STUDIO ✨"
+            }
           },
           {
             "id": "sc-2",
@@ -1004,7 +1843,30 @@
             "theme": "light",
             "duration_weight": 1.1,
             "transition_out": "kawaii-bubble",
-            "data": { "title": "大家都在夸的高颜值", "subtitle": "真实创作者种草反馈", "cards": [{ "author": "奶油设计室", "role": "UI 设计师", "badge": "超爱 ♡", "quote": "粉紫泡泡转场和星星粒子太治愈了，截图放进去立刻高级。" }, { "author": "阿桃酱", "role": "独立开发者", "badge": "宝藏工具", "quote": "换了 3 套风格连配乐都自带卡拍，发社交平台赞爆。" }, { "author": "星尘动画", "role": "内容策划", "badge": "效率翻倍", "quote": "再也不用啃复杂剪辑软件，10 分钟做出整支宣传片。" }] }
+            "data": {
+              "title": "大家都在夸的高颜值",
+              "subtitle": "真实创作者种草反馈",
+              "cards": [
+                {
+                  "author": "奶油设计室",
+                  "role": "UI 设计师",
+                  "badge": "超爱 ♡",
+                  "quote": "粉紫泡泡转场和星星粒子太治愈了，截图放进去立刻高级。"
+                },
+                {
+                  "author": "阿桃酱",
+                  "role": "独立开发者",
+                  "badge": "宝藏工具",
+                  "quote": "换了 3 套风格连配乐都自带卡拍，发社交平台赞爆。"
+                },
+                {
+                  "author": "星尘动画",
+                  "role": "内容策划",
+                  "badge": "效率翻倍",
+                  "quote": "再也不用啃复杂剪辑软件，10 分钟做出整支宣传片。"
+                }
+              ]
+            }
           },
           {
             "id": "sc-3",
@@ -1013,7 +1875,15 @@
             "theme": "light",
             "duration_weight": 1.05,
             "transition_out": "kawaii-bubble",
-            "data": { "title": "清新又好看的工作区", "subtitle": "每个像素都在发光，让创作变成一种享受", "asset_key": "ui_start", "sat_left_key": "ui_docs", "sat_right_key": "ui_breakdown", "badge": "CUTE & PRO", "window_tag": "PASTEL // PREVIEW" }
+            "data": {
+              "title": "清新又好看的工作区",
+              "subtitle": "每个像素都在发光，让创作变成一种享受",
+              "asset_key": "ui_start",
+              "sat_left_key": "ui_docs",
+              "sat_right_key": "ui_breakdown",
+              "badge": "CUTE & PRO",
+              "window_tag": "PASTEL // PREVIEW"
+            }
           },
           {
             "id": "sc-4",
@@ -1022,7 +1892,32 @@
             "theme": "dark",
             "duration_weight": 1.15,
             "transition_out": "kawaii-bubble",
-            "data": { "title": "四步拥有专属大片", "subtitle": "新手零门槛 · 一学就会", "steps": [{ "tag": "01 上传", "title": "导入界面截图", "desc": "自动生成 3D 圆角玻璃底座" }, { "tag": "02 挑风格", "title": "8 大高级视效随心换", "desc": "极简/赛博/糖果/电影一键切换" }, { "tag": "03 加粒子", "title": "叠加樱花与星芒光效", "desc": "转场动画与节拍严丝合缝" }, { "tag": "04 导出", "title": "高清 MP4 秒级交付", "desc": "直接发布主流社媒平台 ✓" }] }
+            "data": {
+              "title": "四步拥有专属大片",
+              "subtitle": "新手零门槛 · 一学就会",
+              "steps": [
+                {
+                  "tag": "01 上传",
+                  "title": "导入界面截图",
+                  "desc": "自动生成 3D 圆角玻璃底座"
+                },
+                {
+                  "tag": "02 挑风格",
+                  "title": "8 大高级视效随心换",
+                  "desc": "极简/赛博/糖果/电影一键切换"
+                },
+                {
+                  "tag": "03 加粒子",
+                  "title": "叠加樱花与星芒光效",
+                  "desc": "转场动画与节拍严丝合缝"
+                },
+                {
+                  "tag": "04 导出",
+                  "title": "高清 MP4 秒级交付",
+                  "desc": "直接发布主流社媒平台 ✓"
+                }
+              ]
+            }
           },
           {
             "id": "sc-5",
@@ -1031,7 +1926,11 @@
             "theme": "dark",
             "duration_weight": 0.95,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧工坊", "brand_subtitle": "KAWAII EDITION", "tagline": "用好看的画面，讲动人的故事。" }
+            "data": {
+              "brand_name": "有剧工坊",
+              "brand_subtitle": "KAWAII EDITION",
+              "tagline": "用好看的画面，讲动人的故事。"
+            }
           }
         ]
       }
@@ -1064,7 +1963,16 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "glitch-rgb",
-            "data": { "words": ["全息内核", "粒子矩阵", "智能编排", "60FPS渲染"], "punchline": "超越想象边界。", "badge_text": "HOLO // SYSTEM BOOT" }
+            "data": {
+              "words": [
+                "全息内核",
+                "粒子矩阵",
+                "智能编排",
+                "60FPS渲染"
+              ],
+              "punchline": "超越想象边界。",
+              "badge_text": "HOLO // SYSTEM BOOT"
+            }
           },
           {
             "id": "sc-2",
@@ -1073,7 +1981,27 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "pixel-dissolve",
-            "data": { "title": "系统吞吐与画质基准", "subtitle": "全链路确定性粒子驱动引擎", "metrics": [{ "value": "60fps", "label": "无损渲染帧率", "pct": 100 }, { "value": "14 种", "label": "模块化动态版式", "pct": 94 }, { "value": "11 款", "label": "全屏粒子转场", "pct": 90 }] }
+            "data": {
+              "title": "系统吞吐与画质基准",
+              "subtitle": "全链路确定性粒子驱动引擎",
+              "metrics": [
+                {
+                  "value": "60fps",
+                  "label": "无损渲染帧率",
+                  "pct": 100
+                },
+                {
+                  "value": "14 种",
+                  "label": "模块化动态版式",
+                  "pct": 94
+                },
+                {
+                  "value": "11 款",
+                  "label": "全屏粒子转场",
+                  "pct": 90
+                }
+              ]
+            }
           },
           {
             "id": "sc-3",
@@ -1082,7 +2010,32 @@
             "theme": "dark",
             "duration_weight": 1.15,
             "transition_out": "glitch-rgb",
-            "data": { "title": "四阶段全自动视觉管线", "subtitle": "从创意语义到 MP4 成片的工程跃迁", "steps": [{ "tag": "STAGE 01", "title": "Gemini 语义理解", "desc": "智能识别产品卖点自动组装分镜蓝图" }, { "tag": "STAGE 02", "title": "Canvas 粒子着染", "desc": "实时驱动全息雷达与星云连线粒子" }, { "tag": "STAGE 03", "title": "3D 空间深度合成", "desc": "双副屏视差悬浮配斜向高光扫屏" }, { "tag": "STAGE 04", "title": "云端集群无损编码", "desc": "Playwright × FFmpeg 逐帧合成音画" }] }
+            "data": {
+              "title": "四阶段全自动视觉管线",
+              "subtitle": "从创意语义到 MP4 成片的工程跃迁",
+              "steps": [
+                {
+                  "tag": "STAGE 01",
+                  "title": "Gemini 语义理解",
+                  "desc": "智能识别产品卖点自动组装分镜蓝图"
+                },
+                {
+                  "tag": "STAGE 02",
+                  "title": "Canvas 粒子着染",
+                  "desc": "实时驱动全息雷达与星云连线粒子"
+                },
+                {
+                  "tag": "STAGE 03",
+                  "title": "3D 空间深度合成",
+                  "desc": "双副屏视差悬浮配斜向高光扫屏"
+                },
+                {
+                  "tag": "STAGE 04",
+                  "title": "云端集群无损编码",
+                  "desc": "Playwright × FFmpeg 逐帧合成音画"
+                }
+              ]
+            }
           },
           {
             "id": "sc-4",
@@ -1091,7 +2044,24 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "prism-fold",
-            "data": { "title": "代差级生产力对比", "subtitle": "重塑商业宣传片制作范式", "before_label": "LEGACY // 传统帧剪辑", "before_title": "耗时数周的人肉调参", "before_points": ["动效关键帧逐帧手搓", "换文案被迫全部重做", "缺乏一致的设计纪律"], "after_label": "CYBER V4 // 模块化驱动", "after_title": "分钟级智能出大片", "after_points": ["14 类原子版式一键重组", "11 套全屏转场热插拔替换", "自动合成配乐与云端 MP4"] }
+            "data": {
+              "title": "代差级生产力对比",
+              "subtitle": "重塑商业宣传片制作范式",
+              "before_label": "LEGACY // 传统帧剪辑",
+              "before_title": "耗时数周的人肉调参",
+              "before_points": [
+                "动效关键帧逐帧手搓",
+                "换文案被迫全部重做",
+                "缺乏一致的设计纪律"
+              ],
+              "after_label": "CYBER V4 // 模块化驱动",
+              "after_title": "分钟级智能出大片",
+              "after_points": [
+                "14 类原子版式一键重组",
+                "11 套全屏转场热插拔替换",
+                "自动合成配乐与云端 MP4"
+              ]
+            }
           },
           {
             "id": "sc-5",
@@ -1100,7 +2070,15 @@
             "theme": "dark",
             "duration_weight": 1.0,
             "transition_out": "glitch-rgb",
-            "data": { "title": "未来派交互工作台", "subtitle": "精细入微的 HUD 视窗与全息深度景深", "asset_key": "ui_welcome", "sat_left_key": "ui_room", "sat_right_key": "ui_breakdown", "badge": "QUANTUM UI", "window_tag": "SYS // CYBER HOLO" }
+            "data": {
+              "title": "未来派交互工作台",
+              "subtitle": "精细入微的 HUD 视窗与全息深度景深",
+              "asset_key": "ui_welcome",
+              "sat_left_key": "ui_room",
+              "sat_right_key": "ui_breakdown",
+              "badge": "QUANTUM UI",
+              "window_tag": "SYS // CYBER HOLO"
+            }
           },
           {
             "id": "sc-6",
@@ -1109,7 +2087,11 @@
             "theme": "dark",
             "duration_weight": 0.9,
             "transition_out": "auto",
-            "data": { "brand_name": "有剧量子", "brand_subtitle": "CYBER HOLO ENGINE", "tagline": "精密视效 · 未来已来。" }
+            "data": {
+              "brand_name": "有剧量子",
+              "brand_subtitle": "CYBER HOLO ENGINE",
+              "tagline": "精密视效 · 未来已来。"
+            }
           }
         ]
       }
@@ -1120,7 +2102,12 @@
     "brand_name": "有剧",
     "brand_subtitle": "AI 短剧创作台",
     "tagline": "好剧本，更进一步。",
-    "strobe_words": ["看片", "拆剧", "改写", "仿写"],
+    "strobe_words": [
+      "看片",
+      "拆剧",
+      "改写",
+      "仿写"
+    ],
     "opener_punchline": "一步到位。",
     "hero_title": "AI 导演",
     "hero_sub": "为短剧编剧而生",
@@ -1131,19 +2118,40 @@
     "deliver_pill": "标准分场剧本 · Word 一键交付 ✓",
     "bento_title": "项剧本拆解",
     "bento_sub": "结构直出",
-    "bento_items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"],
+    "bento_items": [
+      "故事大纲",
+      "爆款卖点",
+      "分集钩子",
+      "人物小传",
+      "核心事件",
+      "节奏曲线"
+    ],
     "bento_exit": "直通出海改编 →",
     "contrast_title": "本土化重构",
     "contrast_sub": "地道出海，拒绝机翻",
     "contrast_pairs": [
-      { "from": "豪门退婚", "to": "Prenup Fallout" },
-      { "from": "隐姓继承人", "to": "Undercover Heir" }
+      {
+        "from": "豪门退婚",
+        "to": "Prenup Fallout"
+      },
+      {
+        "from": "隐姓继承人",
+        "to": "Undercover Heir"
+      }
     ],
     "fusion_title": "三版抽卡 · 合一成稿",
     "fusion_sub": "锁定精华脉络 · 自动融合出稿",
-    "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"],
+    "fusion_cards": [
+      "高能复仇",
+      "双强拉扯",
+      "悬疑迷局"
+    ],
     "fusion_result": "爆款仿写正文",
-    "montage_beats": ["全链路工作台", "AI 润色", "团队共创"],
+    "montage_beats": [
+      "全链路工作台",
+      "AI 润色",
+      "团队共创"
+    ],
     "montage_ai_line": "台词张力，瞬间拉满",
     "montage_room_pill": "实时协作 · 全团队同步",
     "assets": {
@@ -1163,7 +2171,16 @@
         "theme": "dark",
         "duration_weight": 1.0,
         "transition_out": "auto",
-        "data": { "words": ["看片", "拆剧", "改写", "仿写"], "punchline": "一步到位。", "badge_text": "有剧 · AI 短剧创作台" }
+        "data": {
+          "words": [
+            "看片",
+            "拆剧",
+            "改写",
+            "仿写"
+          ],
+          "punchline": "一步到位。",
+          "badge_text": "有剧 · AI 短剧创作台"
+        }
       },
       {
         "id": "sc-2",
@@ -1172,7 +2189,14 @@
         "theme": "dark",
         "duration_weight": 1.0,
         "transition_out": "auto",
-        "data": { "hero_title": "AI 导演", "hero_sub": "为短剧编剧而生", "welcome_title": "协同创作工作台", "welcome_sub": "像素显影 · 八大能力一站直达", "asset_key": "ui_welcome", "window_tag": "LIVE // WORKSPACE" }
+        "data": {
+          "hero_title": "AI 导演",
+          "hero_sub": "为短剧编剧而生",
+          "welcome_title": "协同创作工作台",
+          "welcome_sub": "像素显影 · 八大能力一站直达",
+          "asset_key": "ui_welcome",
+          "window_tag": "LIVE // WORKSPACE"
+        }
       },
       {
         "id": "sc-3",
@@ -1181,7 +2205,12 @@
         "theme": "light",
         "duration_weight": 1.0,
         "transition_out": "auto",
-        "data": { "metric_number": "12×", "metric_label": "并行看片 · 自动成稿", "deliver_pill": "标准分场剧本 · Word 一键交付 ✓", "asset_key": "ui_docs" }
+        "data": {
+          "metric_number": "12×",
+          "metric_label": "并行看片 · 自动成稿",
+          "deliver_pill": "标准分场剧本 · Word 一键交付 ✓",
+          "asset_key": "ui_docs"
+        }
       },
       {
         "id": "sc-4",
@@ -1190,7 +2219,22 @@
         "theme": "light",
         "duration_weight": 1.0,
         "transition_out": "auto",
-        "data": { "count_badge": "7", "title": "项剧本拆解", "subtitle": "结构直出", "items": ["故事大纲", "爆款卖点", "分集钩子", "人物小传", "核心事件", "节奏曲线"], "exit_text": "直通出海改编 →", "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表", "asset_key": "ui_breakdown" }
+        "data": {
+          "count_badge": "7",
+          "title": "项剧本拆解",
+          "subtitle": "结构直出",
+          "items": [
+            "故事大纲",
+            "爆款卖点",
+            "分集钩子",
+            "人物小传",
+            "核心事件",
+            "节奏曲线"
+          ],
+          "exit_text": "直通出海改编 →",
+          "caption": "真实工作台 · 一眼看透大纲、框架、主支线与事件表",
+          "asset_key": "ui_breakdown"
+        }
       },
       {
         "id": "sc-5",
@@ -1199,7 +2243,28 @@
         "theme": "dark",
         "duration_weight": 1.25,
         "transition_out": "auto",
-        "data": { "contrast_title": "本土化重构", "contrast_sub": "地道出海，拒绝机翻", "contrast_pairs": [{ "from": "豪门退婚", "to": "Prenup Fallout" }, { "from": "隐姓继承人", "to": "Undercover Heir" }], "fusion_title": "三版抽卡 · 合一成稿", "fusion_sub": "锁定精华脉络 · 自动融合出稿", "fusion_cards": ["高能复仇", "双强拉扯", "悬疑迷局"], "fusion_result": "爆款仿写正文" }
+        "data": {
+          "contrast_title": "本土化重构",
+          "contrast_sub": "地道出海，拒绝机翻",
+          "contrast_pairs": [
+            {
+              "from": "豪门退婚",
+              "to": "Prenup Fallout"
+            },
+            {
+              "from": "隐姓继承人",
+              "to": "Undercover Heir"
+            }
+          ],
+          "fusion_title": "三版抽卡 · 合一成稿",
+          "fusion_sub": "锁定精华脉络 · 自动融合出稿",
+          "fusion_cards": [
+            "高能复仇",
+            "双强拉扯",
+            "悬疑迷局"
+          ],
+          "fusion_result": "爆款仿写正文"
+        }
       },
       {
         "id": "sc-6",
@@ -1208,7 +2273,17 @@
         "theme": "auto",
         "duration_weight": 0.8,
         "transition_out": "auto",
-        "data": { "beats": ["全链路工作台", "AI 润色", "团队共创"], "ai_line": "台词张力，瞬间拉满", "room_pill": "实时协作 · 全团队同步", "asset_start": "ui_start", "asset_room": "ui_room" }
+        "data": {
+          "beats": [
+            "全链路工作台",
+            "AI 润色",
+            "团队共创"
+          ],
+          "ai_line": "台词张力，瞬间拉满",
+          "room_pill": "实时协作 · 全团队同步",
+          "asset_start": "ui_start",
+          "asset_room": "ui_room"
+        }
       },
       {
         "id": "sc-7",
@@ -1217,8 +2292,185 @@
         "theme": "dark",
         "duration_weight": 1.0,
         "transition_out": "auto",
-        "data": { "brand_name": "有剧", "brand_subtitle": "AI 短剧创作台", "tagline": "好剧本，更进一步。" }
+        "data": {
+          "brand_name": "有剧",
+          "brand_subtitle": "AI 短剧创作台",
+          "tagline": "好剧本，更进一步。"
+        }
       }
     ]
-  }
+  },
+  "window_chrome_presets": [
+    {
+      "id": "auto",
+      "name": "跟随风格默认",
+      "icon": "🎯",
+      "desc": "自动匹配当前设计风格的原生窗口外壳"
+    },
+    {
+      "id": "macos-glass",
+      "name": "macOS 毛玻璃浏览器",
+      "icon": "🧭",
+      "desc": "红黄绿交通灯 + 半透明网址胶囊栏 + 1px 镜面内高光"
+    },
+    {
+      "id": "arc-minimal",
+      "name": "Arc 悬浮流光窗",
+      "icon": "💠",
+      "desc": "极窄流光内描边 + 深邃多层环境弥散阴影"
+    },
+    {
+      "id": "frameless-shadow",
+      "name": "纯净无框画板",
+      "icon": "🖼️",
+      "desc": "隐藏顶部栏，零干扰突出网页与界面排版"
+    }
+  ],
+  "brand_palette_presets": [
+    {
+      "id": "auto",
+      "name": "风格原生配色",
+      "accent": "",
+      "desc": "保持所选视觉母版调校的默认色彩"
+    },
+    {
+      "id": "extracted",
+      "name": "网页/素材提取品牌色",
+      "accent": "#3b82f6",
+      "desc": "自动提取网页主按钮或素材主色并经审美护栏校准"
+    },
+    {
+      "id": "cupertino-blue",
+      "name": "Cupertino 旗舰蓝",
+      "accent": "#0071e3",
+      "grad_start": "#38bdf8",
+      "grad_mid": "#3b82f6",
+      "grad_end": "#8b5cf6"
+    },
+    {
+      "id": "linear-violet",
+      "name": "Linear 曜石紫",
+      "accent": "#8b5cf6",
+      "grad_start": "#6366f1",
+      "grad_mid": "#a855f7",
+      "grad_end": "#ec4899"
+    },
+    {
+      "id": "vercel-emerald",
+      "name": "Emerald 极客翠",
+      "accent": "#10b981",
+      "grad_start": "#34d399",
+      "grad_mid": "#06b6d4",
+      "grad_end": "#3b82f6"
+    },
+    {
+      "id": "stripe-indigo",
+      "name": "Stripe 虹彩靛",
+      "accent": "#635bff",
+      "grad_start": "#38bdf8",
+      "grad_mid": "#818cf8",
+      "grad_end": "#f43f5e"
+    },
+    {
+      "id": "amber-cinema",
+      "name": "轩尼诗琥珀金",
+      "accent": "#f59e0b",
+      "grad_start": "#fbbf24",
+      "grad_mid": "#f97316",
+      "grad_end": "#ec4899"
+    }
+  ],
+  "text_reveal_presets": [
+    {
+      "id": "auto",
+      "name": "遮罩利落滑入",
+      "desc": "经典 Matte 遮罩自下而上锋利切入"
+    },
+    {
+      "id": "optical-blur",
+      "name": "苹果焦外光学渐显",
+      "desc": "Apple 发布会标志性高斯模糊消散 + 微缩放显影"
+    },
+    {
+      "id": "spring-scale",
+      "name": "弹性悬浮跃出",
+      "desc": "带阻尼弹簧回弹的轻盈放大显现"
+    }
+  ],
+  "subtitle_presets": [
+    {
+      "id": "off",
+      "name": "关闭字幕",
+      "icon": "◽",
+      "desc": "纯净画面不叠加旁白字幕"
+    },
+    {
+      "id": "apple-glass",
+      "name": "苹果毛玻璃逐词高光",
+      "icon": "🎙️",
+      "desc": "半透明磨砂胶囊底栏 + 随播讲进度逐词点亮品牌强调色"
+    },
+    {
+      "id": "cinema-minimal",
+      "name": "影院宽银幕极简字幕",
+      "icon": "🎬",
+      "desc": "无底框高对比柔光投影字幕，适合大片叙事"
+    },
+    {
+      "id": "pop-karaoke",
+      "name": "高能社媒卡拉OK跳字",
+      "icon": "⚡",
+      "desc": "当前发音词微放大高光弹跳，适合抖音/小红书竖屏种草"
+    }
+  ],
+  "font_presets": [
+    {
+      "id": "auto",
+      "name": "跟随风格默认",
+      "family": "",
+      "desc": "按当前视觉母版自动匹配无衬线或典雅衬线"
+    },
+    {
+      "id": "sf-display",
+      "name": "Cupertino 发布会体",
+      "family": "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+      "desc": "紧凑负字距雕塑感标题，Apple Keynote 标准气质"
+    },
+    {
+      "id": "inter-geist",
+      "name": "Inter / Geist 极客体",
+      "family": "'Inter', 'Geist', ui-sans-serif, system-ui, 'PingFang SC', 'Noto Sans SC', sans-serif",
+      "desc": "现代硅谷 SaaS（Linear / Vercel）理性几何无衬线"
+    },
+    {
+      "id": "jakarta-modern",
+      "name": "Jakarta 新锐品牌体",
+      "family": "'Plus Jakarta Sans', 'Avenir Next', 'Montserrat', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "desc": "开阔现代字怀，极具国际设计工作室辨识度"
+    },
+    {
+      "id": "editorial-serif",
+      "name": "Editorial 高定衬线",
+      "family": "'Playfair Display', 'Georgia', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif",
+      "desc": "高对比衬线笔画，适合奢侈品、建筑画廊与电影宣言"
+    },
+    {
+      "id": "jetbrains-tech",
+      "name": "JetBrains 硬核等宽",
+      "family": "'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Menlo, 'PingFang SC', monospace",
+      "desc": "精密仪器与开发者工具质感"
+    },
+    {
+      "id": "rounded-candy",
+      "name": "Rounded 亲和圆体",
+      "family": "'Nunito', 'Quicksand', 'Hiragino Maru Gothic ProN', 'YouYuan', 'PingFang SC', sans-serif",
+      "desc": "柔和圆角笔触，适合生活美学与元气社交种草"
+    },
+    {
+      "id": "custom-brand",
+      "name": "企业自定义品牌字体",
+      "family": "'PromoCustomBrandFont', -apple-system, 'PingFang SC', sans-serif",
+      "desc": "启用你在素材库上传的 .woff2 / .ttf 专属品牌字体"
+    }
+  ]
 }

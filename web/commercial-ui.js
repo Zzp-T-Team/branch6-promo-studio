@@ -18,7 +18,10 @@
   ];
 
   const ACTION_LABELS = {
+    ai_storyboard: "✨ AI 智能编排",
     ai_gemini: "✨ AI 智能编排",
+    url_ingest: "🌐 网页链接拆解",
+    render_campaign_pack: "📦 三画幅全渠道包",
     render_30fps: "🎬 30FPS 导出",
     render_60fps: "⚡ 60FPS 高刷导出",
     render_mp4: "🎬 MP4 云端渲染",

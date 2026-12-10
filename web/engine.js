@@ -54,7 +54,7 @@
   // ---------------- State ----------------
   let CFG = {
     aspect: "9:16",
-    motion_options: { transition_override: "auto", particle_preset: "auto", entrance_fx: "auto", fx_intensity: 1.0, spatial_satellites: true },
+    motion_options: { transition_override: "auto", particle_preset: "auto", entrance_fx: "auto", fx_intensity: 1.0, spatial_satellites: true, window_chrome_mode: "auto", brand_palette_mode: "auto", custom_accent: "", text_reveal_mode: "auto", camera_relay: true, stage_framing: "full", subtitle_mode: "off", font_preset: "auto", custom_font_asset_id: "", custom_font_url: "", bezel_3d: true, show_trial_watermark: false },
     style: {
       id: "apple-keynote",
       bpm: 128,
@@ -134,13 +134,18 @@
     media_split_story: 16,
     media_collage_grid: 17,
     media_filmstrip: 18,
+    browser_url_launch: 19,
+    interactive_focus_zoom: 20,
+    theme_flip_compare: 21,
+    webpage_scroll_tour: 22,
+    device_duo_showcase: 23,
   };
 
   const scenes = {};
-  for (let k = 1; k <= 18; k++) scenes[k] = document.getElementById(`scene${k}`);
+  for (let k = 1; k <= 23; k++) scenes[k] = document.getElementById(`scene${k}`);
 
   function showOnly(num) {
-    for (let k = 1; k <= 18; k++) {
+    for (let k = 1; k <= 23; k++) {
       if (scenes[k]) scenes[k].style.display = k === num ? "block" : "none";
     }
   }
@@ -189,6 +194,222 @@
     if (cls) im.className = cls;
     if (styleCss) im.style.cssText = styleCss;
     return im;
+  }
+
+
+
+  const FONT_PRESET_FAMILIES = {
+    "sf-display": "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+    "inter-geist": "'Inter', 'Geist', ui-sans-serif, system-ui, 'PingFang SC', 'Noto Sans SC', sans-serif",
+    "jakarta-modern": "'Plus Jakarta Sans', 'Avenir Next', 'Montserrat', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "editorial-serif": "'Playfair Display', 'Georgia', 'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', serif",
+    "jetbrains-tech": "'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Menlo, 'PingFang SC', monospace",
+    "rounded-candy": "'Nunito', 'Quicksand', 'Hiragino Maru Gothic ProN', 'YouYuan', 'PingFang SC', sans-serif",
+    "custom-brand": "'PromoCustomBrandFont', -apple-system, 'PingFang SC', sans-serif",
+  };
+
+  let LOADED_CUSTOM_FONT_URL = "";
+  async function ensureCustomBrandFontLoaded() {
+    const mo = CFG.motion_options || {};
+    const fontUrl = mo.custom_font_url || (mo.custom_font_asset_id ? `./api/assets/${mo.custom_font_asset_id}` : "");
+    if (!fontUrl || fontUrl === LOADED_CUSTOM_FONT_URL || !window.FontFace) return;
+    try {
+      const ff = new FontFace("PromoCustomBrandFont", `url(${fontUrl})`);
+      const loaded = await ff.load();
+      document.fonts.add(loaded);
+      LOADED_CUSTOM_FONT_URL = fontUrl;
+    } catch {}
+  }
+
+  function autoFitTextSize(el, basePx, thresholdChars = 10) {
+    if (!el) return;
+    const len = (el.textContent || "").trim().length;
+    if (len <= thresholdChars) {
+      el.style.fontSize = `${basePx}px`;
+      return;
+    }
+    const ratio = clamp(1 - (len - thresholdChars) * 0.032, 0.68, 1.0);
+    el.style.fontSize = `${Math.round(basePx * ratio)}px`;
+  }
+
+  function tokenizeFallbackJS(text) {
+    const s = String(text || "").trim();
+    if (!s) return [];
+    const m = s.match(/[A-Za-z0-9._+-]+|[\u4e00-\u9fff]{1,2}|[^\sA-Za-z0-9\u4e00-\u9fff]/g) || [s];
+    const out = [];
+    for (const tok of m) {
+      if (/^[，。！？、；：,.!?;:·—…）》」』\]]+$/.test(tok) && out.length) out[out.length - 1] += tok;
+      else out.push(tok);
+    }
+    return out;
+  }
+
+  function renderSubtitleOverlay(seg, su, tk) {
+    const subLayer = document.getElementById("subtitle-layer");
+    const subBox = document.getElementById("sub-box");
+    const subText = document.getElementById("sub-text");
+    if (!subLayer || !subBox || !subText) return;
+
+    const mo = CFG.motion_options || {};
+    const subMode = mo.subtitle_mode || (CFG.storyboard?.voiceover?.enabled ? "apple-glass" : "off");
+    const rawLine = String(seg.scene?.narration || "").trim();
+    if (subMode === "off" || !rawLine) {
+      subLayer.style.display = "none";
+      return;
+    }
+
+    const isLand = CFG.aspect === "16:9", isSq = CFG.aspect === "1:1";
+    subLayer.style.bottom = isLand ? "46px" : isSq ? "52px" : "88px";
+    subBox.style.fontSize = isLand ? "29px" : isSq ? "26px" : "33px";
+    subBox.className = `mode-${subMode}`;
+    subBox.style.setProperty("--sub-acc", tk.accent || "#38bdf8");
+
+    const v0 = typeof seg.scene.vo_start_su === "number" ? seg.scene.vo_start_su : 0.06;
+    const v1 = typeof seg.scene.vo_end_su === "number" ? seg.scene.vo_end_su : 0.88;
+    if (su < v0 * 0.5 || su > Math.min(0.98, v1 + 0.08)) {
+      subLayer.style.display = "none";
+      return;
+    }
+    subLayer.style.display = "flex";
+    const enterOp = easeOutCubic(invLerp(v0 * 0.5, v0 + 0.06, su));
+    const exitOp = 1 - easeInCubic(invLerp(v1, Math.min(0.98, v1 + 0.08), su));
+    subBox.style.opacity = String(clamp(enterOp * exitOp));
+
+    const tokens = Array.isArray(seg.scene.narration_tokens) && seg.scene.narration_tokens.length
+      ? seg.scene.narration_tokens
+      : tokenizeFallbackJS(rawLine);
+    const prog = clamp((su - v0) / Math.max(0.1, v1 - v0));
+    const activeIdx = Math.min(tokens.length - 1, Math.floor(prog * tokens.length));
+
+    subText.innerHTML = tokens.map((tok, idx) => {
+      const cls = idx === activeIdx ? "sub-tok active" : (idx < activeIdx ? "sub-tok past" : "sub-tok");
+      const safe = String(tok).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<span class="${cls}">${safe}</span>`;
+    }).join("");
+  }
+
+  const BRAND_PALETTE_PRESETS = {
+    "cupertino-blue": { accent: "#0071e3", grad_start: "#38bdf8", grad_mid: "#3b82f6", grad_end: "#8b5cf6" },
+    "linear-violet": { accent: "#8b5cf6", grad_start: "#6366f1", grad_mid: "#a855f7", grad_end: "#ec4899" },
+    "vercel-emerald": { accent: "#10b981", grad_start: "#34d399", grad_mid: "#06b6d4", grad_end: "#3b82f6" },
+    "stripe-indigo": { accent: "#635bff", grad_start: "#38bdf8", grad_mid: "#818cf8", grad_end: "#f43f5e" },
+    "amber-cinema": { accent: "#f59e0b", grad_start: "#fbbf24", grad_mid: "#f97316", grad_end: "#ec4899" },
+  };
+
+  function harmonizeHexJS(hex) {
+    if (!hex || typeof hex !== "string") return null;
+    let hStr = hex.replace("#", "").trim();
+    if (hStr.length === 3) hStr = hStr.split("").map((c) => c + c).join("");
+    if (hStr.length !== 6) return null;
+    const r = parseInt(hStr.slice(0, 2), 16) / 255;
+    const g = parseInt(hStr.slice(2, 4), 16) / 255;
+    const b = parseInt(hStr.slice(4, 6), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) {
+      const d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      switch (mx) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    if (s < 0.14) { h = 0.60; s = 0.82; l = 0.56; }
+    else { s = clamp(s, 0.62, 0.92); l = clamp(l, 0.48, 0.62); }
+    const hlsToHex = (hh, ll, ss) => {
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+      const p = 2 * ll - q;
+      const rr = Math.round(hue2rgb(p, q, hh + 1 / 3) * 255);
+      const gg = Math.round(hue2rgb(p, q, hh) * 255);
+      const bb = Math.round(hue2rgb(p, q, hh - 1 / 3) * 255);
+      return "#" + [rr, gg, bb].map((v) => clamp(v, 0, 255).toString(16).padStart(2, "0")).join("");
+    };
+    return {
+      accent: hlsToHex(h, l, s),
+      grad_start: hlsToHex((h - 0.045 + 1) % 1, Math.min(0.64, l + 0.03), Math.min(0.94, s + 0.04)),
+      grad_mid: hlsToHex((h + 0.085) % 1, Math.min(0.62, l + 0.02), Math.min(0.92, s + 0.02)),
+      grad_end: hlsToHex((h + 0.185) % 1, Math.min(0.62, l + 0.04), Math.min(0.92, s + 0.04)),
+    };
+  }
+
+  function resolveActiveTokens() {
+    const base = CFG.style?.tokens || {};
+    const mo = CFG.motion_options || {};
+    const mode = mo.brand_palette_mode || "auto";
+    if (mode === "auto") return base;
+    if (BRAND_PALETTE_PRESETS[mode]) return { ...base, ...BRAND_PALETTE_PRESETS[mode] };
+    if (mode === "custom" && mo.custom_accent) {
+      const pal = harmonizeHexJS(mo.custom_accent);
+      if (pal) return { ...base, ...pal };
+    }
+    if (mode === "extracted") {
+      const bkPal = CFG.storyboard?.brand_kit?.palette;
+      if (bkPal && bkPal.accent) {
+        return {
+          ...base,
+          accent: bkPal.accent,
+          grad_start: bkPal.grad_start || base.grad_start,
+          grad_mid: bkPal.grad_mid || base.grad_mid,
+          grad_end: bkPal.grad_end || base.grad_end,
+        };
+      }
+      const metas = Object.values(CFG.storyboard?.asset_meta || {});
+      const dom = metas.find((m) => m && m.dominant_color)?.dominant_color;
+      const pal = harmonizeHexJS(dom);
+      if (pal) return { ...base, ...pal };
+    }
+    return base;
+  }
+
+  const FOCUS_ANCHORS = {
+    "auto": [0.58, 0.44],
+    "top-left": [0.26, 0.26],
+    "top-center": [0.50, 0.24],
+    "top-right": [0.74, 0.26],
+    "center-left": [0.26, 0.50],
+    "center": [0.50, 0.48],
+    "center-right": [0.74, 0.50],
+    "bottom-left": [0.26, 0.74],
+    "bottom-center": [0.50, 0.74],
+    "bottom-right": [0.74, 0.74],
+  };
+
+  function resolveFocusPoint(d, meta) {
+    if (typeof d.focus_x === "number" && typeof d.focus_y === "number" && (d.focus_preset === "custom" || !d.focus_preset || d.focus_preset === "auto")) {
+      return [clamp(d.focus_x, 0.12, 0.88), clamp(d.focus_y, 0.12, 0.88)];
+    }
+    if (d.focus_preset && d.focus_preset !== "auto" && FOCUS_ANCHORS[d.focus_preset]) {
+      return FOCUS_ANCHORS[d.focus_preset];
+    }
+    if (meta && typeof meta.focus_x === "number" && typeof meta.focus_y === "number") {
+      return [clamp(meta.focus_x, 0.14, 0.86), clamp(meta.focus_y, 0.14, 0.86)];
+    }
+    return FOCUS_ANCHORS["auto"];
+  }
+
+  function resolveCameraAngles(angleMode, orbitP) {
+    if (angleMode === "front") return [lerp(5, 0, orbitP), 0];
+    if (angleMode === "tilt-left") return [lerp(10, 2, orbitP), lerp(14, 5, orbitP)];
+    if (angleMode === "tilt-right") return [lerp(10, 2, orbitP), lerp(-14, -5, orbitP)];
+    if (angleMode === "isometric") return [lerp(16, 7, orbitP), lerp(-16, -7, orbitP)];
+    return [lerp(12, 2, easeOutCubic(orbitP)), lerp(-10, 4, easeInOutCubic(orbitP))];
+  }
+
+  function bezierCursorPos(x0, y0, x1, y1, p) {
+    const t = easeInOutCubic(clamp(p));
+    const cx = (x0 + x1) * 0.5 + (y1 - y0) * 0.20;
+    const cy = Math.min(y0, y1) - Math.abs(x1 - x0) * 0.15;
+    const u = 1 - t;
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1];
   }
 
   function normalizeScenes(sb) {
@@ -278,7 +499,7 @@
 
     const winW = isLand ? 840 : isSq ? 660 : 880;
     const winH = Math.round((winW * 2) / 3);
-    ["s2-win", "s3-win", "s4-real-win", "s6-start-win", "s6-room-win", "s8-win"].forEach((id) => {
+    ["s2-win", "s3-win", "s4-real-win", "s6-start-win", "s6-room-win", "s8-win", "s19-win", "s20-win", "s21-win", "s22-win"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.style.width = `${winW}px`;
@@ -460,6 +681,25 @@
     if (s18Head) {
       s18Head.style.fontSize = isLand ? "72px" : isSq ? "64px" : "82px";
     }
+    ["s19-title", "s20-title", "s21-title", "s22-title", "s23-title"].forEach((tid) => {
+      const el = document.getElementById(tid);
+      if (el) el.style.fontSize = isLand ? "62px" : isSq ? "56px" : "74px";
+    });
+    const dDesk = document.getElementById("s23-desk-win");
+    const dPhone = document.getElementById("s23-phone-win");
+    if (dDesk && dPhone) {
+      const dw = isLand ? 860 : isSq ? 650 : 840;
+      const dh = Math.round(dw * 0.65);
+      dDesk.style.width = `${dw}px`;
+      dDesk.style.height = `${dh}px`;
+      dDesk.style.marginRight = isLand ? "120px" : isSq ? "80px" : "0px";
+      const pw = isLand ? 250 : isSq ? 210 : 285;
+      const ph = Math.round(pw * 2.02);
+      dPhone.style.width = `${pw}px`;
+      dPhone.style.height = `${ph}px`;
+      dPhone.style.right = isLand ? "210px" : isSq ? "64px" : "46px";
+      dPhone.style.bottom = isLand ? "-28px" : isSq ? "-26px" : "-110px";
+    }
   }
 
   // ---------------- Cached Per-Scene DOM Builders ----------------
@@ -478,6 +718,12 @@
   let s17TileEls = [];
   let s18FrameEls = [];
   let s18DotEls = [];
+  let s19MediaEl = null;
+  let s20MediaEl = null;
+  let s22MediaEl = null;
+  let s22ChapterEls = [];
+  let s23DeskEl = null;
+  let s23PhoneEl = null;
   const s3BarFills = [];
 
   function resolveEntranceFx() {
@@ -541,14 +787,17 @@
   buildStaticBars();
 
   function applyGlobalStyleChrome() {
-    const tk = CFG.style.tokens;
+    const tk = resolveActiveTokens();
     const sb = CFG.storyboard;
     const stage = document.getElementById("stage");
     stage.style.setProperty("--g1", tk.grad_start);
     stage.style.setProperty("--g2", tk.grad_mid);
     stage.style.setProperty("--g3", tk.grad_end);
 
-    if (tk.font_mode === "serif") {
+    const fPreset = CFG.motion_options?.font_preset || "auto";
+    if (fPreset !== "auto" && FONT_PRESET_FAMILIES[fPreset]) {
+      document.body.style.fontFamily = FONT_PRESET_FAMILIES[fPreset];
+    } else if (tk.font_mode === "serif") {
       document.body.style.fontFamily = "'Noto Serif CJK SC', 'Noto Serif SC', 'SimSun', serif";
     } else {
       document.body.style.fontFamily = "'Noto Sans CJK SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
@@ -630,12 +879,42 @@
     s3BarFills.forEach((f) => {
       f.style.background = `linear-gradient(90deg, ${tk.grad_start}, ${tk.grad_mid}, ${tk.accent})`;
     });
+    const mo = CFG.motion_options || {};
+    const wMode = mo.window_chrome_mode || "auto";
+    const domainLbl = CFG.storyboard?.brand_kit?.domain || CFG.storyboard?.website_domain || ((CFG.storyboard?.brand_name || "studio").toLowerCase().replace(/\s+/g, "") + ".studio");
+    document.querySelectorAll(".auto-url-label").forEach((el) => { el.textContent = domainLbl; });
+    document.querySelectorAll(".auto-browser-bar").forEach((bar) => {
+      const show = wMode === "macos-glass";
+      bar.style.display = show ? "flex" : "none";
+      if (bar.parentElement) bar.parentElement.classList.toggle("has-topbar", show);
+    });
+    ["s19-topbar", "s20-topbar", "s21-topbar", "s22-topbar", "s23-topbar"].forEach((id) => {
+      const bar = document.getElementById(id);
+      if (bar) {
+        const hide = wMode === "frameless-shadow" || wMode === "arc-minimal";
+        bar.style.display = hide ? "none" : "flex";
+      }
+    });
+    const breatheEl = document.getElementById("stage-breathe-frame");
+    if (breatheEl) {
+      breatheEl.style.display = mo.stage_framing === "editorial-frame" ? "block" : "none";
+      breatheEl.style.borderColor = hexToRgba(tk.grad_start, 0.24);
+    }
+    const useBezel3d = mo.bezel_3d !== false && chrome !== "swiss-grid" && chrome !== "jitter-pop";
+    document.querySelectorAll(".beam-shell, .media-phone-frame").forEach((el) => {
+      el.classList.toggle("bezel-3d", useBezel3d);
+    });
+    const wmEl = document.getElementById("trial-watermark");
+    if (wmEl) {
+      wmEl.style.display = mo.show_trial_watermark ? "block" : "none";
+    }
+
     heroImgObj.src = getAssetUrl("hero_image");
     document.getElementById("s7-logo-img").src = getAssetUrl("brand_logo");
   }
 
   function bindSceneDOM(segIdx, seg, sceneIsDark) {
-    const tk = CFG.style.tokens;
+    const tk = resolveActiveTokens();
     const sb = CFG.storyboard;
     const chrome = tk.chrome || "apple-glass";
     const isSwiss = chrome === "swiss-grid";
@@ -797,6 +1076,19 @@
       document.getElementById("s7-brand").textContent = d.brand_name || sb.brand_name || "有剧";
       document.getElementById("s7-sub").textContent = d.brand_subtitle || sb.brand_subtitle || "AI 短剧创作台";
       document.getElementById("s7-tag").textContent = d.tagline || sb.tagline || "好剧本，更进一步。";
+      const ctaPill = document.getElementById("s7-cta-pill");
+      const ctaTxt = (d.cta_text || sb.brand_kit?.cta_text || "").trim();
+      if (ctaPill) {
+        if (ctaTxt) {
+          ctaPill.style.display = "inline-flex";
+          ctaPill.style.background = `linear-gradient(100deg, ${tk.accent}, ${tk.grad_mid})`;
+          document.getElementById("s7-cta-text").textContent = ctaTxt;
+          const targetHref = d.website_url || sb.brand_kit?.url || (sb.website_domain ? `https://${sb.website_domain}` : "#");
+          ctaPill.href = targetHref;
+        } else {
+          ctaPill.style.display = "none";
+        }
+      }
       return;
     }
 
@@ -1189,6 +1481,103 @@
         s18DotEls.push(dot);
       });
       document.getElementById("s18-tag").style.background = tk.accent;
+      return;
+    }
+
+    if (type === "browser_url_launch") {
+      const domainTxt = d.url_text || sb.brand_kit?.domain || sb.website_domain || "promo.youju.studio";
+      document.getElementById("s19-omni-icon").style.background = `linear-gradient(135deg, ${tk.grad_start}, ${tk.accent})`;
+      document.getElementById("s19-omni-caret").style.background = tk.accent;
+      document.getElementById("s19-bar-url").textContent = domainTxt;
+      document.getElementById("s19-title").textContent = d.title || sb.brand_subtitle || "新一代智能网页体验";
+      document.getElementById("s19-sub").textContent = d.subtitle || sb.tagline || "打开浏览器 · 零门槛即刻投入创作";
+      const box = document.getElementById("s19-media-box");
+      box.innerHTML = "";
+      s19MediaEl = createMediaEl(d.asset_key || "hero_image", "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;");
+      box.appendChild(s19MediaEl);
+      return;
+    }
+
+    if (type === "interactive_focus_zoom") {
+      const ak = d.asset_key || "ui_docs";
+      const meta = getAssetMeta(ak) || {};
+      document.getElementById("s20-eyebrow").textContent = d.eyebrow || "INTERACTIVE // SPOTLIGHT";
+      document.getElementById("s20-eyebrow").style.color = tk.accent;
+      document.getElementById("s20-title").textContent = d.title || meta.caption || "核心交互 · 一键直达";
+      document.getElementById("s20-bar-url").textContent = sb.brand_kit?.domain || meta.caption || "FEATURE // MACRO";
+      const box = document.getElementById("s20-media-box");
+      box.innerHTML = "";
+      s20MediaEl = createMediaEl(ak, "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;");
+      box.appendChild(s20MediaEl);
+      const callout = document.getElementById("s20-callout");
+      callout.textContent = d.callout_pill || "✦ 毫秒级响应 · 所见即所得";
+      callout.style.background = isJitter ? "#facc15" : `linear-gradient(95deg, ${tk.accent}, ${tk.grad_mid})`;
+      callout.style.color = isJitter ? "#09090b" : "#ffffff";
+      document.getElementById("s20-focus-ring").style.borderColor = tk.accent;
+      document.getElementById("s20-focus-ring").style.boxShadow = `0 0 36px ${hexToRgba(tk.accent, 0.72)}`;
+      return;
+    }
+
+    if (type === "theme_flip_compare") {
+      document.getElementById("s21-title").textContent = d.title || "全天候美学 · 双态丝滑切换";
+      document.getElementById("s21-sub").textContent = d.subtitle || "像素级色彩与对比度调校 · 昼夜皆出众";
+      document.getElementById("s21-bar-url").textContent = sb.brand_kit?.domain || "THEME // COMPARE";
+      document.getElementById("s21-tag-a").textContent = d.label_left || "LIGHT MODE";
+      document.getElementById("s21-tag-b").textContent = d.label_right || "DARK MODE";
+      const boxA = document.getElementById("s21-box-a");
+      const boxB = document.getElementById("s21-box-b");
+      boxA.innerHTML = "";
+      boxB.innerHTML = "";
+      boxA.appendChild(createMediaEl(d.asset_left || "ui_start", "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;"));
+      boxB.appendChild(createMediaEl(d.asset_right || "ui_welcome", "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;"));
+      document.getElementById("s21-laser").style.boxShadow = `0 0 30px 8px ${hexToRgba(tk.accent, 0.88)}`;
+      return;
+    }
+
+    if (type === "webpage_scroll_tour") {
+      const ak = d.asset_key || "ui_breakdown";
+      document.getElementById("s22-eyebrow").textContent = d.eyebrow || "FULLPAGE // EXPERIENCE";
+      document.getElementById("s22-eyebrow").style.color = tk.accent;
+      document.getElementById("s22-title").textContent = d.title || "沉浸式长页排版 · 一气呵成";
+      document.getElementById("s22-sub").textContent = d.subtitle || "从首屏主张到核心细节，纵享丝滑浏览";
+      document.getElementById("s22-bar-url").textContent = d.url_bar || sb.brand_kit?.domain || "product.studio/overview";
+      document.getElementById("s22-scroll-thumb").style.background = tk.accent;
+      const scBox = document.getElementById("s22-scroll-content");
+      scBox.innerHTML = "";
+      s22MediaEl = createMediaEl(ak, "", "width:100%; height:auto; min-height:145%; object-fit:cover; object-position:top center; display:block;");
+      scBox.appendChild(s22MediaEl);
+      const chWrap = document.getElementById("s22-chapters");
+      chWrap.innerHTML = "";
+      s22ChapterEls = [];
+      const chs = Array.isArray(d.chapters) && d.chapters.length ? d.chapters : ["首屏视觉主张", "模块化核心特性", "云端高效交付"];
+      chs.slice(0, 4).forEach((ch, ci) => {
+        const pill = document.createElement("span");
+        pill.className = "media-tag-pill";
+        pill.style.cssText = `border:1px solid ${hexToRgba(tk.grad_start, 0.38)}; font-size:21px; font-weight:800;`;
+        pill.textContent = `0${ci + 1} · ${ch}`;
+        chWrap.appendChild(pill);
+        s22ChapterEls.push(pill);
+      });
+      return;
+    }
+
+    if (type === "device_duo_showcase") {
+      const badge = document.getElementById("s23-badge");
+      badge.textContent = d.badge || "DESKTOP + MOBILE // 60FPS";
+      badge.style.background = hexToRgba(tk.grad_start, 0.18);
+      badge.style.border = `1px solid ${hexToRgba(tk.grad_start, 0.45)}`;
+      badge.style.color = sceneIsDark ? "#ffffff" : tk.text_light;
+      document.getElementById("s23-title").textContent = d.title || "桌面与移动 · 全端无缝自适应";
+      document.getElementById("s23-sub").textContent = d.subtitle || "无论宽屏工作台还是掌上移动视图，同样丝滑出众";
+      document.getElementById("s23-bar-url").textContent = d.url_bar || sb.brand_kit?.domain || "promo.youju.studio";
+      const dBox = document.getElementById("s23-desk-box");
+      const pBox = document.getElementById("s23-phone-box");
+      dBox.innerHTML = "";
+      pBox.innerHTML = "";
+      s23DeskEl = createMediaEl(d.desktop_key || "ui_welcome", "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;");
+      s23PhoneEl = createMediaEl(d.mobile_key || d.desktop_key || "ui_start", "", "width:100%; height:100%; object-fit:cover; object-position:top center; display:block;");
+      dBox.appendChild(s23DeskEl);
+      pBox.appendChild(s23PhoneEl);
     }
   }
 
@@ -1237,7 +1626,31 @@
 
   function revealMatte(id, p) {
     const el = document.getElementById(id);
-    if (el) el.style.transform = `translateY(${lerp(114, 0, easeOutCubic(clamp(p)))}%)`;
+    if (!el) return;
+    const x = clamp(p);
+    const mode = CFG.motion_options?.text_reveal_mode || "auto";
+    if (mode === "optical-blur") {
+      const e = easeOutCubic(x);
+      if (el.parentElement && el.parentElement.classList.contains("matte-clip")) {
+        el.parentElement.style.overflow = x < 0.98 ? "visible" : "hidden";
+      }
+      const bl = lerp(16, 0, e);
+      el.style.opacity = String(clamp(e * 1.15));
+      el.style.filter = bl > 0.25 ? `blur(${bl.toFixed(1)}px)` : "none";
+      el.style.transform = `translateY(${lerp(24, 0, e)}%) scale(${lerp(0.93, 1.0, e)})`;
+    } else if (mode === "spring-scale") {
+      const s = springOut(x);
+      el.style.opacity = String(easeOutCubic(clamp(x * 1.6)));
+      el.style.filter = "none";
+      el.style.transform = `translateY(${lerp(56, 0, s)}%) scale(${lerp(0.84, 1.0, s)})`;
+    } else {
+      if (el.parentElement && el.parentElement.classList.contains("matte-clip")) {
+        el.parentElement.style.overflow = "hidden";
+      }
+      el.style.opacity = "1";
+      el.style.filter = "none";
+      el.style.transform = `translateY(${lerp(114, 0, easeOutCubic(x))}%)`;
+    }
   }
 
   function drawDirector(sharpRatio) {
@@ -1397,7 +1810,7 @@
   }
 
   function renderArchetype(seg, su, t, sceneIsDark) {
-    const tk = CFG.style.tokens;
+    const tk = resolveActiveTokens();
     const chrome = tk.chrome || "apple-glass";
     const fxMode = resolveEntranceFx();
     const d = seg.scene.data || {};
@@ -1683,6 +2096,12 @@
       document.getElementById("s7-sub").style.opacity = String(stOp);
       document.getElementById("s7-sub").style.transform = `translateY(${lerp(24, 0, stOp)}px)`;
       document.getElementById("s7-tag").style.opacity = String(easeOutCubic(invLerp(0.36, 0.54, su)));
+      const ctaPill = document.getElementById("s7-cta-pill");
+      if (ctaPill && ctaPill.style.display !== "none") {
+        const cp = springOut(invLerp(0.42, 0.64, su));
+        ctaPill.style.opacity = String(easeOutCubic(invLerp(0.42, 0.54, su)));
+        ctaPill.style.transform = `translateY(${lerp(28, 0, cp)}px) scale(${lerp(0.82, 1.0, cp)})`;
+      }
       document.getElementById("s7-fadeout").style.opacity = String(easeInOutCubic(invLerp(0.88, 1.0, su)));
       return;
     }
@@ -1764,6 +2183,162 @@
       document.getElementById("s18-progress").textContent = `0${idx + 1} / 0${cnt}`;
       document.getElementById("s18-headline").textContent = cur.headline;
       revealMatte("s18-headline", invLerp(0, 0.26, fu));
+      return;
+    }
+
+    if (type === "browser_url_launch") {
+      const omni = document.getElementById("s19-omnibox");
+      const bStage = document.getElementById("s19-browser-stage");
+      const urlTxt = String(d.url_text || CFG.storyboard?.brand_kit?.domain || "promo.youju.studio");
+      const typeP = invLerp(0.05, 0.36, su);
+      const charCnt = Math.max(1, Math.round(typeP * urlTxt.length));
+      document.getElementById("s19-omni-text").textContent = urlTxt.slice(0, charCnt);
+      document.getElementById("s19-omni-caret").style.opacity = Math.sin(t * 16) > 0 ? "1" : "0.15";
+
+      const morphP = easeInOutCubic(invLerp(0.40, 0.54, su));
+      const omniIn = springOut(invLerp(0, 0.16, su));
+      const enterBtn = document.getElementById("s19-omni-enter");
+      const pressFlash = su >= 0.37 && su <= 0.44;
+      enterBtn.style.background = pressFlash ? tk.accent : "rgba(255,255,255,0.12)";
+      enterBtn.style.transform = `scale(${pressFlash ? 0.92 : 1.0})`;
+
+      omni.style.opacity = String(clamp(1 - morphP * 1.25));
+      omni.style.transform = `translateY(${lerp(0, -140, morphP)}px) scale(${lerp(0.84, 1.0, omniIn) * lerp(1.0, 1.18, morphP)})`;
+
+      bStage.style.opacity = String(morphP);
+      revealMatte("s19-title", invLerp(0.44, 0.64, su));
+      document.getElementById("s19-sub").style.opacity = String(easeOutCubic(invLerp(0.50, 0.68, su)));
+      const orbitP = invLerp(0.42, 0.98, su);
+      const [rx, ry] = resolveCameraAngles(d.camera_angle || "auto", orbitP);
+      const winSc = lerp(0.82, 1.0, springOut(invLerp(0.42, 0.68, su)));
+      document.getElementById("s19-win").style.transform = `perspective(1600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${winSc})`;
+      if (s19MediaEl) s19MediaEl.style.transform = `scale(${lerp(1.08, 1.0, easeOutCubic(orbitP))})`;
+      document.getElementById("s19-sheen").style.transform = `translateX(${lerp(0, 1650, invLerp(0.48, 0.86, su))}px) rotate(24deg)`;
+      return;
+    }
+
+    if (type === "interactive_focus_zoom") {
+      const ak = d.asset_key || "ui_docs";
+      const meta = getAssetMeta(ak);
+      const [fx, fy] = resolveFocusPoint(d, meta);
+      const zoomMax = clamp(Number(d.zoom_scale) || 1.85, 1.25, 2.5);
+
+      document.getElementById("s20-eyebrow").style.opacity = String(easeOutCubic(invLerp(0, 0.16, su)));
+      revealMatte("s20-title", invLerp(0.02, 0.22, su));
+
+      const enterP = springOut(invLerp(0, 0.24, su));
+      const zoomIn = easeInOutCubic(invLerp(0.20, 0.56, su));
+      const zoomOut = easeInOutCubic(invLerp(0.84, 0.98, su));
+      const zActive = zoomIn * (1 - zoomOut * 0.58);
+
+      const [baseRx, baseRy] = resolveCameraAngles(d.camera_angle || "auto", invLerp(0, 0.95, su));
+      const tiltX = d.camera_angle && d.camera_angle !== "auto" ? baseRx : lerp(10, (fy - 0.5) * 9, zoomIn);
+      const tiltY = d.camera_angle && d.camera_angle !== "auto" ? baseRy : lerp(-6, (0.5 - fx) * 15, zActive);
+      const win = document.getElementById("s20-win");
+      win.style.transform = `perspective(1600px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(${lerp(0.88, 1.02, enterP)})`;
+
+      const mBox = document.getElementById("s20-media-box");
+      mBox.style.transformOrigin = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
+      mBox.style.transform = `scale(${lerp(1.0, zoomMax, zActive)})`;
+
+      const dimmer = document.getElementById("s20-dimmer");
+      dimmer.style.background = `radial-gradient(circle at ${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%, rgba(0,0,0,0) 16%, rgba(4,7,15,${(0.56 * zActive).toFixed(3)}) 72%)`;
+
+      const fRing = document.getElementById("s20-focus-ring");
+      fRing.style.left = `${(fx * 100).toFixed(1)}%`;
+      fRing.style.top = `${(fy * 100).toFixed(1)}%`;
+      const ringPulse = su >= 0.56 && su <= 0.86 ? Math.sin(invLerp(0.56, 0.86, su) * Math.PI) : 0;
+      fRing.style.opacity = String(ringPulse * 0.85);
+      fRing.style.transform = `scale(${lerp(0.65, 1.35, invLerp(0.56, 0.86, su))})`;
+
+      if (d.show_cursor !== false && su >= 0.18 && su <= 0.90) {
+        const winW = parseFloat(win.style.width) || 880;
+        const winH = parseFloat(win.style.height) || 580;
+        const tx = STAGE_W * 0.5 + (fx - 0.5) * winW * 0.78;
+        const ty = STAGE_H * 0.53 + (fy - 0.5) * winH * 0.72;
+        const [cx, cy] = bezierCursorPos(STAGE_W * 0.16, STAGE_H * 0.80, tx, ty, invLerp(0.20, 0.55, su));
+        setCursor(cx, cy, true, (su - 0.57) * 3.8, tk.accent);
+      }
+
+      const callout = document.getElementById("s20-callout");
+      const cp = springOut(invLerp(0.59, 0.76, su));
+      callout.style.opacity = String(easeOutCubic(invLerp(0.59, 0.68, su)));
+      callout.style.transform = `translateY(${lerp(28, 0, cp)}px) scale(${lerp(0.84, 1.0, cp)})`;
+      return;
+    }
+
+    if (type === "theme_flip_compare") {
+      revealMatte("s21-title", invLerp(0, 0.20, su));
+      document.getElementById("s21-sub").style.opacity = String(easeOutCubic(invLerp(0.08, 0.26, su)));
+      const enterP = springOut(invLerp(0, 0.24, su));
+      const orbitP = invLerp(0.06, 0.96, su);
+      const [rx, ry] = resolveCameraAngles(d.camera_angle || "auto", orbitP);
+      const win = document.getElementById("s21-win");
+      win.style.transform = `perspective(1600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${lerp(0.86, 1.0, enterP)})`;
+
+      const wipeP = su < 0.72
+        ? easeInOutCubic(invLerp(0.18, 0.64, su))
+        : lerp(1.0, 0.50, easeInOutCubic(invLerp(0.74, 0.94, su)));
+      const pct = clamp(wipeP * 100, 4, 96);
+      document.getElementById("s21-clip-b").style.clipPath = `inset(0 0 0 ${pct.toFixed(2)}%)`;
+      document.getElementById("s21-laser").style.left = `${pct.toFixed(2)}%`;
+      document.getElementById("s21-tag-a").style.opacity = String(pct > 18 ? 0.95 : 0.25);
+      document.getElementById("s21-tag-b").style.opacity = String(pct < 82 ? 0.95 : 0.25);
+      return;
+    }
+
+    if (type === "webpage_scroll_tour") {
+      document.getElementById("s22-eyebrow").style.opacity = String(easeOutCubic(invLerp(0, 0.16, su)));
+      revealMatte("s22-title", invLerp(0.02, 0.20, su));
+      document.getElementById("s22-sub").style.opacity = String(easeOutCubic(invLerp(0.08, 0.26, su)));
+
+      const enterP = springOut(invLerp(0, 0.24, su));
+      const orbitP = invLerp(0.06, 0.96, su);
+      const [rx, ry] = resolveCameraAngles(d.camera_angle || "tilt-left", orbitP);
+      const win = document.getElementById("s22-win");
+      win.style.transform = `perspective(1600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${lerp(0.86, 1.01, enterP)})`;
+
+      const scrollP = easeInOutCubic(invLerp(0.16, 0.88, su));
+      const vp = document.getElementById("s22-viewport");
+      const scBox = document.getElementById("s22-scroll-content");
+      const maxShift = Math.max(180, (scBox.scrollHeight || 980) - (vp.clientHeight || 540));
+      scBox.style.transform = `translateY(${-scrollP * maxShift}px)`;
+      document.getElementById("s22-scroll-thumb").style.transform = `translateY(${scrollP * 190}%)`;
+
+      const chCnt = s22ChapterEls.length || 1;
+      const activeCh = Math.min(chCnt - 1, Math.floor(scrollP * chCnt * 0.999));
+      s22ChapterEls.forEach((pill, ci) => {
+        const isAct = ci === activeCh;
+        pill.style.background = isAct ? tk.accent : hexToRgba(tk.grad_start, 0.14);
+        pill.style.color = "#ffffff";
+        pill.style.transform = `scale(${isAct ? 1.06 : 0.96})`;
+        pill.style.opacity = isAct ? "1" : "0.62";
+      });
+      return;
+    }
+
+    if (type === "device_duo_showcase") {
+      const badge = document.getElementById("s23-badge");
+      badge.style.opacity = String(easeOutCubic(invLerp(0, 0.16, su)));
+      revealMatte("s23-title", invLerp(0.03, 0.22, su));
+      document.getElementById("s23-sub").style.opacity = String(easeOutCubic(invLerp(0.10, 0.28, su)));
+
+      const dIn = springOut(invLerp(0.02, 0.30, su));
+      const pIn = springOut(invLerp(0.14, 0.44, su));
+      const orbitP = invLerp(0.08, 0.98, su);
+      const [rx, ry] = resolveCameraAngles(d.camera_angle || "auto", orbitP);
+
+      const deskWin = document.getElementById("s23-desk-win");
+      const phoneWin = document.getElementById("s23-phone-win");
+      deskWin.style.opacity = String(easeOutCubic(invLerp(0.02, 0.16, su)));
+      deskWin.style.transform = `perspective(1600px) rotateX(${rx}deg) rotateY(${ry + 4}deg) scale(${lerp(0.84, 1.0, dIn)})`;
+      if (s23DeskEl) s23DeskEl.style.transform = `scale(${lerp(1.06, 1.0, easeOutCubic(orbitP))})`;
+      document.getElementById("s23-sheen").style.transform = `translateX(${lerp(0, 1600, invLerp(0.24, 0.74, su))}px) rotate(24deg)`;
+
+      const floatY = Math.sin(orbitP * Math.PI * 1.5) * -14;
+      phoneWin.style.opacity = String(easeOutCubic(invLerp(0.14, 0.28, su)));
+      phoneWin.style.transform = `translateY(${lerp(90, 0, pIn) + floatY}px) perspective(1400px) rotateY(${lerp(-18, -9, orbitP)}deg) rotateX(${lerp(8, 2, orbitP)}deg) scale(${lerp(0.76, 1.0, pIn)})`;
+      return;
     }
   }
 
@@ -1772,8 +2347,12 @@
     const dur = Number(CFG.style.duration_sec) || 26.25;
     const t = clamp(frame / fps, 0, dur);
     const u = t / dur;
-    const tk = CFG.style.tokens;
+    const tk = resolveActiveTokens();
     const sb = CFG.storyboard;
+    const stageEl = document.getElementById('stage');
+    stageEl.style.setProperty('--g1', tk.grad_start);
+    stageEl.style.setProperty('--g2', tk.grad_mid);
+    stageEl.style.setProperty('--g3', tk.grad_end);
     const mo = CFG.motion_options || {};
     const shaderId = tk.bg_shader || "apple-halo";
     const transOverride = mo.transition_override && mo.transition_override !== "auto" ? mo.transition_override : null;
@@ -1815,14 +2394,32 @@
     document.getElementById("overlay-swiss").style.color = sceneIsDark ? tk.text_dark : tk.text_light;
 
     // Bind dynamic DOM once per scene segment change
-    const bindKey = `${seg.idx}:${seg.scene.type}:${sceneIsDark}:${CFG.aspect}:${CFG.style.id}`;
+    const bindKey = `${seg.idx}:${seg.scene.type}:${sceneIsDark}:${CFG.aspect}:${CFG.style.id}:${mo.brand_palette_mode || "auto"}:${mo.custom_accent || ""}:${mo.window_chrome_mode || "auto"}`;
     if (LAST_BOUND_KEY !== bindKey) {
       LAST_BOUND_KEY = bindKey;
       bindSceneDOM(seg.idx, seg, sceneIsDark);
+      const isLand = CFG.aspect === "16:9", isSq = CFG.aspect === "1:1";
+      const baseH = isLand ? 62 : isSq ? 56 : 74;
+      ["s2-rw-title", "s8-title", "s9-title", "s11-title", "s12-title", "s13-title", "s14-title", "s15-title", "s16-title", "s17-title", "s18-headline", "s19-title", "s20-title", "s21-title", "s22-title", "s23-title"].forEach((tid) => {
+        autoFitTextSize(document.getElementById(tid), baseH, isLand ? 13 : 9);
+      });
     }
 
-    showOnly(ARCH_TO_SCENE_NUM[seg.scene.type] || 1);
+    const activeNum = ARCH_TO_SCENE_NUM[seg.scene.type] || 1;
+    showOnly(activeNum);
     renderArchetype(seg, su, t, sceneIsDark);
+
+    // Apple-style Optical Cross-Scene Camera Scale Relay (continuous breathing depth across cuts)
+    const activeScEl = scenes[activeNum];
+    if (activeScEl) {
+      if (mo.camera_relay !== false && TIMELINE.segments.length > 1) {
+        const inRelay = seg.idx > 0 ? lerp(0.968, 1.0, easeOutCubic(invLerp(0, 0.14, su))) : 1.0;
+        const outRelay = seg.idx < TIMELINE.segments.length - 1 ? lerp(1.0, 1.036, easeInCubic(invLerp(0.88, 1.0, su))) : 1.0;
+        activeScEl.style.transform = `scale(${(inRelay * outRelay).toFixed(4)})`;
+      } else {
+        activeScEl.style.transform = "none";
+      }
+    }
 
     // Deterministically seek any visible <video> elements to match segment local time
     const activeSceneEl = scenes[ARCH_TO_SCENE_NUM[seg.scene.type] || 1];
@@ -1843,6 +2440,7 @@
     const particleId = mo.particle_preset && mo.particle_preset !== "auto" ? mo.particle_preset : (tk.particle_preset || tk.default_particles || "none");
     drawAtmosphere(shaderId, t, bgIsDark, tk, fxIntensity);
     drawParticles(particleId, t, bgIsDark, tk, fxIntensity);
+    renderSubtitleOverlay(seg, su, tk);
 
     // Dynamic Fullscreen Transitions across dynamic boundaries
     let activeTrans = null;
@@ -1869,6 +2467,11 @@
     window.renderAt(frame, fps);
     const activeScene = Object.values(scenes).find((el) => el && el.style.display !== "none");
     if (!activeScene) return;
+    const pendingImgs = Array.from(activeScene.querySelectorAll("img")).filter((im) => !im.complete || im.naturalWidth === 0);
+    if (pendingImgs.length) {
+      await Promise.all(pendingImgs.map((im) => im.decode().catch(() => {})));
+      window.renderAt(frame, fps);
+    }
     const videos = Array.from(activeScene.querySelectorAll("video"));
     if (!videos.length) return;
     await Promise.all(
@@ -1909,7 +2512,7 @@
     applyGlobalStyleChrome();
     applyAspectLayout();
     return Promise.all([
-      document.fonts.ready,
+      ensureCustomBrandFontLoaded().then(() => document.fonts.ready),
       heroImgObj.decode().catch(() => {}),
       ...Array.from(document.images).map((im) => im.decode().catch(() => {})),
     ]);

@@ -1,23 +1,33 @@
-# 有剧 · 视觉大片工坊（Promo Studio）
+# 有剧 · 视觉大片工坊 v7.0（Flagship Modular Web Promo & Motion Studio）
 
-集成了 **6 套主流高设计感宣传片风格**、**固化提示词库（Prompt Vault）**、**实时 60fps 交互式预览播放器**、**拖拽素材绑定**、**合规敏感词扫描** 与 **服务端无头浏览器 + FFmpeg 高清 MP4 渲染** 的独立宣传片工作台。
+对标 **Apple Keynote + Screen Studio + Jitter + Canva** 打造的全栈商业化网页宣传片工作台。支持**粘贴网址一键多端拆解**、**已登录后台实时操作录制**、**免费神经网络人声旁白 + 侧链闪避配乐 + 逐词高光字幕**、**底部磁性双轨时间轴**、**企业自定义品牌字体与 3D 钛金属厚度样机**、**浏览器本地 0 积分 720p 极速下载**、**免登录云端打点审片短链** 与 **一键三画幅全渠道矩阵包导出**。
 
-## 6 套复现风格
+## v7.0 全新商业旗舰能力一览
 
-1. **`apple-keynote`（苹果发布会 · 极简黑白 · 128 BPM）**：纯黑/纯白高反差频闪、雕塑级大字、Screen Studio 光标微距缩放、卡片全屏展开转场。
-2. **`linear-obsidian`（Linear / Vercel · 深空精密玻璃 · 122 BPM）**：深空坐标网格、旋转流光边框（Border Beam）、等宽 HUD 指示器、3D 轨道推镜。
-3. **`swiss-kinetic`（瑞士国际主义 · 平面快闪 · 132 BPM）**：米白纸感 × 国际朱红 × 炭黑、严格网格线与编号索引、高对比硬边海报框。
-4. **`framer-aurora`（Framer / Raycast · 液态极光 3D · 126 BPM）**：Canvas 实时流动极光、磨砂玻璃卡片、三卡碰撞冲击波合一片段。
-5. **`cinema-teaser`（电影级预告 · 宽银幕光影 · 104 BPM）**：电影遮幅黑边、典雅宋体、缓慢聚光灯扫光与宽银幕推镜。
-6. **`jitter-pop`（Jitter / 社媒高能 · 撞色卡点 · 136 BPM）**：电光蓝 × 纯白 × 明黄高饱和撞色、倾斜动势与超快节拍弹出。
+1. **🌐 粘贴链接一键拆解 + 网页真实动态微交互实录（`url_ingestor.py`）**
+   - `2× Retina` 并发抓取桌面首屏、移动端 `390×844` 竖屏、DOM 区块特写、全景长网页、昼夜双主题对比图与品牌色护栏，并自动控制真实光标录制 `2.8s` 网页动态悬停/输入微交互视频直嵌微距特写镜头。
+   - **🔴 Screen Studio 网页实录模式 + `Ctrl+V` 剪贴板截图直贴**：针对需登录的 SaaS 内部后台，支持在工作台内直接录制任意操作窗口并打点标记微距高光，自动套上 3D 毛玻璃舞台成片。
+2. **🎙️ 零成本 AI 发布会人声旁白 + 广播级侧链闪避混音 + 逐词卡拉 OK 字幕（`tts_engine.py` + `audio_engine.py`）**
+   - 内置 6 款 `edge-tts` 免费高自然度中英神经网络音色（离线自动无缝降级音节估算 + 浏览器 WebSpeech 预演）。
+   - 自动按语音真实长度撑开各分镜时长占比防止吞字；人声播讲时背景音乐自动平滑下压 `-8.8dB`（Sidechain Ducking）；支持苹果毛玻璃逐词点亮等 3 套高光字幕。
+3. **🧲 底部双轨可视化磁性时间轴 + 25 步撤销栈（`#mag-timeline`）**
+   - 上轨可直观点击跳镜、双击单镜循环、拖拽分镜交界手柄实时改时长并**自动磁性吸附 BPM 鼓点网格**；下轨实时绘制鼓点峰值波形与 AI 旁白语音区间；支持 `Ctrl/Cmd+Z` 撤销重做与空格键启停。
+4. **👁️ 多模态 AI 视觉构图质检（`agy_client.py` + `POST /api/ai/visual-critic`）**
+   - 优先调用 Gemini Vision（离线自动切换本地 NumPy 梯度显著性视觉算法）对界面做美学评分，自动识别核心交互按钮坐标并设定最佳推镜倍率与 3D 视差机位。
+5. **🔤 品牌字体库（Typography Vault）与 3D 立体金属厚度机身（3D Extruded Bezel）**
+   - 内置 8 套精选字体方案并支持直接上传企业 `.woff2 / .ttf` 品牌字体文件；为浏览器与灵动岛手机样机提供多层钛金属厚度中框与镜面内高光。
+6. **📦 四维商业交付与增长飞轮**
+   - **⚡ 浏览器本地 720p 极速下载（0 积分免排队）**：提供 GPU 原画直录与免弹窗静默草稿双引擎，未解锁试用号自动附带品牌角标裂变获客，付费会员自动去水印。
+   - **🎬 云端 1080p / 60fps 母带级 MP4 渲染**（确定性逐帧无掉帧 + 48kHz 立体声闪避混音）。
+   - **📦 一键三画幅全渠道营销矩阵包（`.zip`）**：单次批量生成 `16:9 + 9:16 + 1:1` 三版自适应高清 MP4 + 三版封面 + 各平台投放文案指南。
+   - **🔗 免登录云端打点审片页（`/share/{id}`）& 官网 `<iframe>` 嵌入代码** + **🌐 零依赖单文件交互网页（`.html`）**。
 
 ## 本地启动
 
 ```bash
-cd promo-studio
-pip install fastapi uvicorn python-multipart playwright pillow numpy scipy httpx
+pip install fastapi uvicorn python-multipart playwright pillow numpy scipy httpx argon2-cffi python-dotenv alibabacloud-dypnsapi20170525 edge-tts
 playwright install chromium
 uvicorn server:app --host 127.0.0.1 --port 18498
 ```
 
-打开 `http://127.0.0.1:18498/` 即可使用。
+打开 `http://127.0.0.1:18498/` 即可开始创作。

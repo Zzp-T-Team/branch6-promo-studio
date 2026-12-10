@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>有剧 · 视觉大片工坊 v4 (Promo Studio)</title>
+  <title>有剧 · 视觉大片工坊 v7 (Flagship Web Promo & Motion Studio)</title>
   <style>
     :root {
       --bg: #07090f;
@@ -581,6 +581,165 @@
       border: 1px solid var(--border);
     }
     .kpi-val { font-size: 20px; font-weight: 900; margin-top: 3px; }
+
+    .url-box {
+      padding: 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.20), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bk-chip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+    }
+    .hotspot-picker {
+      position: relative;
+      width: 100%;
+      height: 128px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: #060911;
+      cursor: crosshair;
+      user-select: none;
+    }
+    .hotspot-picker img, .hotspot-picker video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      pointer-events: none;
+    }
+    .hotspot-reticle {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      border-radius: 999px;
+      border: 2.5px solid #f97316;
+      background: rgba(249, 115, 22, 0.25);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 14px #f97316;
+      pointer-events: none;
+    }
+
+
+    /* v7 Magnetic Multi-Track Visual Timeline */
+    .mag-tl-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #080b13;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 5px 6px;
+      user-select: none;
+      overflow: hidden;
+    }
+    .mag-scenes-track {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 30px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0d1220;
+    }
+    .mag-sc-block {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #dbeafe;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.24), rgba(30, 41, 59, 0.65));
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      min-width: 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: background 0.12s;
+    }
+    .mag-sc-block:nth-child(even) {
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.24), rgba(30, 41, 59, 0.65));
+    }
+    .mag-sc-block.active {
+      background: linear-gradient(180deg, rgba(217, 78, 42, 0.50), rgba(154, 52, 18, 0.65));
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1.5px rgba(253, 186, 116, 0.8);
+    }
+    .mag-trim-handle {
+      position: absolute;
+      top: 0;
+      right: -4px;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mag-trim-handle::after {
+      content: "";
+      width: 2px;
+      height: 14px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .mag-trim-handle:hover::after {
+      background: #facc15;
+      box-shadow: 0 0 6px #facc15;
+    }
+    .mag-wave-box {
+      position: relative;
+      width: 100%;
+      height: 24px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.65);
+      cursor: pointer;
+    }
+    #mag-wave-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #mag-playhead {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: #f97316;
+      box-shadow: 0 0 8px #f97316;
+      pointer-events: none;
+      z-index: 20;
+      left: 0%;
+    }
+    .vo-studio-card {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(37, 99, 235, 0.14));
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -635,7 +794,9 @@
 
     <div class="top-controls">
       <div id="proj-dd-mount" style="width:146px; flex-shrink:0;"></div>
-      <button class="btn" id="btn-save-proj">保存项目</button>
+      <button class="btn" id="btn-undo" title="撤销上一步修改 (Ctrl/Cmd+Z)" disabled style="padding:6px 8px;opacity:0.45;">↶</button>
+      <button class="btn" id="btn-redo" title="重做 (Ctrl/Cmd+Shift+Z)" disabled style="padding:6px 8px;opacity:0.45;">↷</button>
+      <button class="btn" id="btn-save-proj">保存</button>
       <button class="btn" id="btn-new-proj">+ 新建</button>
 
       <div class="seg" id="aspect-seg">
@@ -656,7 +817,11 @@
 
       <button class="btn btn-ok" id="btn-compliance">✓ 文案合规</button>
       <button class="btn btn-ai" id="btn-ai-plan">✨ AI 智能编排</button>
-      <button class="btn btn-primary" id="btn-render">🎬 云端导出 MP4</button>
+      <button class="btn btn-ok" id="btn-local-dl" title="0 积分免排队：浏览器本地合成 720p 视频直接下载到电脑硬盘">⚡ 本地极速下载</button>
+      <button class="btn btn-gold" id="btn-export-html" title="0 积分导出独立单文件 60fps 可交互网页宣传片 (.html)">🌐 交互网页</button>
+      <button class="btn" id="btn-share-open" title="生成免登录在线审片短链（支持打点批注）与官网 iframe 嵌入代码">🔗 分享审片</button>
+      <button class="btn btn-ai" id="btn-pack-render" title="一次导出 16:9 横屏 + 9:16 竖屏 + 1:1 方屏 + 封面与全平台文案 ZIP 包">📦 三画幅包</button>
+      <button class="btn btn-primary" id="btn-render">🎬 云端 MP4</button>
 
       <div id="auth-bar" style="display:flex; align-items:center; gap:6px; flex-shrink:0;"></div>
     </div>
@@ -690,11 +855,20 @@
 
       <div class="transport">
         <div class="transport-row">
-          <button class="btn" id="btn-play" style="min-width:82px; justify-content:center;">⏸ 暂停</button>
+          <button class="btn" id="btn-play" style="min-width:76px; justify-content:center;">⏸ 暂停</button>
+          <button class="btn" id="btn-loop-scene" title="锁定循环当前选中的单页分镜，方便精细打磨焦点与文案">🔁 全片</button>
+          <button class="btn" id="btn-audio-preview" title="开启浏览器实时节拍与转场/点击微音效预览">🔇 音效</button>
           <input type="range" id="scrubber" min="0" max="1575" value="0" />
-          <span id="time-readout" class="mono" style="font-size:12px; color:#cbd5e1; min-width:96px; text-align:right;">0.0s / 26.2s</span>
+          <span id="time-readout" class="mono" style="font-size:12px; color:#cbd5e1; min-width:92px; text-align:right;">0.0s / 26.2s</span>
         </div>
-        <div class="scene-pills" id="scene-pills"></div>
+        <div class="mag-tl-wrap" id="mag-timeline">
+          <div id="mag-playhead"></div>
+          <div class="mag-scenes-track" id="mag-scenes-track" title="点击分镜跳转 · 拖拽分镜交界线实时调整时长（自动磁性吸附鼓点）· 双击单镜循环"></div>
+          <div class="mag-wave-box" id="mag-wave-box" title="BPM 节拍峰值与 AI 旁白语音包络轨（点击或拖拽任意位置精准寻帧）">
+            <canvas id="mag-wave-canvas" width="740" height="24"></canvas>
+          </div>
+        </div>
+        <div class="scene-pills" id="scene-pills" style="display:none;"></div>
         <div class="scene-pills" id="trans-pills"></div>
       </div>
     </section>
@@ -711,8 +885,26 @@
       <!-- TAB 0: MODULAR FX -->
       <div class="panel-body" id="tab-fx"></div>
 
-      <!-- TAB 1: ASSETS -> MATERIAL-TO-VIDEO HUB -->
+      <!-- TAB 1: ASSETS -> URL & MATERIAL-TO-VIDEO HUB -->
       <div class="panel-body" id="tab-assets" style="display:none;">
+        <div class="url-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:12.5px; color:#fff;">🌐 粘贴网页链接 · 一键拆解成片</strong>
+            <span class="mono" style="font-size:10px; color:#7dd3fc;">2× RETINA</span>
+          </div>
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.42;">自动抓取桌面首屏、移动端自适应、核心区块、长网页滚动图与品牌主色，直接拼装发布会级网页宣传片。</div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="url-ingest-input" placeholder="https://linear.app 或你的产品网址…" style="flex:1;" />
+            <button class="btn btn-ai" id="btn-url-ingest">🚀 拆解成片</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:#cbd5e1;">
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="url-apply-color" checked style="width:auto; accent-color:#38bdf8;" /> 注入品牌色护栏</label>
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="url-rec-macro" checked style="width:auto; accent-color:#38bdf8;" /> 实录网页动态微交互</label>
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="url-auto-vo" style="width:auto; accent-color:#a855f7;" /> 同步生成 AI 发布会配音</label>
+          </div>
+          <div id="brand-kit-slot" style="display:none;"></div>
+        </div>
+
         <div id="mat-hero-action" style="padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(217,78,42,0.18), rgba(139,92,246,0.18)); border:1px solid rgba(249,115,22,0.42); display:flex; flex-direction:column; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong style="font-size:12.5px; color:#fff;">🎬 多图 / 视频一键成片</strong>
@@ -722,10 +914,18 @@
           <button class="btn btn-ai" id="btn-mat-generate" style="justify-content:center; padding:8px;">✨ 按已选素材生成专属大片</button>
         </div>
 
+                <div style="padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.10); border:1px solid rgba(248,113,113,0.35); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:800; color:#fecaca;">🔴 录制已登录后台 / 实时操作（Screen Studio 模式）</div>
+            <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">录制任意窗口并标记焦点，自动套上 3D 毛玻璃外壳与微距镜头（亦支持直接 Ctrl+V 粘贴剪贴板截图）</div>
+          </div>
+          <button type="button" class="btn" id="btn-live-rec" style="border-color:rgba(248,113,113,0.55); background:rgba(239,68,68,0.22); color:#fff;">🔴 开始录制</button>
+        </div>
+
         <div class="dropzone" id="dropzone">
           <div style="font-weight:700; color:#fff;">+ 拖拽或点击上传图片 / 视频片段 / BGM</div>
-          <div style="font-size:11px; margin-top:4px;">图片 PNG·JPG·WEBP · 视频 MP4·MOV·WEBM · 音频 MP3·WAV</div>
-          <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.mp4,.mov,.webm,.mp3,.wav,.m4a,.ogg" style="display:none;" />
+          <div style="font-size:11px; margin-top:4px;">图片/Ctrl+V粘贴 · 视频 MP4·WEBM · 配乐 MP3·WAV · 品牌字体 WOFF2·TTF</div>
+          <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.mp4,.mov,.webm,.mp3,.wav,.m4a,.ogg,.woff2,.woff,.ttf,.otf" style="display:none;" />
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:2px;">
@@ -833,6 +1033,14 @@
         引擎通道：<strong>Google Gemini 专属导演引擎</strong>（实扣 0.5 分；通道离线自动切换<strong>零扣费本地智能材质编排</strong>，同样结合你上传的素材生成全新分镜）。
       </div>
 
+      <div class="url-box" style="padding:10px 12px;">
+        <div style="font-size:11.5px; font-weight:700; color:#e0f2fe;">🌐 有现成网页？直接粘贴链接一键抓取多端界面并编排：</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="ai-modal-url" placeholder="粘贴目标官网或产品页链接，如 https://vercel.com" style="flex:1;" />
+          <button type="button" class="btn btn-gold" id="btn-ai-modal-url">⚡ 抓网页直出</button>
+        </div>
+      </div>
+
       <div class="field">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <label>参与本次成片的实拍 / 截图 / 视频素材</label>
@@ -874,6 +1082,7 @@
     <div class="modal-body" id="comp-body"></div>
     <div class="modal-foot">
       <button class="btn" onclick="closeModals()">关闭</button>
+      <button class="btn btn-warn" id="comp-fix-strict" title="连同自家品牌域名一并移除，适合抖音/小红书零引流限流发布">短视频严格清网址</button>
       <button class="btn btn-primary" id="comp-fix">一键脱敏清理</button>
     </div>
   </div>
@@ -890,9 +1099,76 @@
   </div>
 </div>
 
+<!-- MODAL: ZERO-CREDIT BROWSER-LOCAL 720P VIDEO DOWNLOAD -->
+<div class="modal-bg" id="modal-local-dl">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <span>⚡ 浏览器本地极速下载（0 积分 · 免排队直存电脑硬盘）</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="ldl-tier-tip" style="padding:10px 12px; border-radius:10px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); font-size:12px; color:#bbf7d0; line-height:1.5;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid rgba(96,165,250,0.45); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-weight:800; font-size:13px; color:#93c5fd;">🎯 模式 A：画框 GPU 原画直录</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45;">100% 像素级还原全部 CSS 3D 金属边框、毛玻璃与流光（弹窗中点选「当前标签页 → 共享」即可自动裁剪播放器并下载到本地）。</div>
+          </div>
+          <button type="button" class="btn btn-ai" id="btn-ldl-gpu" style="justify-content:center;">⚡ GPU 原画直录下载 (720p)</button>
+        </div>
+        <div style="padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--border); display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-weight:800; font-size:13px; color:#fde68a;">🔇 模式 B：零弹窗静默草稿合成</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45;">无需任何屏幕共享授权弹窗，后台自动逐帧光栅化合成着色器、截图、文案与配音并直接下载视频文件到本地。</div>
+          </div>
+          <button type="button" class="btn btn-gold" id="btn-ldl-silent" style="justify-content:center;">⬇ 免弹窗静默合成下载 (720p)</button>
+        </div>
+      </div>
+      <div id="ldl-prog-wrap" style="display:none; flex-direction:column; gap:6px; padding-top:4px;">
+        <div class="pbar"><div id="ldl-pbar" style="width:0%"></div></div>
+        <div id="ldl-pmsg" style="font-size:11.5px; color:#cbd5e1; text-align:center;">准备合成…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLOUD REVIEW SHARE LINK & WEBSITE IFRAME EMBED -->
+<div class="modal-bg" id="modal-share">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head">
+      <span>🔗 免登录在线审片短链 & 官网首屏嵌入代码</span>
+      <button class="btn" onclick="closeModals()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px; color:var(--muted); line-height:1.5;">客户或团队成员无需注册登录，点开链接即可在线 60fps 观看并<strong>在任意时间点打标留批注</strong>；也可复制下方 iframe 一行代码直接嵌入你的产品官网首屏。</div>
+      <div class="field">
+        <div style="display:flex; justify-content:space-between;"><label>免登录云端审片分享链接</label><button type="button" class="mini-link" onclick="copyField('sh-url-inp')">复制链接</button></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="sh-url-inp" readonly />
+          <a id="sh-open-link" href="#" target="_blank" class="btn btn-ai" style="text-decoration:none;">↗ 打开审片页</a>
+        </div>
+      </div>
+      <div class="field">
+        <div style="display:flex; justify-content:space-between;"><label>官网 / 落地页响应式嵌入代码（Interactive Web Promo）</label><button type="button" class="mini-link" onclick="copyField('sh-embed-inp')">复制嵌入代码</button></div>
+        <textarea id="sh-embed-inp" rows="3" class="mono" readonly></textarea>
+      </div>
+      <div class="field">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>💬 收到的审片时间轴批注（点击批注直接跳到对应画面帧）</label>
+          <button type="button" class="mini-link" id="sh-refresh-cmts">↻ 刷新批注</button>
+        </div>
+        <div id="sh-cmts-box" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="workbench-vo-audio" preload="auto" style="display:none;"></audio>
 <div class="toast" id="toast"></div>
 
+
 <script src="./ui-controls.js"></script>
+<script src="./local-exporter.js"></script>
 <script src="./commercial-ui.js?v=4.1"></script>
 <script>
 (() => {
@@ -934,6 +1210,23 @@
   let particlePresets = [];
   let transitionPresets = [];
   let entrancePresets = [];
+  let windowChromePresets = [];
+  let brandPalettePresets = [];
+  let textRevealPresets = [];
+  let subtitlePresets = [];
+  let fontPresets = [];
+  let voicePresets = [];
+  let ddVoVoice = null;
+  let ddFontBrand = null;
+  let activeShareId = "";
+  const undoStack = [];
+  const redoStack = [];
+  const MAX_HISTORY = 25;
+  let loopCurrentScene = false;
+  let previewAudioOn = false;
+  let webAudioCtx = null;
+  let prevBeatIdx = -1;
+  let prevSegIdx = -1;
   let projects = [];
   let assets = [];
   let renders = [];
@@ -985,8 +1278,82 @@
     navigator.clipboard.writeText(val).then(() => toast("已复制固化提示词到剪贴板"));
   };
 
+
+  const voAudioEl = document.getElementById("workbench-vo-audio");
+  let loadedVoSrc = "";
+
+  function syncVoiceoverAudioElement(forceSeek = false) {
+    const vo = currentProject?.storyboard?.voiceover;
+    if (!voAudioEl) return;
+    if (!vo || !vo.enabled || !vo.audio_url) {
+      if (!voAudioEl.paused) voAudioEl.pause();
+      return;
+    }
+    if (loadedVoSrc !== vo.audio_url) {
+      loadedVoSrc = vo.audio_url;
+      voAudioEl.src = vo.audio_url;
+    }
+    const targetSec = currentFrame / 60;
+    if (playing) {
+      if (forceSeek || Math.abs((voAudioEl.currentTime || 0) - targetSec) > 0.28) {
+        try { voAudioEl.currentTime = targetSec; } catch {}
+      }
+      if (voAudioEl.paused) voAudioEl.play().catch(() => {});
+    } else {
+      if (!voAudioEl.paused) voAudioEl.pause();
+      if (forceSeek) { try { voAudioEl.currentTime = targetSec; } catch {} }
+    }
+  }
+
+  function updateHistoryButtons() {
+    const uBtn = document.getElementById("btn-undo");
+    const rBtn = document.getElementById("btn-redo");
+    if (uBtn) { uBtn.disabled = undoStack.length === 0; uBtn.style.opacity = undoStack.length ? "1" : "0.42"; }
+    if (rBtn) { rBtn.disabled = redoStack.length === 0; rBtn.style.opacity = redoStack.length ? "1" : "0.42"; }
+  }
+
+  function pushUndoSnapshot() {
+    if (!currentProject) return;
+    const snap = JSON.stringify({
+      style_id: currentProject.style_id,
+      aspect: currentProject.aspect,
+      motion_options: currentProject.motion_options,
+      storyboard: currentProject.storyboard,
+    });
+    if (undoStack.length && undoStack[undoStack.length - 1] === snap) return;
+    undoStack.push(snap);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+
+  function applyHistorySnapshot(fromStack, toStack, label) {
+    if (!fromStack.length || !currentProject) return;
+    toStack.push(JSON.stringify({
+      style_id: currentProject.style_id,
+      aspect: currentProject.aspect,
+      motion_options: currentProject.motion_options,
+      storyboard: currentProject.storyboard,
+    }));
+    const prev = JSON.parse(fromStack.pop());
+    currentProject.style_id = prev.style_id;
+    currentProject.aspect = prev.aspect;
+    currentProject.motion_options = prev.motion_options;
+    currentProject.storyboard = prev.storyboard;
+    updateHistoryButtons();
+    renderStylesList(); renderFxTab(); renderProjectSelector(); renderTransportPills(); renderAssetsUI(); renderStoryboardEditor();
+    syncPlayer(true); runComplianceCheck();
+    toast(label);
+  }
+
   function activeStyle() {
-    return styles.find((s) => s.id === currentProject?.style_id) || styles[0];
+    const base = styles.find((s) => s.id === currentProject?.style_id) || styles[0];
+    if (!base) return base;
+    const vo = currentProject?.storyboard?.voiceover;
+    if (vo?.enabled && Number(vo.recommended_duration_sec) > 4) {
+      return { ...base, duration_sec: Number(vo.recommended_duration_sec) };
+    }
+    return base;
   }
 
   function totalFrames() {
@@ -1025,6 +1392,9 @@
     const dur = Number(st?.duration_sec || 26.25);
     const sec = (currentFrame / 60).toFixed(1);
     document.getElementById("time-readout").textContent = `${sec}s / ${dur.toFixed(1)}s`;
+    const ph = document.getElementById("mag-playhead");
+    if (ph) ph.style.left = `${Math.min(100, Math.max(0, (currentFrame / Math.max(1, tf)) * 100)).toFixed(2)}%`;
+    syncVoiceoverAudioElement(forceLoad);
   }
 
   async function runComplianceCheck() {
@@ -1144,12 +1514,58 @@
       entrance_fx: "auto",
       fx_intensity: 1.0,
       spatial_satellites: true,
+      window_chrome_mode: "auto",
+      brand_palette_mode: "auto",
+      custom_accent: "",
+      text_reveal_mode: "auto",
+      camera_relay: true,
+      stage_framing: "full",
     });
     const curParticle = mo.particle_preset || "auto";
     const curTrans = mo.transition_override || "auto";
     const curEntrance = mo.entrance_fx || "auto";
     const curIntensity = Number(mo.fx_intensity ?? 1.0);
     const curSat = mo.spatial_satellites !== false;
+    const curWinChrome = mo.window_chrome_mode || "auto";
+    const curPalette = mo.brand_palette_mode || "auto";
+    const curTextRev = mo.text_reveal_mode || "auto";
+    const curRelay = mo.camera_relay !== false;
+    const curFraming = mo.stage_framing || "full";
+
+    const palList = brandPalettePresets.length ? brandPalettePresets : [
+      { id: "auto", name: "风格原生配色", accent: "" },
+      { id: "extracted", name: "网页/素材提取色", accent: "#3b82f6" },
+      { id: "cupertino-blue", name: "Cupertino 旗舰蓝", accent: "#0071e3" },
+      { id: "linear-violet", name: "Linear 曜石紫", accent: "#8b5cf6" },
+      { id: "vercel-emerald", name: "Emerald 极客翠", accent: "#10b981" },
+    ];
+    const palChips = palList.map((bp) => {
+      const act = curPalette === bp.id;
+      const swCol = bp.id === "extracted" ? (currentProject.storyboard?.brand_kit?.palette?.accent || "#38bdf8") : bp.accent;
+      const dot = swCol ? `<span style="display:inline-block; width:9px; height:9px; border-radius:99px; background:${escapeHtml(swCol)}; margin-right:5px;"></span>` : "";
+      return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-bpal="${escapeHtml(bp.id)}">${dot}${escapeHtml(bp.name)}</button>`;
+    }).join("");
+
+    const winList = windowChromePresets.length ? windowChromePresets : [
+      { id: "auto", name: "跟随风格默认", icon: "🎯" },
+      { id: "macos-glass", name: "macOS 毛玻璃浏览器", icon: "🧭" },
+      { id: "arc-minimal", name: "Arc 悬浮流光窗", icon: "💠" },
+      { id: "frameless-shadow", name: "纯净无框画板", icon: "🖼️" },
+    ];
+    const winChips = winList.map((wc) => {
+      const act = curWinChrome === wc.id;
+      return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-wchr="${escapeHtml(wc.id)}">${escapeHtml(wc.icon || "")} ${escapeHtml(wc.name)}</button>`;
+    }).join("");
+
+    const trList = textRevealPresets.length ? textRevealPresets : [
+      { id: "auto", name: "遮罩利落滑入" },
+      { id: "optical-blur", name: "苹果焦外光学渐显" },
+      { id: "spring-scale", name: "弹性悬浮跃出" },
+    ];
+    const trChips = trList.map((tr) => {
+      const act = curTextRev === tr.id;
+      return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-trev="${escapeHtml(tr.id)}">${escapeHtml(tr.name)}</button>`;
+    }).join("");
 
     const pCards = particlePresets.map((p) => {
       const act = curParticle === p.id;
@@ -1165,7 +1581,7 @@
       return `<button type="button" class="fx-chip ${act ? "active" : ""}" data-eid="${escapeHtml(ef.id)}" title="${escapeHtml(ef.desc || "")}">${escapeHtml(ef.name)}</button>`;
     }).join("");
 
-    const quickTransIds = ["auto", "kawaii-bubble", "glitch-rgb", "pixel-dissolve", "prism-fold", "starburst-iris"];
+    const quickTransIds = ["auto", "optical-glass", "zoom-morph", "apple-sculpt", "prism-fold", "aurora-liquid"];
     const qTransHtml = quickTransIds.map((tid) => {
       const tp = transitionPresets.find((x) => x.id === tid);
       if (!tp) return "";
@@ -1176,15 +1592,52 @@
     el.innerHTML = `
       <div class="fx-section">
         <div class="fx-title">
-          <span>✨ 前景粒子氛围（Canvas 叠加层）</span>
-          <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(particlePresets, curParticle, "跟随风格默认"))}</span>
+          <span>🎨 品牌基因色彩护栏</span>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:#93c5fd; cursor:pointer;">
+            <span>自定义色</span>
+            <input type="color" id="fx-custom-color" value="${escapeHtml(mo.custom_accent || currentProject.storyboard?.brand_kit?.palette?.accent || "#3b82f6")}" style="width:22px; height:18px; border:0; padding:0; background:transparent; cursor:pointer;" />
+          </label>
         </div>
-        <div class="fx-grid">${pCards}</div>
+        <div class="fx-chip-row">${palChips}</div>
       </div>
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>🎬 分镜转场特效（11 款可选）</span>
+          <span>🔤 品牌字体库（Typography Vault）</span>
+          <span style="font-size:10.5px; color:#93c5fd;">支持上传 .woff2/.ttf</span>
+        </div>
+        <div class="fx-chip-row">
+          ${(fontPresets.length ? fontPresets : [{ id: "auto", name: "跟随风格默认" }, { id: "sf-display", name: "Cupertino 发布会体" }, { id: "inter-geist", name: "Inter 极客体" }, { id: "editorial-serif", name: "高定衬线" }]).map((fp) => `<button type="button" class="fx-chip ${(mo.font_preset || "auto") === fp.id ? "active" : ""}" data-fpre="${escapeHtml(fp.id)}" title="${escapeHtml(fp.desc || "")}">${escapeHtml(fp.name)}</button>`).join("")}
+        </div>
+        <div id="fx-custom-font-row" style="display:${(mo.font_preset === "custom-brand" || assets.some(a => a.kind === "font")) ? "flex" : "none"}; align-items:center; gap:6px; padding-top:4px;">
+          <div id="fx-font-dd-mount" style="flex:1;"></div>
+          <button type="button" class="btn" id="btn-fx-up-font" style="padding:5px 8px; font-size:11px;">+ 传字体</button>
+        </div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>💬 AI 旁白高光字幕样式</span>
+        </div>
+        <div class="fx-chip-row">
+          ${(subtitlePresets.length ? subtitlePresets : [{ id: "off", name: "关闭字幕" }, { id: "apple-glass", name: "苹果毛玻璃高光" }, { id: "cinema-minimal", name: "影院极简" }, { id: "pop-karaoke", name: "社媒跳字" }]).map((sp) => `<button type="button" class="fx-chip ${(mo.subtitle_mode || "off") === sp.id ? "active" : ""}" data-subm="${escapeHtml(sp.id)}">${escapeHtml(sp.icon || "")} ${escapeHtml(sp.name)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>🧭 网页样机外壳 & 文字光学显影</span>
+        </div>
+        <div class="fx-chip-row">${winChips}</div>
+        <div style="border-top:1px solid var(--border); padding-top:7px; display:flex; flex-direction:column; gap:5px;">
+          <span style="font-size:11px; color:var(--muted); font-weight:600;">大标题显影质感：</span>
+          <div class="fx-chip-row">${trChips}</div>
+        </div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>🎬 分镜连续转场（${transitionPresets.length} 款可选）</span>
           <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(transitionPresets, curTrans, "跟随风格默认"))}</span>
         </div>
         <div id="mo-trans-dd-mount"></div>
@@ -1193,7 +1646,15 @@
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>⚡ 入场动效节奏曲线</span>
+          <span>✨ 前景粒子氛围（Canvas 叠加层）</span>
+          <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(particlePresets, curParticle, "跟随风格默认"))}</span>
+        </div>
+        <div class="fx-grid">${pCards}</div>
+      </div>
+
+      <div class="fx-section">
+        <div class="fx-title">
+          <span>⚡ 入场弹簧物理曲线</span>
           <span style="font-size:11px; color:#93c5fd;">${escapeHtml(presetLabel(entrancePresets, curEntrance, "跟随风格默认"))}</span>
         </div>
         <div class="fx-chip-row">${eChips}</div>
@@ -1201,33 +1662,118 @@
 
       <div class="fx-section">
         <div class="fx-title">
-          <span>🎛 画面光效与粒子强度</span>
+          <span>🎛 空间摄影机与光效强度</span>
           <span class="mono" id="fx-int-val" style="color:#fde68a;">${Math.round(curIntensity * 100)}%</span>
         </div>
         <input type="range" id="fx-int-slider" min="0" max="1.6" step="0.05" value="${curIntensity}" />
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px; border-top:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px; font-weight:700;">立体金属中框厚度（3D Bezel）</div>
+            <div style="font-size:10.5px; color:var(--muted);">侧倾运镜时呈现多层钛金属机身厚度与高光</div>
+          </div>
+          <button type="button" class="btn ${mo.bezel_3d !== false ? "btn-ok" : ""}" id="btn-fx-bezel">${mo.bezel_3d !== false ? "✓ 已开启" : "平面薄卡"}</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px; font-weight:700;">跨镜头光学缩放接力</div>
+            <div style="font-size:10.5px; color:var(--muted);">切幕前后微推拉衔接，消除 PPT 硬切感</div>
+          </div>
+          <button type="button" class="btn ${curRelay ? "btn-ok" : ""}" id="btn-fx-relay">${curRelay ? "✓ 已开启" : "已关闭"}</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
           <div>
             <div style="font-size:12px; font-weight:700;">3D 空间双副屏景深</div>
             <div style="font-size:10.5px; color:var(--muted);">主屏周边悬浮多机位截图</div>
           </div>
           <button type="button" class="btn ${curSat ? "btn-ok" : ""}" id="btn-fx-sat">${curSat ? "✓ 已开启" : "已关闭"}</button>
         </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px; font-weight:700;">发布会圆角呼吸内画框</div>
+            <div style="font-size:10.5px; color:var(--muted);">四周叠加克制 1.5px 流光安全留白框</div>
+          </div>
+          <button type="button" class="btn ${curFraming === "editorial-frame" ? "btn-ok" : ""}" id="btn-fx-frame">${curFraming === "editorial-frame" ? "✓ 已开启" : "标准满屏"}</button>
+        </div>
       </div>
     `;
 
+
+    el.querySelectorAll("[data-fpre]").forEach((b) => b.addEventListener("click", () => {
+      pushUndoSnapshot();
+      mo.font_preset = b.dataset.fpre;
+      const fontAssets = assets.filter((a) => a.kind === "font");
+      if (mo.font_preset === "custom-brand" && !mo.custom_font_asset_id && fontAssets.length) {
+        mo.custom_font_asset_id = fontAssets[0].id;
+        mo.custom_font_url = fontAssets[0].url;
+      }
+      renderFxTab();
+      syncPlayer(true);
+    }));
+    el.querySelectorAll("[data-subm]").forEach((b) => b.addEventListener("click", () => {
+      pushUndoSnapshot();
+      mo.subtitle_mode = b.dataset.subm;
+      renderFxTab();
+      syncPlayer(true);
+    }));
+    el.querySelector("#btn-fx-bezel")?.addEventListener("click", () => {
+      mo.bezel_3d = mo.bezel_3d === false;
+      renderFxTab();
+      syncPlayer(true);
+    });
+    el.querySelector("#btn-fx-up-font")?.addEventListener("click", () => document.getElementById("file-input")?.click());
+    const fontMount = el.querySelector("#fx-font-dd-mount");
+    if (fontMount) {
+      if (ddFontBrand) ddFontBrand.destroy();
+      const fontAssets = assets.filter((a) => a.kind === "font");
+      const fOpts = fontAssets.length
+        ? fontAssets.map((fa) => ({ value: fa.id, label: `🔤 ${fa.name}` }))
+        : [{ value: "", label: "暂未上传 .woff2 / .ttf 字体文件" }];
+      ddFontBrand = createDropdown(fontMount, {
+        compact: true,
+        value: mo.custom_font_asset_id || (fontAssets[0]?.id || ""),
+        options: fOpts,
+        onChange(v) {
+          mo.custom_font_asset_id = v;
+          mo.custom_font_url = v ? `./api/assets/${v}` : "";
+          mo.font_preset = "custom-brand";
+          renderFxTab();
+          syncPlayer(true);
+        },
+      });
+    }
+
+    el.querySelectorAll("[data-bpal]").forEach((b) => b.addEventListener("click", () => {
+      mo.brand_palette_mode = b.dataset.bpal;
+      renderFxTab();
+      syncPlayer(true);
+    }));
+    el.querySelector("#fx-custom-color").addEventListener("input", (e) => {
+      mo.custom_accent = e.target.value;
+      mo.brand_palette_mode = "custom";
+      syncPlayer(true);
+    });
+    el.querySelector("#fx-custom-color").addEventListener("change", () => renderFxTab());
+
+    el.querySelectorAll("[data-wchr]").forEach((b) => b.addEventListener("click", () => {
+      mo.window_chrome_mode = b.dataset.wchr;
+      renderFxTab();
+      syncPlayer(true);
+    }));
+    el.querySelectorAll("[data-trev]").forEach((b) => b.addEventListener("click", () => {
+      mo.text_reveal_mode = b.dataset.trev;
+      renderFxTab();
+      syncPlayer(true);
+    }));
     el.querySelectorAll("[data-pid]").forEach((b) => b.addEventListener("click", () => {
       mo.particle_preset = b.dataset.pid;
       renderFxTab();
       syncPlayer(true);
-      toast(`粒子效果已切换：${presetLabel(particlePresets, b.dataset.pid, b.dataset.pid)}`);
     }));
-
     el.querySelectorAll("[data-eid]").forEach((b) => b.addEventListener("click", () => {
       mo.entrance_fx = b.dataset.eid;
       renderFxTab();
       syncPlayer(true);
     }));
-
     el.querySelectorAll("[data-tid]").forEach((b) => b.addEventListener("click", () => {
       mo.transition_override = b.dataset.tid;
       renderFxTab();
@@ -1237,16 +1783,8 @@
     if (ddFxTrans) ddFxTrans.destroy();
     ddFxTrans = createDropdown(el.querySelector("#mo-trans-dd-mount"), {
       value: curTrans,
-      options: transitionPresets.map((t) => ({
-        value: t.id,
-        label: `${t.icon || "✦"} ${t.name}`,
-        desc: t.desc || "",
-      })),
-      onChange(v) {
-        mo.transition_override = v;
-        renderFxTab();
-        syncPlayer(true);
-      },
+      options: transitionPresets.map((t) => ({ value: t.id, label: `${t.icon || "✦"} ${t.name}`, desc: t.desc || "" })),
+      onChange(v) { mo.transition_override = v; renderFxTab(); syncPlayer(true); },
     });
 
     el.querySelector("#fx-int-slider").addEventListener("input", (e) => {
@@ -1255,9 +1793,18 @@
       el.querySelector("#fx-int-val").textContent = `${Math.round(val * 100)}%`;
       syncPlayer(true);
     });
-
+    el.querySelector("#btn-fx-relay").addEventListener("click", () => {
+      mo.camera_relay = !curRelay;
+      renderFxTab();
+      syncPlayer(true);
+    });
     el.querySelector("#btn-fx-sat").addEventListener("click", () => {
       mo.spatial_satellites = !curSat;
+      renderFxTab();
+      syncPlayer(true);
+    });
+    el.querySelector("#btn-fx-frame").addEventListener("click", () => {
+      mo.stage_framing = curFraming === "editorial-frame" ? "full" : "editorial-frame";
       renderFxTab();
       syncPlayer(true);
     });
@@ -1328,6 +1875,7 @@
   }
 
   function updateMatCounter() {
+    const fontAssets = assets.filter((a) => a.kind === "font");
     const visualAssets = assets.filter((a) => a.kind === "image" || a.kind === "video");
     const chosen = visualAssets.filter((a) => selectedAssetIds.has(a.id));
     const imgs = chosen.filter((a) => a.kind === "image").length;
@@ -1339,6 +1887,7 @@
   function renderAiMaterialStrip() {
     const strip = document.getElementById("ai-mat-strip");
     if (!strip) return;
+    const fontAssets = assets.filter((a) => a.kind === "font");
     const visualAssets = assets.filter((a) => a.kind === "image" || a.kind === "video");
     if (!visualAssets.length) {
       strip.innerHTML = `<div style="font-size:11.5px; color:var(--muted); padding:6px 4px;">暂未上传自定义素材（点击右上「+ 上传新素材」可立即上传图片/MP4，未上传时按文字自动生成）。</div>`;
@@ -1371,6 +1920,35 @@
     if (!currentProject) return;
     const sb = currentProject.storyboard || (currentProject.storyboard = { assets: {} });
     if (!sb.assets) sb.assets = {};
+    const bkSlot = document.getElementById("brand-kit-slot");
+    const bk = sb.brand_kit;
+    if (bkSlot) {
+      if (bk && bk.domain) {
+        const pal = bk.palette || {};
+        const palOn = currentProject.motion_options?.brand_palette_mode === "extracted";
+        bkSlot.style.display = "block";
+        bkSlot.innerHTML = `
+          <div class="bk-chip-bar">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(bk.brand_name)} · <span class="mono" style="color:#7dd3fc;">${escapeHtml(bk.domain)}</span></div>
+              <div style="color:var(--muted); font-size:10px; margin-top:2px;">已提取色板 & 多端视图（${bk.page_theme === "dark" ? "暗色极客基调" : "明亮现代基调"}）</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              ${[pal.accent, pal.grad_start, pal.grad_mid, pal.grad_end].filter(Boolean).map((c) => `<span style="width:13px; height:13px; border-radius:99px; background:${escapeHtml(c)}; border:1px solid rgba(255,255,255,0.3);"></span>`).join("")}
+              <button type="button" class="scene-pill" id="btn-bk-toggle" style="margin-left:4px; ${palOn ? "background:#2563eb; color:#fff; border-color:#60a5fa;" : ""}">${palOn ? "✓ 品牌色已启用" : "套用品牌色"}</button>
+            </div>
+          </div>`;
+        bkSlot.querySelector("#btn-bk-toggle").addEventListener("click", () => {
+          currentProject.motion_options.brand_palette_mode = palOn ? "auto" : "extracted";
+          renderAssetsUI();
+          renderFxTab();
+          syncPlayer(true);
+        });
+      } else {
+        bkSlot.style.display = "none";
+      }
+    }
+
 
     const audioAssets = assets.filter((a) => a.kind === "audio");
     const bgmOpts = [
@@ -1438,7 +2016,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; padding-left:22px;">
           <span style="font-size:10.5px; color:var(--muted);">用途角色：</span>
           <div style="display:flex; gap:4px;">
-            ${[["auto", "通用"], ["hero", "主视觉"], ["logo", "Logo"]].map(([rk, rl]) => `
+            ${[["auto", "通用"], ["hero", "首屏"], ["mobile", "手机版"], ["tall_page", "长页"], ["logo", "Logo"]].map(([rk, rl]) => `
               <button type="button" class="scene-pill mat-role" data-role="${rk}" style="padding:2px 7px; font-size:10px; ${role === rk ? "background:#d94e2a; color:#fff; border-color:#d94e2a;" : ""}">${rl}</button>
             `).join("")}
           </div>
@@ -1515,6 +2093,140 @@
         syncPlayer(false);
       });
     });
+
+
+    // v7 Magnetic Dual-Track Visual Timeline (Draggable Trim Handles + BPM Beat Waveform + Voiceover Regions)
+    const trackEl = document.getElementById("mag-scenes-track");
+    const waveCan = document.getElementById("mag-wave-canvas");
+    const waveBox = document.getElementById("mag-wave-box");
+    const st = activeStyle();
+    const durSec = Number(st?.duration_sec || 26.25);
+    const bpm = Number(st?.bpm || 128);
+    const beatSec = 60 / Math.max(80, Math.min(165, bpm));
+
+    if (trackEl) {
+      trackEl.innerHTML = segs.map((sg) => {
+        const arch = sceneArchetypes.find((a) => a.type === sg.sc.type);
+        const pct = ((sg.endU - sg.startU) * 100).toFixed(2);
+        const secLen = ((sg.endU - sg.startU) * durSec).toFixed(1);
+        const isAct = sg.idx === expandedSceneIdx;
+        const handleHtml = sg.idx < segs.length - 1 ? `<div class="mag-trim-handle" data-trimidx="${sg.idx}" title="拖拽调整时长（自动磁性吸附 BPM 鼓点）"></div>` : "";
+        return `
+          <div class="mag-sc-block ${isAct ? "active" : ""}" data-sidx="${sg.idx}" data-startu="${sg.startU.toFixed(4)}" style="width:${pct}%;">
+            <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(arch?.icon || "▪")} 0${sg.idx + 1} ${escapeHtml((sg.sc.title || arch?.name || "").replace(/^0\d\s*/, ""))}</span>
+            <span class="mono" style="font-size:9.5px;opacity:0.78;margin-left:4px;">${secLen}s</span>
+            ${handleHtml}
+          </div>`;
+      }).join("");
+
+      trackEl.querySelectorAll(".mag-sc-block").forEach((blk) => {
+        blk.addEventListener("click", (ev) => {
+          if (ev.target.classList.contains("mag-trim-handle")) return;
+          const sIdx = Number(blk.dataset.sidx);
+          expandedSceneIdx = sIdx;
+          currentFrame = Math.round((Number(blk.dataset.startu) + 0.01) * totalFrames());
+          renderTransportPills();
+          renderStoryboardEditor();
+          syncPlayer(false);
+        });
+        blk.addEventListener("dblclick", () => {
+          document.getElementById("btn-loop-scene")?.click();
+        });
+      });
+
+      trackEl.querySelectorAll(".mag-trim-handle").forEach((hdl) => {
+        hdl.addEventListener("mousedown", (ev) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          pushUndoSnapshot();
+          const i = Number(hdl.dataset.trimidx);
+          const rect = trackEl.getBoundingClientRect();
+          const curWeights = scList.map((s) => Math.max(0.25, Number(s.duration_weight) || 1.0));
+          const totW = curWeights.reduce((a, b) => a + b, 0) || 1;
+          const pairWeightSum = curWeights[i] + curWeights[i + 1];
+          const pairStartU = segs[i].startU;
+          const pairSpanU = segs[i].endU - segs[i].startU + (segs[i + 1].endU - segs[i + 1].startU);
+
+          const onMove = (me) => {
+            let targetCutU = (me.clientX - rect.left) / Math.max(1, rect.width);
+            // Magnetic snap to nearest BPM beat marker within +-0.12s!
+            const targetSec = targetCutU * durSec;
+            const nearestBeatSec = Math.round(targetSec / beatSec) * beatSec;
+            if (Math.abs(targetSec - nearestBeatSec) <= 0.12) {
+              targetCutU = nearestBeatSec / durSec;
+            }
+            const minSegU = Math.min(0.04, pairSpanU * 0.22);
+            const clampedCutU = Math.max(pairStartU + minSegU, Math.min(pairStartU + pairSpanU - minSegU, targetCutU));
+            const ratioLeft = (clampedCutU - pairStartU) / Math.max(0.001, pairSpanU);
+            scList[i].duration_weight = Number(Math.max(0.25, pairWeightSum * ratioLeft).toFixed(2));
+            scList[i + 1].duration_weight = Number(Math.max(0.25, pairWeightSum * (1 - ratioLeft)).toFixed(2));
+            currentFrame = Math.round(clampedCutU * totalFrames());
+            renderTransportPills();
+            syncPlayer(true);
+          };
+          const onUp = () => {
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+            renderStoryboardEditor();
+          };
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        });
+      });
+    }
+
+    if (waveCan && waveBox) {
+      const cw = Math.max(320, waveBox.clientWidth || 740);
+      const ch = 24;
+      waveCan.width = cw;
+      waveCan.height = ch;
+      const wctx = waveCan.getContext("2d");
+      wctx.clearRect(0, 0, cw, ch);
+
+      // Highlight voiceover active speech segments
+      segs.forEach((sg) => {
+        if (sg.sc.narration && (currentProject?.storyboard?.voiceover?.enabled || currentProject?.motion_options?.subtitle_mode !== "off")) {
+          const v0 = typeof sg.sc.vo_start_su === "number" ? sg.sc.vo_start_su : 0.08;
+          const v1 = typeof sg.sc.vo_end_su === "number" ? sg.sc.vo_end_su : 0.85;
+          const x0 = (sg.startU + (sg.endU - sg.startU) * v0) * cw;
+          const x1 = (sg.startU + (sg.endU - sg.startU) * v1) * cw;
+          wctx.fillStyle = "rgba(168, 85, 247, 0.24)";
+          wctx.fillRect(x0, 2, Math.max(2, x1 - x0), ch - 4);
+        }
+      });
+
+      // Draw BPM beat grid spikes & waveform bars
+      const barStep = 3;
+      for (let x = 0; x < cw; x += barStep) {
+        const sec = (x / cw) * durSec;
+        const beatPhase = (sec % beatSec) / beatSec;
+        const beatIdx = Math.floor(sec / beatSec);
+        const isDownbeat = beatIdx % 4 === 0;
+        const spike = Math.exp(-beatPhase * 6.5);
+        const amp = (0.20 + spike * (isDownbeat ? 0.76 : 0.52)) * (ch * 0.85);
+        wctx.fillStyle = spike > 0.55 ? (isDownbeat ? "#f97316" : "#38bdf8") : "rgba(148, 163, 184, 0.35)";
+        wctx.fillRect(x, (ch - amp) / 2, 2, amp);
+      }
+
+      if (!waveBox.dataset.wired) {
+        waveBox.dataset.wired = "1";
+        const scrubToX = (clientX) => {
+          const r = waveBox.getBoundingClientRect();
+          const u = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+          playing = false;
+          document.getElementById("btn-play").textContent = "▶ 播放";
+          currentFrame = Math.round(u * totalFrames());
+          syncPlayer(false);
+        };
+        waveBox.addEventListener("mousedown", (e) => {
+          scrubToX(e.clientX);
+          const mv = (me) => scrubToX(me.clientX);
+          const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+          window.addEventListener("mousemove", mv);
+          window.addEventListener("mouseup", up);
+        });
+      }
+    }
 
     const tpEl = document.getElementById("trans-pills");
     tpEl.innerHTML = `<span style="font-size:11px; color:var(--muted); margin-right:2px;">转场预览:</span>` +
@@ -1745,7 +2457,154 @@
             <div class="field"><label>品牌大名</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_name" value="${escapeHtml(d.brand_name || sb.brand_name || "")}" /></div>
             <div class="field"><label>品牌副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="brand_subtitle" value="${escapeHtml(d.brand_subtitle || sb.brand_subtitle || "")}" /></div>
           </div>
-          <div class="field"><label>落版 Slogan</label><input type="text" class="sc-df" data-idx="${idx}" data-df="tagline" value="${escapeHtml(d.tagline || sb.tagline || "")}" /></div>`;
+          <div class="field"><label>落版 Slogan</label><input type="text" class="sc-df" data-idx="${idx}" data-df="tagline" value="${escapeHtml(d.tagline || sb.tagline || "")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>行动号召胶囊（CTA）</label><input type="text" class="sc-df" data-idx="${idx}" data-df="cta_text" placeholder="如：立即访问官网 →" value="${escapeHtml(d.cta_text || "")}" /></div>
+            <div class="field"><label>交互跳转链接（HTML导出可点）</label><input type="text" class="sc-df" data-idx="${idx}" data-df="website_url" placeholder="https://..." value="${escapeHtml(d.website_url || sb.website_url || "")}" /></div>
+          </div>`;
+      } else if (sc.type === "browser_url_launch") {
+        const camId = `sc-dd-cam-${idx}`;
+        ddRequests.push({ id: camId, value: d.camera_angle || "auto", options: [
+  { value: "auto", label: "🎥 智能动态轨道" },
+  { value: "front", label: "⏹ 平视正构图" },
+  { value: "tilt-left", label: "↙ 左侧 3D 透视" },
+  { value: "tilt-right", label: "↘ 右侧 3D 透视" },
+  { value: "isometric", label: "❖ 旗舰等轴测俯冲" },
+], onChange(v) { d.camera_angle = v; syncPlayer(true); } });
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:6px;">
+            <div class="field"><label>地址栏打字域名 / 指令</label><input type="text" class="sc-df" data-idx="${idx}" data-df="url_text" value="${escapeHtml(d.url_text || "")}" /></div>
+            <div class="field"><label>展开首屏素材</label>${assetMount("asset_key", d.asset_key || "ui_welcome")}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>展开大标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>3D 运镜机位</label><div id="${camId}"></div></div>
+          </div>
+          <div class="field"><label>副标题说明</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>`;
+      } else if (sc.type === "interactive_focus_zoom") {
+        const camId = `sc-dd-cam-${idx}`;
+        const focId = `sc-dd-foc-${idx}`;
+        ddRequests.push({ id: camId, value: d.camera_angle || "auto", options: [
+  { value: "auto", label: "🎥 智能动态轨道" },
+  { value: "front", label: "⏹ 平视正构图" },
+  { value: "tilt-left", label: "↙ 左侧 3D 透视" },
+  { value: "tilt-right", label: "↘ 右侧 3D 透视" },
+  { value: "isometric", label: "❖ 旗舰等轴测俯冲" },
+], onChange(v) { d.camera_angle = v; syncPlayer(true); } });
+        ddRequests.push({ id: focId, value: d.focus_preset || "auto", options: [
+  { value: "auto", label: "🎯 智能跟随网页按钮坐标" },
+  { value: "custom", label: "🖱️ 手动点图拾取坐标" },
+  { value: "top-left", label: "↖ 左上导航区" },
+  { value: "top-center", label: "↑ 顶部搜索/标题区" },
+  { value: "top-right", label: "↗ 右上操作按钮" },
+  { value: "center-left", label: "← 左侧边栏/列表" },
+  { value: "center", label: "● 画面正中核心" },
+  { value: "center-right", label: "→ 右侧交互主面板" },
+  { value: "bottom-left", label: "↙ 左下信息卡片" },
+  { value: "bottom-center", label: "↓ 底部输入/工具栏" },
+  { value: "bottom-right", label: "↘ 右下浮动主按钮" },
+], onChange(v) { d.focus_preset = v; if (v !== "custom") { delete d.focus_x; delete d.focus_y; } renderStoryboardEditor(); syncPlayer(true); } });
+        const ak = d.asset_key || "ui_docs";
+        const previewUrl = sb.assets?.[ak] || (SLOTS.find((s) => s.key === ak)?.def) || "./defaults/ui_docs_light.png";
+        const metaF = sb.asset_meta?.[ak] || {};
+        const fx = typeof d.focus_x === "number" ? d.focus_x : (typeof metaF.focus_x === "number" ? metaF.focus_x : 0.58);
+        const fy = typeof d.focus_y === "number" ? d.focus_y : (typeof metaF.focus_y === "number" ? metaF.focus_y : 0.44);
+        const zVal = Number(d.zoom_scale || 1.85);
+        const curOn = d.show_cursor !== false;
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>绑定特写界面</label>${assetMount("asset_key", ak)}</div>
+          </div>
+          <div class="field">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label>🎯 点击下方画面任意按钮直接拾取微距焦点</label>
+              <span class="mono" style="font-size:10.5px; color:#fdba74;">(${Math.round(fx * 100)}%, ${Math.round(fy * 100)}%)</span>
+            </div>
+            <div class="hotspot-picker" data-hsidx="${idx}">
+              ${metaF.kind === "video" && !metaF.poster_url
+                ? `<video src="${previewUrl}" muted playsinline preload="metadata"></video>`
+                : `<img src="${metaF.poster_url || previewUrl}" alt="Focus Picker" />`}
+              <div class="hotspot-reticle" style="left:${(fx * 100).toFixed(1)}%; top:${(fy * 100).toFixed(1)}%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <button type="button" class="btn btn-ai sc-vlm-critic" data-idx="${idx}" data-ak="${escapeHtml(ak)}" style="padding:4px 9px; font-size:11px;">👁️ AI 视觉构图质检 & 自动锁焦点</button>
+              <span class="sc-vlm-res" style="font-size:10.5px; color:#86efac;"></span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:6px;">
+            <div class="field"><label>9 宫格焦点预设</label><div id="${focId}"></div></div>
+            <div class="field"><label>3D 摄影机位</label><div id="${camId}"></div></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px; align-items:end;">
+            <div class="field">
+              <label>推镜倍率：<span class="mono sc-zoom-lbl">${zVal.toFixed(2)}×</span></label>
+              <input type="range" class="sc-zoom-rng" data-idx="${idx}" min="1.3" max="2.4" step="0.05" value="${zVal}" />
+            </div>
+            <button type="button" class="btn ${curOn ? "btn-ok" : ""} sc-cur-tog" data-idx="${idx}" style="justify-content:center;">${curOn ? "🖱️ 拟真光标：开" : "🖱️ 拟真光标：关"}</button>
+          </div>
+          <div class="field"><label>点击后弹出高光胶囊文案</label><input type="text" class="sc-df" data-idx="${idx}" data-df="callout_pill" value="${escapeHtml(d.callout_pill || "")}" /></div>`;
+      } else if (sc.type === "theme_flip_compare") {
+        const camId = `sc-dd-cam-${idx}`;
+        ddRequests.push({ id: camId, value: d.camera_angle || "auto", options: [
+  { value: "auto", label: "🎥 智能动态轨道" },
+  { value: "front", label: "⏹ 平视正构图" },
+  { value: "tilt-left", label: "↙ 左侧 3D 透视" },
+  { value: "tilt-right", label: "↘ 右侧 3D 透视" },
+  { value: "isometric", label: "❖ 旗舰等轴测俯冲" },
+], onChange(v) { d.camera_angle = v; syncPlayer(true); } });
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+            <div class="field"><label>主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>3D 机位</label><div id="${camId}"></div></div>
+          </div>
+          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>左态界面（如亮色/旧版）</label>${assetMount("asset_left", d.asset_left || "ui_start")}</div>
+            <div class="field"><label>右态界面（如暗色/新版）</label>${assetMount("asset_right", d.asset_right || "ui_welcome")}</div>
+            <div class="field"><label>左角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="label_left" value="${escapeHtml(d.label_left || "LIGHT MODE")}" /></div>
+            <div class="field"><label>右角标</label><input type="text" class="sc-df" data-idx="${idx}" data-df="label_right" value="${escapeHtml(d.label_right || "DARK MODE")}" /></div>
+          </div>`;
+      } else if (sc.type === "webpage_scroll_tour") {
+        const camId = `sc-dd-cam-${idx}`;
+        ddRequests.push({ id: camId, value: d.camera_angle || "tilt-left", options: [
+  { value: "auto", label: "🎥 智能动态轨道" },
+  { value: "front", label: "⏹ 平视正构图" },
+  { value: "tilt-left", label: "↙ 左侧 3D 透视" },
+  { value: "tilt-right", label: "↘ 右侧 3D 透视" },
+  { value: "isometric", label: "❖ 旗舰等轴测俯冲" },
+], onChange(v) { d.camera_angle = v; syncPlayer(true); } });
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:6px;">
+            <div class="field"><label>漫游标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>绑定长网页 / 界面</label>${assetMount("asset_key", d.asset_key || "ui_breakdown")}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:6px;">
+            <div class="field"><label>浏览器地址栏路径</label><input type="text" class="sc-df" data-idx="${idx}" data-df="url_bar" value="${escapeHtml(d.url_bar || "")}" /></div>
+            <div class="field"><label>3D 视差机位</label><div id="${camId}"></div></div>
+          </div>
+          <div class="field"><label>底部同步高亮章节胶囊（逗号隔开）</label><input type="text" class="sc-csv" data-idx="${idx}" data-df="chapters" value="${escapeHtml((d.chapters || []).join("，"))}" /></div>`;
+      } else if (sc.type === "device_duo_showcase") {
+        const camId = `sc-dd-cam-${idx}`;
+        ddRequests.push({ id: camId, value: d.camera_angle || "auto", options: [
+  { value: "auto", label: "🎥 智能动态轨道" },
+  { value: "front", label: "⏹ 平视正构图" },
+  { value: "tilt-left", label: "↙ 左侧 3D 透视" },
+  { value: "tilt-right", label: "↘ 右侧 3D 透视" },
+  { value: "isometric", label: "❖ 旗舰等轴测俯冲" },
+], onChange(v) { d.camera_angle = v; syncPlayer(true); } });
+        ctxFields = `
+          <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+            <div class="field"><label>跨端主标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="title" value="${escapeHtml(d.title || "")}" /></div>
+            <div class="field"><label>顶部徽章</label><input type="text" class="sc-df" data-idx="${idx}" data-df="badge" value="${escapeHtml(d.badge || "")}" /></div>
+          </div>
+          <div class="field"><label>副标题</label><input type="text" class="sc-df" data-idx="${idx}" data-df="subtitle" value="${escapeHtml(d.subtitle || "")}" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div class="field"><label>💻 桌面浏览器画面</label>${assetMount("desktop_key", d.desktop_key || "ui_welcome")}</div>
+            <div class="field"><label>📱 灵动岛手机画面</label>${assetMount("mobile_key", d.mobile_key || "ui_start")}</div>
+            <div class="field"><label>地址栏域名</label><input type="text" class="sc-df" data-idx="${idx}" data-df="url_bar" value="${escapeHtml(d.url_bar || "")}" /></div>
+            <div class="field"><label>3D 机位</label><div id="${camId}"></div></div>
+          </div>`;
       }
 
       if (open) {
@@ -1793,6 +2652,7 @@
               <span style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sc.title || sc.type)}</span>
             </div>
             <div style="display:flex; gap:5px; flex-shrink:0;" onclick="event.stopPropagation();">
+              <button class="mini-link sc-dup" data-idx="${idx}" title="复制本页分镜" style="color:#86efac;">⧉</button>
               <button class="mini-link sc-up" data-idx="${idx}" title="上移">↑</button>
               <button class="mini-link sc-dn" data-idx="${idx}" title="下移">↓</button>
               <button class="mini-link sc-del" data-idx="${idx}" style="color:#fca5a5;" title="删除">✕</button>
@@ -1810,11 +2670,28 @@
                 <div class="field"><label>占比</label><div id="sc-dd-w-${idx}"></div></div>
               </div>
               ${ctxFields}
+              <div class="field" style="padding-top:6px; border-top:1px dashed rgba(255,255,255,0.1);"><label>🎙️ 本镜 AI 旁白与逐词高光字幕文案</label><input type="text" class="sc-narration" data-idx="${idx}" placeholder="留空可点击顶部「智能撰写解说词」一键生成…" value="${escapeHtml(sc.narration || "")}" /></div>
             </div>` : ""}
         </div>`;
     }).join("");
 
     el.innerHTML = `
+      <div class="vo-studio-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:12.5px; color:#fff;">🎙️ AI 发布会旁白配音 & 逐词字幕同步（0 成本）</strong>
+          <span class="mono" style="font-size:10px; color:#ddd6fe;">${sb.voiceover?.enabled ? "● 已激活配音" : "未开启"}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:6px; align-items:end;">
+          <div class="field"><label>神经网络发布会音色</label><div id="vo-voice-dd-mount"></div></div>
+          <div class="field"><label>语速微调：<span id="vo-rate-lbl" class="mono">${Number(sb.voiceover?.rate_pct ?? 5) >= 0 ? "+" : ""}${Number(sb.voiceover?.rate_pct ?? 5)}%</span></label><input type="range" id="vo-rate-rng" min="-15" max="25" step="5" value="${Number(sb.voiceover?.rate_pct ?? 5)}" /></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btn-vo-script" style="flex:1; justify-content:center;">✍️ 智能撰写解说词</button>
+          <button type="button" class="btn btn-ai" id="btn-vo-synth" style="flex:1.3; justify-content:center;">🔊 合成配音 & 对齐时间轴</button>
+          ${sb.voiceover?.enabled ? `<button type="button" class="btn" id="btn-vo-off" style="padding:5px 8px; color:#fca5a5;">关</button>` : ""}
+        </div>
+      </div>
+
       <div style="font-size:12px; font-weight:800; color:#fcd34d;">📚 内容分镜蓝图（${contentBlueprints.length} 套结构）</div>
       <div style="display:flex; flex-direction:column; gap:6px;">${bpCardsHtml}</div>
 
@@ -1831,6 +2708,14 @@
       <div style="display:flex; gap:6px; padding-top:4px; align-items:center;">
         <div id="add-scene-dd-mount" style="flex:1;"></div>
         <button class="btn btn-primary" id="btn-add-scene">+ 加一页</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border); margin-top:4px;">
+        <span style="font-size:11px; color:var(--muted);">工程蓝图备份：</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" id="btn-export-json" style="padding:4px 8px; font-size:11px;">⬇ 导出 JSON</button>
+          <button type="button" class="btn" id="btn-import-json" style="padding:4px 8px; font-size:11px;">⬆ 导入 JSON</button>
+          <input type="file" id="json-import-file" accept=".json" style="display:none;" />
+        </div>
       </div>
     `;
 
@@ -1858,8 +2743,16 @@
       card.addEventListener("click", () => {
         const bp = contentBlueprints.find((b) => b.id === card.dataset.bp);
         if (!bp) return;
+        pushUndoSnapshot();
         const keptAssets = sb.assets || {};
-        currentProject.storyboard = { ...structuredClone(bp.storyboard), assets: keptAssets };
+        const keptMeta = sb.asset_meta || {};
+        const keptBk = sb.brand_kit || null;
+        currentProject.storyboard = {
+          ...structuredClone(bp.storyboard),
+          assets: keptAssets,
+          asset_meta: keptMeta,
+          ...(keptBk ? { brand_kit: keptBk, website_domain: sb.website_domain, website_url: sb.website_url } : {}),
+        };
         if (bp.recommended_style) currentProject.style_id = bp.recommended_style;
         expandedSceneIdx = 0;
         currentFrame = 0;
@@ -1885,15 +2778,18 @@
       });
     });
     el.querySelectorAll(".sc-up").forEach((b) => b.addEventListener("click", () => {
+      pushUndoSnapshot();
       const i = Number(b.dataset.idx);
       if (i > 0) { [scenes[i - 1], scenes[i]] = [scenes[i], scenes[i - 1]]; expandedSceneIdx = i - 1; renderTransportPills(); renderStoryboardEditor(); syncPlayer(true); }
     }));
     el.querySelectorAll(".sc-dn").forEach((b) => b.addEventListener("click", () => {
+      pushUndoSnapshot();
       const i = Number(b.dataset.idx);
       if (i < scenes.length - 1) { [scenes[i], scenes[i + 1]] = [scenes[i + 1], scenes[i]]; expandedSceneIdx = i + 1; renderTransportPills(); renderStoryboardEditor(); syncPlayer(true); }
     }));
     el.querySelectorAll(".sc-del").forEach((b) => b.addEventListener("click", () => {
       if (scenes.length <= 2) { toast("至少保留 2 个分镜页面"); return; }
+      pushUndoSnapshot();
       const i = Number(b.dataset.idx);
       scenes.splice(i, 1);
       expandedSceneIdx = Math.max(0, Math.min(expandedSceneIdx, scenes.length - 1));
@@ -1962,7 +2858,196 @@
       syncPlayer(true); runComplianceCheck();
     }));
 
+
+    el.querySelectorAll(".sc-dup").forEach((b) => b.addEventListener("click", () => {
+      pushUndoSnapshot();
+      const i = Number(b.dataset.idx);
+      const clone = structuredClone(scenes[i]);
+      clone.id = `sc-${Date.now().toString(36).slice(-4)}`;
+      clone.title = `${clone.title || clone.type} (副本)`;
+      scenes.splice(i + 1, 0, clone);
+      expandedSceneIdx = i + 1;
+      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+      toast("已复制该页分镜");
+    }));
+    el.querySelectorAll(".hotspot-picker").forEach((box) => {
+      const applyPick = (ev) => {
+        const rect = box.getBoundingClientRect();
+        const fx = Math.max(0.08, Math.min(0.92, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+        const fy = Math.max(0.08, Math.min(0.92, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+        const sc = scenes[Number(box.dataset.hsidx)];
+        sc.data.focus_x = Number(fx.toFixed(3));
+        sc.data.focus_y = Number(fy.toFixed(3));
+        sc.data.focus_preset = "custom";
+        const ret = box.querySelector(".hotspot-reticle");
+        if (ret) { ret.style.left = `${(fx * 100).toFixed(1)}%`; ret.style.top = `${(fy * 100).toFixed(1)}%`; }
+        const lbl = box.parentElement?.querySelector(".mono");
+        if (lbl) lbl.textContent = `(${Math.round(fx * 100)}%, ${Math.round(fy * 100)}%)`;
+        syncPlayer(true);
+      };
+      box.addEventListener("click", applyPick);
+    });
+    el.querySelectorAll(".sc-zoom-rng").forEach((rng) => rng.addEventListener("input", () => {
+      const sc = scenes[Number(rng.dataset.idx)];
+      sc.data.zoom_scale = Number(rng.value);
+      const lbl = rng.parentElement?.querySelector(".sc-zoom-lbl");
+      if (lbl) lbl.textContent = `${Number(rng.value).toFixed(2)}×`;
+      syncPlayer(true);
+    }));
+    el.querySelectorAll(".sc-cur-tog").forEach((btn) => btn.addEventListener("click", () => {
+      const sc = scenes[Number(btn.dataset.idx)];
+      sc.data.show_cursor = sc.data.show_cursor === false;
+      renderStoryboardEditor();
+      syncPlayer(true);
+    }));
+    el.querySelector("#btn-export-json")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(currentProject, null, 2)], { type: "application/json;charset=utf-8" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u; a.download = `${currentProject.name || "promo-project"}.json`; a.click();
+      URL.revokeObjectURL(u);
+      toast("已导出分镜工程 JSON");
+    });
+    const jInp = el.querySelector("#json-import-file");
+    el.querySelector("#btn-import-json")?.addEventListener("click", () => jInp?.click());
+    jInp?.addEventListener("change", async () => {
+      const f = jInp.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (parsed.storyboard) {
+          currentProject.storyboard = parsed.storyboard;
+          if (parsed.style_id) currentProject.style_id = parsed.style_id;
+          if (parsed.aspect) currentProject.aspect = parsed.aspect;
+          if (parsed.motion_options) currentProject.motion_options = { ...currentProject.motion_options, ...parsed.motion_options };
+          renderStylesList(); renderFxTab(); renderProjectSelector(); renderTransportPills(); renderAssetsUI(); renderStoryboardEditor(); syncPlayer(true);
+          toast("已成功导入工程配置", "ok");
+        }
+      } catch {
+        toast("JSON 格式解析失败", "err");
+      }
+      jInp.value = "";
+    });
+
+
+    // Wire AI Voiceover Studio, Per-Scene Narration & VLM Visual Critic
+    if (ddVoVoice) ddVoVoice.destroy();
+    const vList = voicePresets.length ? voicePresets : [
+      { id: "zh-CN-YunxiNeural", name: "云希 · 科技发布会男声" },
+      { id: "zh-CN-XiaoxiaoNeural", name: "晓晓 · 旗舰亲和女声" },
+      { id: "en-US-AndrewMultilingualNeural", name: "Andrew · 双语发布会男声" },
+    ];
+    ddVoVoice = createDropdown(el.querySelector("#vo-voice-dd-mount"), {
+      compact: true,
+      value: sb.voiceover?.voice_id || vList[0].id,
+      options: vList.map((v) => ({ value: v.id, label: v.name, desc: v.desc || "" })),
+    });
+    const voRateRng = el.querySelector("#vo-rate-rng");
+    voRateRng?.addEventListener("input", () => {
+      const rv = Number(voRateRng.value);
+      el.querySelector("#vo-rate-lbl").textContent = `${rv >= 0 ? "+" : ""}${rv}%`;
+    });
+    el.querySelector("#btn-vo-script")?.addEventListener("click", async () => {
+      if (!requireLoginOrToast()) return;
+      pushUndoSnapshot();
+      const r = await fetch("./api/tts/script", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storyboard: sb, overwrite: true }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        currentProject.storyboard = d.storyboard;
+        currentProject.motion_options.subtitle_mode = currentProject.motion_options.subtitle_mode === "off" ? "apple-glass" : currentProject.motion_options.subtitle_mode;
+        renderFxTab(); renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+        toast("✍️ 已为全部分镜生成苹果风精炼解说词与逐词高光字幕！", "ok");
+      }
+    });
+    el.querySelector("#btn-vo-synth")?.addEventListener("click", async (ev) => {
+      if (!requireLoginOrToast()) return;
+      pushUndoSnapshot();
+      const btn = ev.currentTarget;
+      btn.disabled = true; btn.textContent = "⏳ 正在合成神经网络旁白…";
+      try {
+        const baseSt = styles.find((s) => s.id === currentProject.style_id) || styles[0];
+        const r = await fetch("./api/tts/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            storyboard: sb,
+            voice_id: ddVoVoice?.getValue() || "zh-CN-YunxiNeural",
+            rate_pct: Number(voRateRng?.value ?? 5),
+            base_duration_sec: Number(baseSt?.duration_sec || 26.25),
+            sync_timeline: true,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) { toast(d.detail || "配音合成失败", "err"); return; }
+        currentProject.storyboard = d.storyboard;
+        if (currentProject.motion_options.subtitle_mode === "off") {
+          currentProject.motion_options.subtitle_mode = "apple-glass";
+        }
+        currentFrame = 0;
+        renderFxTab(); renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+        if (d.engine === "webspeech-cadence-fallback" && window.speechSynthesis) {
+          const allTxt = (currentProject.storyboard.scenes || []).map((s) => s.narration).filter(Boolean).join("。");
+          window.speechSynthesis.cancel();
+          const ut = new SpeechSynthesisUtterance(allTxt);
+          ut.lang = "zh-CN"; ut.rate = 1.05;
+          window.speechSynthesis.speak(ut);
+          toast(`🎙️ 已对齐旁白时间轴（总长 ${d.recommended_duration_sec}s）并启动浏览器语音预演`, "ok");
+        } else {
+          toast(`🎙️ 已合成神经网络人声旁白（智能闪避配乐 + 逐词字幕对齐 ${d.recommended_duration_sec}s）`, "ok");
+        }
+      } finally {
+        btn.disabled = false; btn.textContent = "🔊 合成配音 & 对齐时间轴";
+      }
+    });
+    el.querySelector("#btn-vo-off")?.addEventListener("click", () => {
+      pushUndoSnapshot();
+      if (sb.voiceover) sb.voiceover.enabled = false;
+      if (voAudioEl) voAudioEl.pause();
+      renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+      toast("已关闭人声旁白");
+    });
+    el.querySelectorAll(".sc-narration").forEach((inp) => inp.addEventListener("input", () => {
+      const sc = scenes[Number(inp.dataset.idx)];
+      sc.narration = inp.value;
+      delete sc.narration_tokens;
+      syncPlayer(true);
+      runComplianceCheck();
+    }));
+    el.querySelectorAll(".sc-vlm-critic").forEach((btn) => btn.addEventListener("click", async () => {
+      if (!requireLoginOrToast()) return;
+      const scIdx = Number(btn.dataset.idx);
+      const ak = btn.dataset.ak;
+      btn.disabled = true; btn.textContent = "👁️ 正在视觉分析…";
+      try {
+        const r = await fetch("./api/ai/visual-critic", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ asset_key: ak, storyboard: sb }),
+        });
+        const res = await r.json();
+        if (!r.ok) { toast(res.detail || "视觉分析失败", "err"); return; }
+        pushUndoSnapshot();
+        const sc = scenes[scIdx];
+        sc.data.focus_x = res.focus_x;
+        sc.data.focus_y = res.focus_y;
+        sc.data.focus_preset = "custom";
+        sc.data.zoom_scale = res.recommended_zoom;
+        sc.data.camera_angle = res.recommended_camera;
+        sc.theme = res.recommended_theme || sc.theme;
+        renderStoryboardEditor();
+        syncPlayer(true);
+        toast(`👁️ 美学评分 ${res.aesthetic_score}/100：${(res.tips || [])[0] || "已自动锁定最佳微距焦点"}`, "ok");
+      } finally {
+        btn.disabled = false; btn.textContent = "👁️ AI 视觉构图质检 & 自动锁焦点";
+      }
+    }));
+
     el.querySelector("#btn-add-scene").addEventListener("click", () => {
+      pushUndoSnapshot();
       const tVal = ddAddScene.getValue();
       const arch = sceneArchetypes.find((a) => a.type === tVal);
       scenes.push({
@@ -2004,7 +3089,7 @@
         ${r.status === "succeeded" ? `
           <video controls preload="metadata" poster="${r.poster_url}" src="${r.download_url}" style="width:100%; max-height:240px; border-radius:8px; background:#000;"></video>
           <div style="display:flex; gap:8px;">
-            <a href="${r.download_url}" download class="btn btn-primary" style="flex:1; justify-content:center; text-decoration:none;">⬇ 下载 MP4</a>
+            ${r.is_pack && r.pack_url ? `<a href="${r.pack_url}" download class="btn btn-ai" style="flex:1.4; justify-content:center; text-decoration:none;">📦 下载三画幅全套 ZIP</a>` : ""}<a href="${r.download_url}" download class="btn btn-primary" style="flex:1; justify-content:center; text-decoration:none;">⬇ 下载 MP4</a>
             <button class="btn" data-del="${escapeHtml(r.id)}">删除</button>
           </div>` : ""}`;
       const delBtn = card.querySelector("[data-del]");
@@ -2133,6 +3218,12 @@
     particlePresets = stData.particle_presets || [];
     transitionPresets = stData.transition_presets || [];
     entrancePresets = stData.entrance_fx_presets || [];
+    windowChromePresets = stData.window_chrome_presets || [];
+    brandPalettePresets = stData.brand_palette_presets || [];
+    textRevealPresets = stData.text_reveal_presets || [];
+    subtitlePresets = stData.subtitle_presets || [];
+    fontPresets = stData.font_presets || [];
+    voicePresets = stData.voice_presets || [];
     defaultStoryboard = stData.default_storyboard || {};
 
     await loadProjects();
@@ -2140,6 +3231,7 @@
       value: "auto",
       options: [
         { value: "auto", label: "✨ 自动按素材构图" },
+        { value: "web_promo", label: "🌐 官网 / 网页旗舰宣传片" },
         { value: "brand_film", label: "🎬 品牌质感大片" },
         { value: "product_showcase", label: "🛍️ 产品卖点展示" },
         { value: "social_sizzle", label: "⚡ 社媒高燃快剪" },
@@ -2164,13 +3256,84 @@
     playerFrame.addEventListener("load", () => syncPlayer(true));
     setTimeout(() => syncPlayer(true), 250);
 
+    function getSceneFrameBounds(sceneIdx) {
+      const scList = ensureScenesArray(currentProject?.storyboard);
+      if (!scList.length) return [0, totalFrames()];
+      const idxClamped = Math.max(0, Math.min(scList.length - 1, sceneIdx >= 0 ? sceneIdx : 0));
+      const weights = scList.map((s) => Math.max(0.25, Number(s.duration_weight) || 1.0));
+      const tot = weights.reduce((a, b) => a + b, 0) || 1;
+      let u0 = 0;
+      for (let i = 0; i < idxClamped; i++) u0 += weights[i] / tot;
+      const u1 = idxClamped === scList.length - 1 ? 1.0 : u0 + weights[idxClamped] / tot;
+      const tf = totalFrames();
+      return [Math.floor(u0 * tf), Math.ceil(u1 * tf)];
+    }
+
+    function triggerPreviewSound(kind) {
+      if (!previewAudioOn) return;
+      try {
+        if (!webAudioCtx) webAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (webAudioCtx.state === "suspended") webAudioCtx.resume();
+        const now = webAudioCtx.currentTime;
+        const osc = webAudioCtx.createOscillator();
+        const gain = webAudioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(webAudioCtx.destination);
+        if (kind === "beat") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(125, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (kind === "cut") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.17);
+        }
+      } catch {}
+    }
+
     function tick(now) {
       if (playing && currentProject) {
         if (!lastRaf) lastRaf = now;
         const dt = Math.min(0.1, (now - lastRaf) / 1000);
         currentFrame += dt * 60;
         const tf = totalFrames();
-        if (currentFrame >= tf) currentFrame = 0;
+        if (loopCurrentScene && expandedSceneIdx >= 0) {
+          const [fStart, fEnd] = getSceneFrameBounds(expandedSceneIdx);
+          if (currentFrame >= fEnd || currentFrame < fStart) currentFrame = fStart;
+        } else if (currentFrame >= tf) {
+          currentFrame = 0;
+          prevBeatIdx = -1;
+          prevSegIdx = -1;
+        }
+        if (previewAudioOn) {
+          const st = activeStyle();
+          const bpm = Number(st?.bpm || 128);
+          const sec = currentFrame / 60;
+          const beatIdx = Math.floor(sec / (60 / bpm));
+          if (beatIdx !== prevBeatIdx) {
+            prevBeatIdx = beatIdx;
+            triggerPreviewSound("beat");
+          }
+          const scList = ensureScenesArray(currentProject.storyboard);
+          const weights = scList.map((s) => Math.max(0.25, Number(s.duration_weight) || 1.0));
+          const tot = weights.reduce((a, b) => a + b, 0) || 1;
+          const u = currentFrame / tf;
+          let acc = 0, sIdx = 0;
+          for (let i = 0; i < weights.length; i++) {
+            acc += weights[i] / tot;
+            if (u <= acc || i === weights.length - 1) { sIdx = i; break; }
+          }
+          if (sIdx !== prevSegIdx) {
+            if (prevSegIdx >= 0) triggerPreviewSound("cut");
+            prevSegIdx = sIdx;
+          }
+        }
         syncPlayer(false);
       }
       lastRaf = now;
@@ -2300,6 +3463,13 @@
       const meta = await r.json();
       if (meta.kind === "image" || meta.kind === "video") {
         selectedAssetIds.add(meta.id);
+      } else if (meta.kind === "font" && currentProject) {
+        currentProject.motion_options.font_preset = "custom-brand";
+        currentProject.motion_options.custom_font_asset_id = meta.id;
+        currentProject.motion_options.custom_font_url = meta.url;
+        renderFxTab();
+        syncPlayer(true);
+        toast(`🔤 已加载并启用企业品牌字体：${meta.name}`, "ok");
       }
       uploadedCnt += 1;
     }
@@ -2494,6 +3664,369 @@
       }
     }, 1800);
   }
+
+
+  // Single-Scene Loop & Real-Time Beat Audio Preview
+  document.getElementById("btn-loop-scene").addEventListener("click", (e) => {
+    loopCurrentScene = !loopCurrentScene;
+    if (loopCurrentScene && expandedSceneIdx < 0) expandedSceneIdx = 0;
+    e.currentTarget.classList.toggle("btn-ok", loopCurrentScene);
+    e.currentTarget.textContent = loopCurrentScene ? `🔁 单镜 #0${expandedSceneIdx + 1}` : "🔁 全片";
+    toast(loopCurrentScene ? `已锁定循环第 0${expandedSceneIdx + 1} 页分镜，方便精细打磨` : "已恢复全片连续播放");
+  });
+
+  document.getElementById("btn-audio-preview").addEventListener("click", (e) => {
+    previewAudioOn = !previewAudioOn;
+    if (previewAudioOn && !webAudioCtx) {
+      try { webAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+    }
+    e.currentTarget.classList.toggle("btn-ok", previewAudioOn);
+    e.currentTarget.textContent = previewAudioOn ? "🔊 节拍开" : "🔇 音效";
+    toast(previewAudioOn ? "已开启 WebAudio 实时节拍与切幕微音效预览" : "已静音预览");
+  });
+
+  // Webpage URL One-Click Deconstruct & Storyboard Generation
+  async function handleUrlIngest(rawUrl, applyColor = true) {
+    if (!requireLoginOrToast()) return;
+    const u = (rawUrl || "").trim();
+    if (!u) { toast("请先粘贴要介绍的网页链接（例如 https://linear.app）", "err"); return; }
+    const btn1 = document.getElementById("btn-url-ingest");
+    const btn2 = document.getElementById("btn-ai-modal-url");
+    [btn1, btn2].forEach((b) => { if (b) { b.disabled = true; b.textContent = "⏳ 正在拆解网页…"; } });
+    try {
+      const res = await fetch("./api/url/ingest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: u,
+          auto_storyboard: true,
+          apply_brand_color: applyColor,
+          record_interaction: document.getElementById("url-rec-macro")?.checked !== false,
+          auto_voiceover: !!document.getElementById("url-auto-vo")?.checked,
+          style_id: "auto",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { toast(data.detail || "网页抓取失败", "err"); return; }
+      await loadAssets();
+      (data.assets || []).forEach((a) => { if (a.kind === "image") selectedAssetIds.add(a.id); });
+      pushUndoSnapshot();
+      if (data.storyboard) {
+        currentProject.storyboard = structuredClone(data.storyboard);
+        currentProject.name = `${data.brand_kit?.brand_name || "网页"} · 旗舰宣传片`;
+      }
+      if (data.recommended_style) currentProject.style_id = data.recommended_style;
+      if (data.motion_options) currentProject.motion_options = { ...currentProject.motion_options, ...data.motion_options };
+      expandedSceneIdx = 0;
+      currentFrame = 0;
+      renderStylesList();
+      renderFxTab();
+      renderProjectSelector();
+      renderAssetsUI();
+      renderTransportPills();
+      renderStoryboardEditor();
+      syncPlayer(true);
+      await runComplianceCheck();
+      closeModals();
+      toast(data.note || "已成功拆解网页并生成专属宣传片！", "ok");
+    } finally {
+      if (btn1) { btn1.disabled = false; btn1.textContent = "🚀 拆解成片"; }
+      if (btn2) { btn2.disabled = false; btn2.textContent = "⚡ 抓网页直出"; }
+    }
+  }
+
+  document.getElementById("btn-url-ingest").addEventListener("click", () => {
+    handleUrlIngest(document.getElementById("url-ingest-input").value, document.getElementById("url-apply-color").checked);
+  });
+  document.getElementById("btn-ai-modal-url").addEventListener("click", () => {
+    handleUrlIngest(document.getElementById("ai-modal-url").value, true);
+  });
+
+  // Strict short-video compliance clean (also strips own brand domain)
+  document.getElementById("comp-fix-strict").addEventListener("click", async () => {
+    const res = await fetch("./api/compliance/scan?strict=true", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(currentProject.storyboard),
+    });
+    const strictData = await res.json();
+    if (strictData.sanitized_storyboard) {
+      currentProject.storyboard = strictData.sanitized_storyboard;
+      renderStoryboardEditor(); syncPlayer(true); await runComplianceCheck(); closeModals();
+      toast("已按短视频平台严格模式清理全部域名与敏感词");
+    }
+  });
+
+  // Zero-Credit Standalone Interactive Web Promo (.html) Exporter
+  document.getElementById("btn-export-html").addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
+    const btn = document.getElementById("btn-export-html");
+    btn.disabled = true;
+    btn.textContent = "⏳ 正在打包网页…";
+    try {
+      const res = await fetch("./api/export/html", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_name: currentProject.name || "interactive-promo",
+          style_id: currentProject.style_id,
+          aspect: currentProject.aspect,
+          motion_options: currentProject.motion_options,
+          storyboard: currentProject.storyboard,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast(err.detail || "导出交互网页失败", "err");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(currentProject.name || "web-promo").replace(/[^a-zA-Z0-9_\-\u4e00-\u9fa5]+/g, "-")}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("🎉 已导出零依赖单文件可交互网页宣传片 (.html)！", "ok");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🌐 导出交互网页";
+    }
+  });
+
+
+  // v7 Undo / Redo + Global Keyboard Shortcuts (Ctrl+Z, Spacebar Play/Pause) + Ctrl+V Clipboard Screenshot Paste
+  document.getElementById("btn-undo")?.addEventListener("click", () => applyHistorySnapshot(undoStack, redoStack, "↶ 已撤销上一步修改"));
+  document.getElementById("btn-redo")?.addEventListener("click", () => applyHistorySnapshot(redoStack, undoStack, "↷ 已重做修改"));
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    const inEditable = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !inEditable) {
+      e.preventDefault();
+      if (e.shiftKey) applyHistorySnapshot(redoStack, undoStack, "↷ 已重做修改");
+      else applyHistorySnapshot(undoStack, redoStack, "↶ 已撤销上一步修改");
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y" && !inEditable) {
+      e.preventDefault();
+      applyHistorySnapshot(redoStack, undoStack, "↷ 已重做修改");
+      return;
+    }
+    if (e.code === "Space" && !inEditable && !document.querySelector(".modal-bg.open")) {
+      e.preventDefault();
+      document.getElementById("btn-play")?.click();
+    }
+  });
+
+  document.addEventListener("paste", async (e) => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgFiles = items.filter((it) => it.type.startsWith("image/")).map((it) => {
+      const f = it.getAsFile();
+      return f ? new File([f], `clipboard-${Date.now().toString(36)}.png`, { type: f.type }) : null;
+    }).filter(Boolean);
+    if (imgFiles.length) {
+      e.preventDefault();
+      toast("📋 检测到剪贴板截图，正在自动上传加入素材池…", "info");
+      await uploadFiles(imgFiles);
+    }
+  });
+
+  // v7 Live Screen Studio Window Operation Recorder -> Auto Multi-Focus Storyboard
+  document.getElementById("btn-live-rec")?.addEventListener("click", () => {
+    if (!requireLoginOrToast()) return;
+    window.PromoLocalExporter.startLiveOperationRecorder({
+      onToast: toast,
+      onUploaded: async (meta, highlights) => {
+        pushUndoSnapshot();
+        await loadAssets();
+        selectedAssetIds.add(meta.id);
+        const sb = currentProject.storyboard;
+        sb.assets = sb.assets || {};
+        sb.asset_meta = sb.asset_meta || {};
+        const key = `m_live_${Date.now().toString(36).slice(-3)}`;
+        sb.assets[key] = meta.url;
+        sb.asset_meta[key] = meta;
+
+        const bn = sb.brand_name || "产品演示";
+        const newScenes = [
+          {
+            id: "sc-1", title: "01 地址栏启动", type: "browser_url_launch", theme: "dark", duration_weight: 0.9, transition_out: "optical-glass",
+            data: { url_text: sb.website_domain || "app.studio/workspace", title: `${bn} · 真实操作实录`, subtitle: "零剪辑实机交互 · 丝滑微距直出", asset_key: key, camera_angle: "auto" },
+          },
+          {
+            id: "sc-2", title: "02 实录微距跟拍 #1", type: "interactive_focus_zoom", theme: "dark", duration_weight: 1.35, transition_out: "zoom-morph",
+            data: { eyebrow: "LIVE RECORDING // 01", title: "核心工作流一步直达", callout_pill: `✦ 实机流畅交互${highlights.length ? ` (高光 @ ${highlights[0]}s)` : ""}`, asset_key: key, focus_preset: "center-right", zoom_scale: 1.85, show_cursor: true, camera_angle: "tilt-left" },
+          },
+          {
+            id: "sc-3", title: "03 全景空间纵览", type: "spatial_showcase", theme: "light", duration_weight: 1.0, transition_out: "optical-glass",
+            data: { title: `${bn} 高效协同界面`, subtitle: "真实画面挂载 3D 钛金属毛玻璃舞台", asset_key: key, sat_left_key: key, sat_right_key: key, badge: "LIVE CAPTURE", window_tag: "60FPS // STUDIO" },
+          },
+          {
+            id: "sc-4", title: "04 品牌高光落版", type: "brand_finale", theme: "dark", duration_weight: 0.9, transition_out: "auto",
+            data: { brand_name: bn, brand_subtitle: sb.brand_subtitle || "新一代智能工作台", tagline: sb.tagline || "即刻开启高效体验。", cta_text: "立即免费试用 →" },
+          },
+        ];
+        sb.scenes = newScenes;
+        expandedSceneIdx = 1;
+        currentFrame = 0;
+        renderAssetsUI(); renderTransportPills(); renderStoryboardEditor(); syncPlayer(true);
+        toast("🎉 已将实录视频嵌入 3D 毛玻璃舞台并生成 Screen Studio 微距大片！", "ok");
+      },
+    });
+  });
+
+  // v6/v7 Zero-Credit Browser-Local 720p Instant Video Downloader
+  function isTrialWatermarked() {
+    return !sessionState.user?.can_admin && Boolean(sessionState.credit?.trial?.active !== false && !sessionState.user?.can_admin && (sessionState.credit?.trial?.active ?? true));
+  }
+  document.getElementById("btn-local-dl")?.addEventListener("click", () => {
+    if (!requireLoginOrToast()) return;
+    const hasWm = Boolean(sessionState.credit?.trial?.active) && !sessionState.user?.can_admin;
+    document.getElementById("ldl-tier-tip").innerHTML = hasWm
+      ? "当前为<strong>免费试用极速通道（0 积分 · 720p@30fps）</strong>：成片右下角将附带半透明品牌角标；充值解锁会员自动去除角标，或使用「🎬 云端 MP4」导出 1080p/60fps 无水印母带级成片。"
+      : "✓ 已解锁尊享会员：<strong>本地 720p@30fps 极速下载完全无水印（0 积分免排队）</strong>，文件将直接保存到你的电脑下载目录！";
+    document.getElementById("ldl-prog-wrap").style.display = "none";
+    document.getElementById("modal-local-dl").classList.add("open");
+  });
+
+  async function runLocalExport(mode) {
+    const wrap = document.getElementById("ldl-prog-wrap");
+    const bar = document.getElementById("ldl-pbar");
+    const msg = document.getElementById("ldl-pmsg");
+    const b1 = document.getElementById("btn-ldl-gpu");
+    const b2 = document.getElementById("btn-ldl-silent");
+    const wasPlaying = playing;
+    playing = false;
+    if (voAudioEl) voAudioEl.pause();
+    b1.disabled = true; b2.disabled = true;
+    wrap.style.display = "flex";
+    bar.style.width = "2%";
+    msg.textContent = "正在初始化浏览器本地编码器…";
+    const showWm = Boolean(sessionState.credit?.trial?.active) && !sessionState.user?.can_admin;
+    try {
+      const fn = mode === "gpu" ? window.PromoLocalExporter.exportGpuTabCrop : window.PromoLocalExporter.exportSilentDraft;
+      const res = await fn({
+        playerFrame,
+        iframeShell: document.getElementById("iframe-shell"),
+        project: currentProject,
+        style: activeStyle(),
+        showWatermark: showWm,
+        onProgress(p, text) {
+          bar.style.width = `${Math.round(Math.min(1, Math.max(0, p)) * 100)}%`;
+          msg.textContent = text;
+        },
+      });
+      bar.style.width = "100%";
+      msg.textContent = `🎉 导出完成（.${res.ext}），浏览器已自动保存到你的本地下载目录！`;
+      toast("🎉 本地 720p 视频已下载到你的电脑！", "ok");
+    } catch (err) {
+      msg.textContent = `已中止或切换模式：${err?.message || err}`;
+      toast(err?.message || "本地导出已取消", "err");
+    } finally {
+      b1.disabled = false; b2.disabled = false;
+      playing = wasPlaying;
+      syncPlayer(true);
+    }
+  }
+  document.getElementById("btn-ldl-gpu")?.addEventListener("click", () => runLocalExport("gpu"));
+  document.getElementById("btn-ldl-silent")?.addEventListener("click", () => runLocalExport("silent"));
+
+  // v7 Omni-Channel 3-Aspect Campaign Pack Batch Render
+  document.getElementById("btn-pack-render")?.addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
+    const fps = currentProject.fps || 30;
+    const pts = fps >= 60 ? 4.5 : 2.5;
+    await fetch(`./api/projects/${currentProject.id}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(currentProject),
+    });
+    const res = await fetch("./api/renders/campaign-pack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_id: currentProject.id,
+        project_name: currentProject.name,
+        style_id: currentProject.style_id,
+        aspect: currentProject.aspect,
+        fps,
+        custom_audio_id: currentProject.custom_audio_id || null,
+        motion_options: currentProject.motion_options,
+        storyboard: currentProject.storyboard,
+      }),
+    });
+    const job = await res.json();
+    if (res.status === 402) { toast(job.detail || "积分不足", "err"); window.PromoCommercialUI.openCenter("recharge", job.detail); return; }
+    if (!res.ok) { toast(job.detail || "提交矩阵包失败", "err"); return; }
+    document.querySelector('.tab-btn[data-tab="renders"]').click();
+    await loadRenders();
+    toast(`📦 已提交三画幅全渠道矩阵包队列（16:9+9:16+1:1+文案包，成功后扣 ${pts} 积分）`, "ok");
+    pollRender(job.id);
+  });
+
+  // v7 Cloud Review Share Link & Website Iframe Embed Modal
+  async function refreshShareComments() {
+    if (!activeShareId) return;
+    const box = document.getElementById("sh-cmts-box");
+    const r = await fetch(`./api/shares/${activeShareId}`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const cmts = d.comments || [];
+    if (!cmts.length) {
+      box.innerHTML = `<div style="font-size:11.5px; color:var(--muted); padding:10px; border:1px dashed var(--border); border-radius:9px; text-align:center;">暂未收到外部审片批注。把上方链接发给同事或客户即可收集精确到秒的修改意见。</div>`;
+      return;
+    }
+    box.innerHTML = cmts.map((c) => `
+      <div class="slot-row" style="cursor:pointer;" data-csec="${c.time_sec}">
+        <span class="mono" style="padding:3px 8px; border-radius:99px; background:rgba(59,130,246,0.2); color:#93c5fd; font-size:11px; font-weight:800;">@ ${Number(c.time_sec).toFixed(1)}s</span>
+        <div class="slot-info">
+          <div class="slot-name">${escapeHtml(c.author)} <span style="font-weight:400; color:var(--muted); font-size:10.5px;">${escapeHtml(c.created_at || "")}</span></div>
+          <div style="font-size:11.5px; color:#e2e8f0; margin-top:2px;">${escapeHtml(c.text)}</div>
+        </div>
+        <button type="button" class="mini-link" data-cdel="${escapeHtml(c.id)}" style="color:#fca5a5;">已改✓</button>
+      </div>`).join("");
+    box.querySelectorAll("[data-csec]").forEach((row) => row.addEventListener("click", (e) => {
+      if (e.target.dataset.cdel) return;
+      playing = false;
+      document.getElementById("btn-play").textContent = "▶ 播放";
+      currentFrame = Math.min(totalFrames(), Math.round(Number(row.dataset.csec) * 60));
+      syncPlayer(false);
+      closeModals();
+      toast(`已跳转到批注时间点 @ ${row.dataset.csec}s`);
+    }));
+    box.querySelectorAll("[data-cdel]").forEach((btn) => btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await fetch(`./api/shares/${activeShareId}/comments/${btn.dataset.cdel}`, { method: "DELETE" });
+      refreshShareComments();
+    }));
+  }
+
+  document.getElementById("btn-share-open")?.addEventListener("click", async () => {
+    if (!requireLoginOrToast()) return;
+    const r = await fetch("./api/shares", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project_id: currentProject.id,
+        project_name: currentProject.name,
+        style_id: currentProject.style_id,
+        aspect: currentProject.aspect,
+        motion_options: currentProject.motion_options,
+        storyboard: currentProject.storyboard,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.detail || "生成分享链接失败", "err"); return; }
+    activeShareId = d.share_id;
+    document.getElementById("sh-url-inp").value = d.share_url;
+    document.getElementById("sh-open-link").href = d.share_url;
+    document.getElementById("sh-embed-inp").value = d.embed_html;
+    await refreshShareComments();
+    document.getElementById("modal-share").classList.add("open");
+    toast("🔗 已生成最新云端审片短链与官网嵌入代码！", "ok");
+  });
+  document.getElementById("sh-refresh-cmts")?.addEventListener("click", refreshShareComments);
 
   init();
 })();

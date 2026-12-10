@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, initial-scale=1.0" />
-  <title>Promo Studio Motion Player v4</title>
+  <title>Promo Studio Motion Player v7</title>
   <style>
     * {
       box-sizing: border-box;
@@ -260,6 +260,210 @@
       pointer-events: none;
     }
 
+
+    /* Upgraded Browser Glass Chrome, Specular Rim, Breathing Frame & Web Promo Scenes 19-23 */
+    .win-inner {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .win-inner.has-topbar {
+      display: flex;
+      flex-direction: column;
+    }
+    .win-inner.has-topbar > img,
+    .win-inner.has-topbar > video {
+      flex: 1;
+      min-height: 0;
+    }
+    .browser-topbar {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(24, 32, 50, 0.92), rgba(13, 18, 30, 0.95));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      z-index: 14;
+    }
+    .auto-browser-bar {
+      display: none;
+    }
+    .browser-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .browser-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+    .browser-dots span:nth-child(1) { background: #ff5f56; }
+    .browser-dots span:nth-child(2) { background: #ffbd2e; }
+    .browser-dots span:nth-child(3) { background: #27c93f; }
+    .browser-url-pill {
+      padding: 4px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(241, 245, 249, 0.88);
+      letter-spacing: 0.03em;
+      max-width: 460px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .spotlight-dimmer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .focus-ring {
+      position: absolute;
+      width: 124px;
+      height: 124px;
+      margin: -62px 0 0 -62px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 32px rgba(59, 130, 246, 0.65);
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+    }
+    .finale-cta-pill {
+      margin-top: 38px;
+      padding: 18px 44px;
+      border-radius: 999px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      position: relative;
+      overflow: hidden;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    #stage-breathe-frame {
+      position: absolute;
+      inset: 28px;
+      border-radius: 36px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 40px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+    }
+
+
+    /* v7 Extruded 3D Metallic Hardware Bezels, Balanced Headlines, Karaoke Subtitles & Trial Watermark */
+    .matte-clip > span, h1, h2, [id$="-title"], [id$="-headline"] {
+      text-wrap: balance;
+    }
+    .beam-shell.bezel-3d {
+      box-shadow:
+        -3px 4px 0 rgba(148, 163, 184, 0.34),
+        -6px 8px 0 rgba(71, 85, 105, 0.48),
+        -9px 12px 0 rgba(30, 41, 59, 0.75),
+        0 42px 110px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+    }
+    .media-phone-frame.bezel-3d {
+      box-shadow:
+        4px 4px 0 #475569,
+        8px 8px 0 #1e293b,
+        11px 12px 0 #090d16,
+        0 44px 108px rgba(0, 0, 0, 0.68),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.48) !important;
+    }
+
+    /* Karaoke Subtitle Overlay */
+    #subtitle-layer {
+      position: absolute;
+      left: 54px;
+      right: 54px;
+      bottom: 68px;
+      z-index: 86;
+      display: none;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #sub-box {
+      max-width: 92%;
+      padding: 16px 34px;
+      border-radius: 999px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: 0.02em;
+      transition: none;
+    }
+    #sub-box.mode-apple-glass {
+      background: rgba(10, 14, 24, 0.76);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: rgba(241, 245, 249, 0.72);
+    }
+    #sub-box.mode-cinema-minimal {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 8px 16px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.92), 0 2px 6px rgba(0, 0, 0, 0.85);
+      color: rgba(248, 250, 252, 0.82);
+    }
+    #sub-box.mode-pop-karaoke {
+      background: rgba(9, 9, 11, 0.88);
+      border: 3px solid #ffffff;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.75);
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .sub-tok {
+      display: inline-block;
+      transition: none;
+    }
+    .sub-tok.past {
+      color: #ffffff;
+    }
+    .sub-tok.active {
+      color: var(--sub-acc, #38bdf8);
+      text-shadow: 0 0 22px var(--sub-acc, rgba(56, 189, 248, 0.65));
+    }
+    #sub-box.mode-pop-karaoke .sub-tok.active {
+      transform: translateY(-4px) scale(1.14);
+      padding: 0 3px;
+    }
+
+    /* Trial Free Local Export Watermark */
+    #trial-watermark {
+      position: absolute;
+      right: 34px;
+      bottom: 28px;
+      z-index: 88;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(12px);
+      color: rgba(248, 250, 252, 0.88);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      display: none;
+    }
+
     /* Fullscreen Transition Engine Canvas */
     #fx-transition {
       position: absolute;
@@ -410,8 +614,9 @@
         <div id="s2-win" class="beam-shell" style="width:900px; height:600px;">
           <div id="s2-beam" class="beam-spin"></div>
           <div class="win-inner" style="background:#0b111d;">
+            <div class="browser-topbar auto-browser-bar"><div class="browser-dots"><span></span><span></span><span></span></div><div class="browser-url-pill mono auto-url-label">studio.app</div><div style="width:36px;"></div></div>
             <div class="win-tag mono" id="s2-tag">LIVE // WORKSPACE</div>
-            <img id="s2-img" src="./defaults/ui_welcome_dark.png" alt="Welcome UI" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 50%;" />
+            <img id="s2-img" src="./defaults/ui_welcome_dark.png" alt="Welcome UI" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transform-origin:50% 50%;" />
             <div id="s2-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent); transform:rotate(24deg); pointer-events:none;"></div>
           </div>
         </div>
@@ -437,7 +642,8 @@
           <div id="s3-win" class="beam-shell" style="width:900px; height:600px;">
             <div id="s3-beam" class="beam-spin"></div>
             <div class="win-inner" style="background:#ffffff;">
-              <img id="s3-img" src="./defaults/ui_docs_light.png" alt="Docs Editor" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:68% 42%;" />
+            <div class="browser-topbar auto-browser-bar"><div class="browser-dots"><span></span><span></span><span></span></div><div class="browser-url-pill mono auto-url-label">studio.app</div><div style="width:36px;"></div></div>
+              <img id="s3-img" src="./defaults/ui_docs_light.png" alt="Docs Editor" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transform-origin:68% 42%;" />
               <div id="s3-sheen" style="position:absolute; top:-220px; left:-320px; width:260px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.68), transparent); transform:rotate(24deg); pointer-events:none;"></div>
             </div>
           </div>
@@ -469,8 +675,9 @@
         <div id="s4-real-win" class="beam-shell" style="width:900px; height:600px;">
           <div id="s4-beam" class="beam-spin"></div>
           <div class="win-inner" style="background:#ffffff;">
+            <div class="browser-topbar auto-browser-bar"><div class="browser-dots"><span></span><span></span><span></span></div><div class="browser-url-pill mono auto-url-label">studio.app</div><div style="width:36px;"></div></div>
             <div class="win-tag mono" id="s4-tag">7-PART // BREAKDOWN</div>
-            <img id="s4-real-img" src="./defaults/ui_breakdown_light.png" alt="Breakdown UI" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:66% 58%;" />
+            <img id="s4-real-img" src="./defaults/ui_breakdown_light.png" alt="Breakdown UI" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transform-origin:66% 58%;" />
             <div id="s4-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent); transform:rotate(24deg); pointer-events:none;"></div>
           </div>
         </div>
@@ -524,7 +731,7 @@
         <div id="s6-start-win" class="beam-shell" style="width:900px; height:600px;">
           <div class="beam-spin"></div>
           <div class="win-inner" style="background:#ffffff;">
-            <img id="s6-start-img" src="./defaults/ui_start_light.png" alt="Workbench Home" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:88% 48%;" />
+            <img id="s6-start-img" src="./defaults/ui_start_light.png" alt="Workbench Home" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transform-origin:88% 48%;" />
           </div>
         </div>
       </div>
@@ -540,7 +747,7 @@
           <div id="s6-room-win" class="beam-shell" style="width:900px; height:600px;">
             <div class="beam-spin"></div>
             <div class="win-inner" style="background:#0b111d;">
-              <img id="s6-room-img" src="./defaults/ui_room_dark.png" alt="Chat Room" style="width:100%; height:100%; object-fit:cover; display:block; transform-origin:52% 48%;" />
+              <img id="s6-room-img" src="./defaults/ui_room_dark.png" alt="Chat Room" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transform-origin:52% 48%;" />
             </div>
           </div>
         </div>
@@ -560,6 +767,7 @@
       <div class="matte-clip" style="margin-top:46px;"><span id="s7-brand" style="font-size:150px; font-weight:900; letter-spacing:0.04em; line-height:1.05;">有剧</span></div>
       <div id="s7-sub" class="grad-text" style="margin-top:24px; font-size:48px; font-weight:800; letter-spacing:0.06em;">AI 短剧创作台</div>
       <div id="s7-tag" style="margin-top:40px; font-size:36px; font-weight:600; letter-spacing:0.12em; opacity:0.82;">好剧本，更进一步。</div>
+      <a id="s7-cta-pill" class="finale-cta-pill" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><span id="s7-cta-text">立即体验 →</span></a>
     </div>
 
     <div id="s7-fadeout" style="position:absolute; inset:0; background:#000000; opacity:0; pointer-events:none;"></div>
@@ -579,8 +787,9 @@
         <div id="s8-win" class="beam-shell" style="width:900px; height:600px;">
           <div class="beam-spin"></div>
           <div class="win-inner" style="background:#0b111d;">
+            <div class="browser-topbar auto-browser-bar"><div class="browser-dots"><span></span><span></span><span></span></div><div class="browser-url-pill mono auto-url-label">studio.app</div><div style="width:36px;"></div></div>
             <div class="win-tag mono" id="s8-tag">SPATIAL // SHOWCASE</div>
-            <img id="s8-img" src="./defaults/ui_welcome_dark.png" alt="Showcase" style="width:100%; height:100%; object-fit:cover; display:block;" />
+            <img id="s8-img" src="./defaults/ui_welcome_dark.png" alt="Showcase" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;" />
             <div id="s8-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); transform:rotate(24deg); pointer-events:none;"></div>
           </div>
         </div>
@@ -719,6 +928,175 @@
     </div>
   </section>
 
+  <!-- ==================== SCENE 19: BROWSER URL LAUNCH (OMNIBOX TYPING -> 3D HERO) ==================== -->
+  <section id="scene19" class="scene">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 56px;">
+      <div id="s19-omnibox" style="width:100%; max-width:880px; padding:26px 34px; border-radius:999px; background:rgba(13,19,33,0.86); border:1.5px solid rgba(255,255,255,0.28); box-shadow:0 38px 100px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.35); backdrop-filter:blur(24px); display:flex; align-items:center; justify-content:space-between; gap:18px; z-index:18;">
+        <div style="display:flex; align-items:center; gap:16px; min-width:0; flex:1;">
+          <span id="s19-omni-icon" style="width:44px; height:44px; border-radius:99px; display:flex; align-items:center; justify-content:center; font-size:22px; color:#fff; flex-shrink:0;">🌐</span>
+          <span id="s19-omni-text" class="mono" style="font-size:36px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden;"></span>
+          <span id="s19-omni-caret" style="width:4px; height:38px; background:#38bdf8; border-radius:2px; flex-shrink:0;"></span>
+        </div>
+        <span id="s19-omni-enter" class="mono" style="padding:9px 20px; border-radius:999px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); font-size:18px; font-weight:800; color:#f8fafc; flex-shrink:0;">ENTER ↵</span>
+      </div>
+
+      <div id="s19-browser-stage" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 44px; opacity:0;">
+        <div id="s19-head" style="text-align:center; margin-bottom:34px; z-index:12;">
+          <div class="matte-clip"><span id="s19-title" class="grad-text" style="font-size:78px; font-weight:900; letter-spacing:-0.03em; line-height:1.14;">新一代智能网页体验</span></div>
+          <div id="s19-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.84;">打开浏览器 · 零门槛即刻投入创作</div>
+        </div>
+        <div class="spatial-rig">
+          <div id="s19-floor" class="win-floor-glow"></div>
+          <div id="s19-win" class="beam-shell" style="width:920px; height:610px;">
+            <div class="beam-spin"></div>
+            <div class="win-inner has-topbar" style="background:#0b111d;">
+              <div class="browser-topbar" id="s19-topbar">
+                <div class="browser-dots"><span></span><span></span><span></span></div>
+                <div id="s19-bar-url" class="browser-url-pill mono">promo.youju.studio</div>
+                <div style="width:36px;"></div>
+              </div>
+              <div id="s19-media-box" style="position:relative; flex:1; min-height:0; overflow:hidden;"></div>
+              <div id="s19-sheen" style="position:absolute; top:-220px; left:-320px; width:260px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent); transform:rotate(24deg); pointer-events:none; z-index:9;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 20: INTERACTIVE FOCUS ZOOM (SCREEN STUDIO MACRO) ==================== -->
+  <section id="scene20" class="scene">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 44px;">
+      <div id="s20-head" style="text-align:center; margin-bottom:32px; z-index:12;">
+        <div id="s20-eyebrow" class="mono" style="font-size:20px; font-weight:800; letter-spacing:0.22em; margin-bottom:10px;">INTERACTIVE // SPOTLIGHT</div>
+        <div class="matte-clip"><span id="s20-title" style="font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.14;">核心交互 · 一键直达</span></div>
+      </div>
+
+      <div class="spatial-rig">
+        <div id="s20-floor" class="win-floor-glow"></div>
+        <div id="s20-win" class="beam-shell" style="width:920px; height:610px;">
+          <div class="beam-spin"></div>
+          <div class="win-inner has-topbar" style="background:#0b111d;">
+            <div class="browser-topbar" id="s20-topbar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <div id="s20-bar-url" class="browser-url-pill mono">FEATURE // MACRO</div>
+              <div style="width:36px;"></div>
+            </div>
+            <div style="position:relative; flex:1; min-height:0; overflow:hidden;">
+              <div id="s20-media-box" style="width:100%; height:100%; transform-origin:50% 50%;"></div>
+              <div id="s20-dimmer" class="spotlight-dimmer"></div>
+              <div id="s20-focus-ring" class="focus-ring"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s20-callout" style="margin-top:34px; padding:16px 38px; border-radius:999px; color:#ffffff; font-size:26px; font-weight:800; box-shadow:0 22px 54px rgba(0,0,0,0.42); z-index:16; opacity:0;">
+        ✦ 毫秒级响应 · 所见即所得
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 21: THEME FLIP / DUAL STATE WIPE COMPARE ==================== -->
+  <section id="scene21" class="scene">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 44px;">
+      <div id="s21-head" style="text-align:center; margin-bottom:34px; z-index:12;">
+        <div class="matte-clip"><span id="s21-title" class="grad-text" style="font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.14;">全天候美学 · 双态丝滑切换</span></div>
+        <div id="s21-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.82;">像素级色彩与对比度调校 · 昼夜皆出众</div>
+      </div>
+
+      <div class="spatial-rig">
+        <div id="s21-floor" class="win-floor-glow"></div>
+        <div id="s21-win" class="beam-shell" style="width:920px; height:610px;">
+          <div class="beam-spin"></div>
+          <div class="win-inner has-topbar" style="background:#0b111d;">
+            <div class="browser-topbar" id="s21-topbar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <div id="s21-bar-url" class="browser-url-pill mono">DUAL THEME // COMPARE</div>
+              <div style="width:36px;"></div>
+            </div>
+            <div style="position:relative; flex:1; min-height:0; overflow:hidden;">
+              <div id="s21-box-a" style="position:absolute; inset:0;"></div>
+              <div id="s21-clip-b" style="position:absolute; inset:0; overflow:hidden;">
+                <div id="s21-box-b" style="position:absolute; inset:0;"></div>
+              </div>
+              <div id="s21-laser" style="position:absolute; top:-20px; bottom:-20px; width:4px; background:#ffffff; box-shadow:0 0 28px 8px rgba(96,165,250,0.88); z-index:11; pointer-events:none;"></div>
+              <span id="s21-tag-a" class="win-tag mono" style="left:18px; top:18px; right:auto;">LIGHT MODE</span>
+              <span id="s21-tag-b" class="win-tag mono" style="left:auto; right:18px; top:18px;">DARK MODE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 22: WEBPAGE FULL-PAGE SMOOTH SCROLL TOUR ==================== -->
+  <section id="scene22" class="scene">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 44px;">
+      <div id="s22-head" style="text-align:center; margin-bottom:30px; z-index:12;">
+        <div id="s22-eyebrow" class="mono" style="font-size:20px; font-weight:800; letter-spacing:0.22em; margin-bottom:10px;">FULLPAGE // SCROLL</div>
+        <div class="matte-clip"><span id="s22-title" class="grad-text" style="font-size:74px; font-weight:900; letter-spacing:-0.03em; line-height:1.14;">沉浸式长页排版 · 一气呵成</span></div>
+        <div id="s22-sub" style="margin-top:10px; font-size:27px; font-weight:600; opacity:0.82;">从首屏主张到核心细节，纵享丝滑浏览</div>
+      </div>
+
+      <div class="spatial-rig">
+        <div id="s22-floor" class="win-floor-glow"></div>
+        <div id="s22-win" class="beam-shell" style="width:920px; height:620px;">
+          <div class="beam-spin"></div>
+          <div class="win-inner has-topbar" style="background:#0b111d;">
+            <div class="browser-topbar" id="s22-topbar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <div id="s22-bar-url" class="browser-url-pill mono">product.studio/overview</div>
+              <div style="width:36px;"></div>
+            </div>
+            <div id="s22-viewport" style="position:relative; flex:1; min-height:0; overflow:hidden; background:#070a12;">
+              <div id="s22-scroll-content" style="width:100%; will-change:transform;"></div>
+              <div style="position:absolute; top:16px; bottom:16px; right:10px; width:6px; border-radius:99px; background:rgba(255,255,255,0.14); z-index:12;">
+                <div id="s22-scroll-thumb" style="width:100%; height:34%; border-radius:99px; background:#38bdf8;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s22-chapters" style="margin-top:28px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center; z-index:14;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 23: DESKTOP + MOBILE CROSS-PLATFORM DUO SHOWCASE ==================== -->
+  <section id="scene23" class="scene">
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 44px;">
+      <div id="s23-head" style="text-align:center; margin-bottom:36px; z-index:12;">
+        <div id="s23-badge" class="mono" style="display:inline-block; margin-bottom:16px; padding:8px 22px; border-radius:999px; font-size:19px; font-weight:800; letter-spacing:0.14em;">DESKTOP + MOBILE // 60FPS</div>
+        <div class="matte-clip"><span id="s23-title" class="grad-text" style="font-size:76px; font-weight:900; letter-spacing:-0.03em; line-height:1.14;">桌面与移动 · 全端无缝自适应</span></div>
+        <div id="s23-sub" style="margin-top:12px; font-size:28px; font-weight:600; opacity:0.82;">无论宽屏工作台还是掌上移动视图，同样丝滑出众</div>
+      </div>
+
+      <div id="s23-stage" style="position:relative; display:flex; align-items:center; justify-content:center; width:100%;">
+        <div id="s23-floor" class="win-floor-glow"></div>
+        <div id="s23-desk-win" class="beam-shell" style="width:860px; height:560px; z-index:4;">
+          <div class="beam-spin"></div>
+          <div class="win-inner has-topbar" style="background:#0b111d;">
+            <div class="browser-topbar" id="s23-topbar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <div id="s23-bar-url" class="browser-url-pill mono">promo.youju.studio</div>
+              <div style="width:36px;"></div>
+            </div>
+            <div id="s23-desk-box" style="position:relative; flex:1; min-height:0; overflow:hidden;"></div>
+            <div id="s23-sheen" style="position:absolute; top:-220px; left:-320px; width:240px; height:1200px; background:linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent); transform:rotate(24deg); pointer-events:none; z-index:8;"></div>
+          </div>
+        </div>
+
+        <div id="s23-phone-win" class="media-phone-frame" style="position:absolute; width:280px; height:565px; right:56px; bottom:-36px; z-index:11;">
+          <div class="media-phone-notch" style="width:84px; height:19px; top:20px;"></div>
+          <div id="s23-phone-box" class="media-phone-inner"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="stage-breathe-frame"></div>
+
   <!-- ==================== GLOBAL CURSOR LAYER ==================== -->
   <div id="cursor-layer" style="position:absolute; inset:0; pointer-events:none; z-index:90;">
     <div id="cursor-ripple" style="position:absolute; width:96px; height:96px; margin:-48px 0 0 -48px; border-radius:999px; border:4px solid #d94e2a; opacity:0; transform:scale(0.2);"></div>
@@ -727,6 +1105,8 @@
     </svg>
   </div>
 
+  <div id="subtitle-layer"><div id="sub-box" class="mode-apple-glass"><span id="sub-text"></span></div></div>
+  <div id="trial-watermark">✦ Made with 有剧 · 视觉大片工坊</div>
   <canvas id="fx-transition" width="1080" height="1920"></canvas>
   <div class="grain"></div>
 </div>

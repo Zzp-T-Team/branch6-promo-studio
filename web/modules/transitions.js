@@ -17,6 +17,58 @@
   }
 
   const packs = {
+    "optical-glass"(ctx, W, H, _cutIdx, p, tk) {
+      const bell = Math.sin(clamp(p) * Math.PI);
+      const veilA = p < 0.5
+        ? easeInCubic(invLerp(0.08, 0.46, p))
+        : 1 - easeOutCubic(invLerp(0.54, 0.92, p));
+      ctx.fillStyle = hexToRgba(tk.bg_dark || "#05070e", clamp(veilA, 0, 1));
+      ctx.fillRect(0, 0, W, H);
+
+      const sweepX = lerp(-W * 0.45, W * 1.45, easeInOutCubic(p));
+      ctx.save();
+      ctx.translate(sweepX, H * 0.5);
+      ctx.rotate(0.26);
+      const bw = W * 0.46;
+      const g = ctx.createLinearGradient(-bw, 0, bw, 0);
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.32, hexToRgba(tk.grad_start || "#3b82f6", 0.38 * bell));
+      g.addColorStop(0.5, `rgba(255,255,255,${(0.88 * bell).toFixed(3)})`);
+      g.addColorStop(0.68, hexToRgba(tk.grad_end || "#ec4899", 0.38 * bell));
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(-bw, -H, bw * 2, H * 2);
+      ctx.fillStyle = `rgba(255,255,255,${(0.65 * bell).toFixed(3)})`;
+      ctx.fillRect(-3, -H, 6, H * 2);
+      ctx.restore();
+    },
+
+    "zoom-morph"(ctx, W, H, _cutIdx, p, tk) {
+      const cx = W * 0.5, cy = H * 0.5, maxR = Math.hypot(cx, cy) * 1.25;
+      const bell = Math.sin(clamp(p) * Math.PI);
+      const veilA = p < 0.5
+        ? easeInCubic(invLerp(0.14, 0.46, p))
+        : 1 - easeOutCubic(invLerp(0.54, 0.86, p));
+      ctx.fillStyle = hexToRgba(tk.bg_dark || "#05070e", clamp(veilA, 0, 1));
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < 3; i++) {
+        const rp = clamp((p + i * 0.14) % 1.0);
+        const rad = lerp(40, maxR, easeOutCubic(rp));
+        ctx.strokeStyle = hexToRgba(i === 1 ? (tk.accent || "#38bdf8") : (tk.grad_start || "#3b82f6"), (1 - rp) * 0.55 * bell);
+        ctx.lineWidth = lerp(14, 2, rp);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 0.62 * bell + 10);
+      rg.addColorStop(0, `rgba(255,255,255,${(0.76 * bell).toFixed(3)})`);
+      rg.addColorStop(0.38, hexToRgba(tk.grad_mid || "#8b5cf6", 0.34 * bell));
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+    },
+
     "apple-sculpt"(ctx, W, H, cutIdx, p, tk) {
       const cx = W * 0.5, cy = H * 0.5, maxR = Math.hypot(cx, cy) + 24;
       const mode = cutIdx % 3, fillCol = cutIdx % 2 === 0 ? tk.bg_dark : tk.bg_light;

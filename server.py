@@ -12,17 +12,21 @@ import shutil
 import subprocess
 import threading
 import time
+from urllib.parse import quote as urllib_quote
 import uuid
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+import base64
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel, Field
 
 import agy_client
 import auth_billing
-from render_engine import render_promo_video
+from render_engine import render_campaign_pack, render_promo_video
+import tts_engine
+import url_ingestor
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
@@ -34,6 +38,9 @@ CUSTOM_STYLES_FILE = DATA_DIR / "styles_custom.json"
 PROJECTS_FILE = DATA_DIR / "projects.json"
 ASSETS_FILE = DATA_DIR / "assets.json"
 RENDERS_FILE = DATA_DIR / "renders.json"
+SHARES_FILE = DATA_DIR / "shares.json"
+PRICE_PACK_30_MICRO = 2_500_000
+PRICE_PACK_60_MICRO = 4_500_000
 
 for d in (DATA_DIR, UPLOADS_DIR, RENDERS_DIR, WORK_DIR):
     d.mkdir(parents=True, exist_ok=True)
@@ -83,6 +90,17 @@ DEFAULT_MOTION_OPTIONS = {
     "entrance_fx": "auto",
     "fx_intensity": 1.0,
     "spatial_satellites": True,
+    "window_chrome_mode": "auto",
+    "brand_palette_mode": "auto",
+    "custom_accent": "",
+    "text_reveal_mode": "auto",
+    "camera_relay": True,
+    "stage_framing": "full",
+    "subtitle_mode": "off",
+    "font_preset": "auto",
+    "custom_font_asset_id": "",
+    "bezel_3d": True,
+    "show_trial_watermark": False,
 }
 
 
@@ -131,13 +149,17 @@ WECHAT_RE = re.compile(r"(微信|vx|wechat|加v|联系)[:：\s]*[a-zA-Z0-9_-]{4,
 SENSITIVE_PLATFORMS = ["reelshort", "dramabox", "goodshort", "moboreels", "stardusttv", "tiktok", "douyin", "小红书", "抖音"]
 
 
-def scan_storyboard_compliance(sb: dict) -> dict:
+def scan_storyboard_compliance(sb: dict, strict: bool = False) -> dict:
     findings: list[dict] = []
+    own_domain = ""
+    if not strict and isinstance(sb, dict):
+        own_domain = str(sb.get("website_domain") or (sb.get("brand_kit") or {}).get("domain") or "").strip().lower()
 
     SKIP_ASSET_KEYS = {
-        "assets", "asset_meta", "asset_key", "asset_start", "asset_room",
-        "sat_left_key", "sat_right_key", "poster_url", "kind", "orientation",
-        "dominant_color", "role",
+        "assets", "asset_meta", "brand_kit", "voiceover", "narration_tokens", "vo_word_boundaries", "custom_font_url", "website_domain", "website_url",
+        "asset_key", "asset_start", "asset_room", "desktop_key", "mobile_key",
+        "asset_left", "asset_right", "sat_left_key", "sat_right_key",
+        "poster_url", "source_url", "kind", "orientation", "dominant_color", "role",
     }
 
     def walk(obj: object, path: str = "") -> None:
@@ -151,7 +173,10 @@ def scan_storyboard_compliance(sb: dict) -> dict:
                 walk(v, f"{path}[{i}]")
         elif isinstance(obj, str):
             for m in URL_RE.finditer(obj):
-                findings.append({"field": path, "kind": "url_domain", "match": m.group(0), "tip": "建议移除网址/域名以防平台限流"})
+                matched = m.group(0)
+                if own_domain and own_domain in matched.lower():
+                    continue
+                findings.append({"field": path, "kind": "url_domain", "match": matched, "tip": "建议移除第三方网址/域名以防短视频平台限流"})
             for m in PHONE_RE.finditer(obj):
                 findings.append({"field": path, "kind": "phone", "match": m.group(0), "tip": "建议移除手机号"})
             for m in WECHAT_RE.finditer(obj):
@@ -164,7 +189,12 @@ def scan_storyboard_compliance(sb: dict) -> dict:
     walk(sb)
 
     def clean_str(s: str) -> str:
-        s = URL_RE.sub("", s)
+        def _url_repl(m: re.Match) -> str:
+            val = m.group(0)
+            if own_domain and own_domain in val.lower():
+                return val
+            return ""
+        s = URL_RE.sub(_url_repl, s)
         s = PHONE_RE.sub("", s)
         s = WECHAT_RE.sub("", s)
         for kw in SENSITIVE_PLATFORMS:
@@ -191,7 +221,7 @@ def scan_storyboard_compliance(sb: dict) -> dict:
 
 
 # ---------------- App & Schemas ----------------
-app = FastAPI(title="Youju Promo Studio Workbench", version="4.0.0")
+app = FastAPI(title="Youju Promo Studio Workbench", version="7.0.0")
 auth_billing.register_routes(app)
 
 
@@ -249,6 +279,61 @@ class AIStoryboardRequest(BaseModel):
 class AssetUpdatePayload(BaseModel):
     caption: str | None = None
     role: str | None = None
+    focus_x: float | None = None
+    focus_y: float | None = None
+
+
+class UrlIngestRequest(BaseModel):
+    url: str
+    auto_storyboard: bool = True
+    apply_brand_color: bool = True
+    record_interaction: bool = True
+    auto_voiceover: bool = False
+    voice_id: str = "zh-CN-YunxiNeural"
+    style_id: str = "auto"
+
+
+class VoiceoverScriptRequest(BaseModel):
+    storyboard: dict
+    overwrite: bool = True
+
+
+class VoiceoverSynthesizeRequest(BaseModel):
+    storyboard: dict
+    voice_id: str = "zh-CN-YunxiNeural"
+    rate_pct: int = 5
+    base_duration_sec: float = 26.25
+    sync_timeline: bool = True
+
+
+class VisualCriticRequest(BaseModel):
+    asset_id: str | None = None
+    asset_key: str | None = None
+    storyboard: dict | None = None
+
+
+class ShareCreateRequest(BaseModel):
+    project_id: str | None = None
+    project_name: str = "未命名宣传片"
+    style_id: str = "apple-keynote"
+    aspect: str = "16:9"
+    motion_options: dict | None = None
+    storyboard: dict
+    render_job_id: str | None = None
+
+
+class ShareCommentRequest(BaseModel):
+    author: str = "审片嘉宾"
+    time_sec: float = 0.0
+    text: str
+
+
+class HtmlExportRequest(BaseModel):
+    project_name: str = "网页宣传大片"
+    style_id: str = "apple-keynote"
+    aspect: str = "16:9"
+    motion_options: dict | None = None
+    storyboard: dict
 
 
 @app.get("/api/health")
@@ -257,7 +342,8 @@ def health() -> dict:
     active = sum(1 for r in renders if isinstance(r, dict) and r.get("status") in ("queued", "running"))  # type: ignore[arg-type]
     return {
         "ok": True,
-        "version": "4.0.0",
+        "version": "7.0.0",
+        "edge_tts_ready": tts_engine.has_edge_tts(),
         "service": "branch6-promo-studio",
         "styles_count": len(_all_styles()),
         "ffmpeg_ready": _check_ffmpeg(),
@@ -283,6 +369,12 @@ def list_styles() -> dict:
         "particle_presets": pack.get("particle_presets", []),
         "transition_presets": pack.get("transition_presets", []),
         "entrance_fx_presets": pack.get("entrance_fx_presets", []),
+        "window_chrome_presets": pack.get("window_chrome_presets", []),
+        "brand_palette_presets": pack.get("brand_palette_presets", []),
+        "text_reveal_presets": pack.get("text_reveal_presets", []),
+        "subtitle_presets": pack.get("subtitle_presets", []),
+        "font_presets": pack.get("font_presets", []),
+        "voice_presets": tts_engine.VOICE_PRESETS,
     }
 
 
@@ -390,7 +482,8 @@ def delete_project(project_id: str, request: Request) -> dict:
 VIDEO_EXTS = {".mp4", ".mov", ".webm"}
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".ogg"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
-ALLOWED_EXTS = IMAGE_EXTS | VIDEO_EXTS | AUDIO_EXTS
+FONT_EXTS = {".woff2", ".woff", ".ttf", ".otf"}
+ALLOWED_EXTS = IMAGE_EXTS | VIDEO_EXTS | AUDIO_EXTS | FONT_EXTS
 
 
 def _orientation_from_dims(w: int, h: int) -> str:
@@ -520,9 +613,9 @@ async def upload_asset(request: Request, file: UploadFile = File(...), category:
     fpath = UPLOADS_DIR / stored
     fpath.write_bytes(data)
 
-    kind = "audio" if ext in AUDIO_EXTS else ("video" if ext in VIDEO_EXTS else "image")
+    kind = "font" if ext in FONT_EXTS else ("audio" if ext in AUDIO_EXTS else ("video" if ext in VIDEO_EXTS else "image"))
     stem_clean = re.sub(r"[_-]+", " ", Path(orig).stem).strip()[:40] or orig[:40]
-    role = category if category in {"hero", "feature", "logo", "clip"} else ("clip" if kind == "video" else "auto")
+    role = "font" if kind == "font" else (category if category in {"hero", "feature", "logo", "clip", "mobile", "tall_page", "live_macro"} else ("clip" if kind == "video" else "auto"))
 
     extra: dict = {"width": 0, "height": 0, "orientation": "landscape", "dominant_color": "#3b82f6", "duration": 0.0, "poster_url": None}
     if kind == "image":
@@ -574,8 +667,12 @@ def update_asset_meta(asset_id: str, payload: AssetUpdatePayload, request: Reque
                     raise HTTPException(403, "无权编辑其他成员的素材")
                 if payload.caption is not None:
                     a["caption"] = payload.caption.strip()[:40] or a.get("name", "")[:40]
-                if payload.role in {"auto", "hero", "feature", "logo", "clip"}:
+                if payload.role in {"auto", "hero", "feature", "logo", "clip", "mobile", "tall_page", "theme_alt", "live_macro", "font"}:
                     a["role"] = payload.role
+                if payload.focus_x is not None:
+                    a["focus_x"] = round(max(0.08, min(0.92, float(payload.focus_x))), 3)
+                if payload.focus_y is not None:
+                    a["focus_y"] = round(max(0.08, min(0.92, float(payload.focus_y))), 3)
                 updated = a
                 break
         if not updated:
@@ -627,8 +724,8 @@ def delete_asset(asset_id: str, request: Request) -> dict:
 
 # ---------------- Compliance & AI Storyboard ----------------
 @app.post("/api/compliance/scan")
-def compliance_scan(storyboard: dict) -> dict:
-    return scan_storyboard_compliance(storyboard)
+def compliance_scan(storyboard: dict, strict: bool = False) -> dict:
+    return scan_storyboard_compliance(storyboard, strict=strict)
 
 
 def _classify_blueprint(req: AIStoryboardRequest, pack: dict) -> tuple[dict, str, str]:
@@ -641,6 +738,7 @@ def _classify_blueprint(req: AIStoryboardRequest, pack: dict) -> tuple[dict, str
         return bp, bp.get("recommended_style", req.style_id), f"按指定内容方向「{bp['name']}」生成结构化分镜"
 
     rules = [
+        ("web_product_promo", ["官网", "网页", "网站", "浏览器", "落地页", "landing", "website", "webapp", "域名", "跨端"], "检测到官网/网页产品宣传场景，匹配「官网旗舰宣传片」多端样机与微距光标结构"),
         ("kawaii_social", ["可爱", "软萌", "萌系", "糖果", "二次元", "樱花", "少女", "甜美", "手账", "萌宠", "打卡", "种草日常", "kawaii", "pastel", "cute"], "检测到软萌种草/社交氛围，匹配「糖果软萌气泡」风格与樱花粒子动效"),
         ("cyber_scifi", ["赛博", "全息", "量子", "科幻", "算力", "神经", "芯片", "机甲", "未来", "智能体", "cyber", "holo", "neon", "matrix", "quantum"], "检测到硬核科幻/全息智能语境，匹配「赛博全息空间」与脉冲粒子动效"),
         ("brand_cinema", ["电影", "预告", "剧情", "短剧", "纪录", "故事", "品牌片", "电影感", "cinema", "trailer", "film"], "检测到影视/品牌叙事语境，匹配电影级预告风格与宣言画廊结构"),
@@ -666,7 +764,7 @@ def _resolve_user_materials(asset_ids: list[str], member_id: str, is_admin: bool
     selected: list[dict] = []
     for aid in asset_ids:
         a = by_id.get(aid)
-        if not a or a.get("kind") == "audio":
+        if not a or a.get("kind") in ("audio", "font"):
             continue
         owner = a.get("owner_id")
         if not is_admin and owner and owner != member_id:
@@ -699,6 +797,9 @@ def _resolve_user_materials(asset_ids: list[str], member_id: str, is_admin: bool
             "role": a.get("role") or "auto",
             "dominant_color": a.get("dominant_color") or "#3b82f6",
             "poster_url": a.get("poster_url"),
+            "focus_x": float(a.get("focus_x") if a.get("focus_x") is not None else 0.5),
+            "focus_y": float(a.get("focus_y") if a.get("focus_y") is not None else 0.46),
+            "source_url": a.get("source_url"),
             "name": a.get("name") or key,
         }
         user_meta[key] = meta
@@ -730,9 +831,9 @@ def _validate_scene_media(scenes: list[dict], m_keys: list[str], user_meta: dict
         d = sc.setdefault("data", {})
         if isinstance(d.get("asset_key"), str) and d["asset_key"] not in m_keys and d["asset_key"] != "hero_image":
             d["asset_key"] = m_keys[idx % len(m_keys)]
-        elif d.get("asset_key") is None and sc.get("type") in {"hero_reveal", "spatial_showcase", "macro_spotlight", "bento_matrix", "media_spotlight", "media_split_story"}:
+        elif d.get("asset_key") is None and sc.get("type") in {"hero_reveal", "spatial_showcase", "macro_spotlight", "bento_matrix", "media_spotlight", "media_split_story", "browser_url_launch", "interactive_focus_zoom", "webpage_scroll_tour"}:
             d["asset_key"] = m_keys[idx % len(m_keys)]
-        for sat_k in ("sat_left_key", "sat_right_key", "asset_start", "asset_room"):
+        for sat_k in ("sat_left_key", "sat_right_key", "asset_start", "asset_room", "asset_left", "asset_right", "desktop_key", "mobile_key"):
             if sat_k in d and d[sat_k] not in m_keys:
                 d[sat_k] = m_keys[(idx + (1 if "left" in sat_k or "start" in sat_k else 2)) % len(m_keys)]
         if sc.get("type") == "media_split_story" and d.get("frame_mode", "auto") == "auto":
@@ -757,6 +858,8 @@ def _infer_goal(req: AIStoryboardRequest, m_keys: list[str], user_meta: dict[str
     if req.video_goal and req.video_goal != "auto":
         return req.video_goal
     text = f"{req.product_name} {req.product_brief}".lower()
+    if any(k in text for k in ("官网", "网页", "网站", "web", "landing", "http", ".com", ".ai", ".io", ".app")):
+        return "web_promo"
     if any(k in text for k in ("app", "ui", "saas", "软件", "平台", "工作台", "工具", "系统", "小程序")):
         return "software_demo"
     if any(k in text for k in ("电影", "品牌", "故事", "态度", "理念", "大片")):
@@ -815,7 +918,53 @@ def _build_material_scenes(
         "data": {"brand_name": name, "brand_subtitle": subtitle, "tagline": tagline},
     }
 
-    if goal == "brand_film":
+    if goal == "web_promo":
+        hero_k = next((k for k in m_keys if user_meta.get(k, {}).get("role") == "hero"), mk(0))
+        mob_k = next((k for k in m_keys if user_meta.get(k, {}).get("role") == "mobile" or user_meta.get(k, {}).get("orientation") == "portrait"), None)
+        tall_k = next((k for k in m_keys if user_meta.get(k, {}).get("role") == "tall_page"), None)
+        alt_k = next((k for k in m_keys if user_meta.get(k, {}).get("role") == "theme_alt"), None)
+        feat_keys = [k for k in m_keys if user_meta.get(k, {}).get("role") == "feature"] or [mk(i) for i in range(min(3, n))]
+        domain_str = "studio.app"
+        src_u = str(user_meta.get(hero_k, {}).get("source_url") or "")
+        if src_u:
+            domain_str = re.sub(r"^https?://(?:www\.)?", "", src_u).split("/")[0] or domain_str
+
+        scenes = [
+            {
+                "id": "sc-1", "title": "01 地址栏输入破题", "type": "browser_url_launch", "theme": "dark", "duration_weight": 1.05, "transition_out": "optical-glass",
+                "data": {"url_text": domain_str, "title": f"{name} · {subtitle[:14]}", "subtitle": p(0, tagline), "asset_key": hero_k, "camera_angle": "auto"},
+            },
+        ]
+        if mob_k:
+            scenes.append({
+                "id": "sc-2", "title": "02 桌面+移动跨端同台", "type": "device_duo_showcase", "theme": "dark", "duration_weight": 1.05, "transition_out": "optical-glass",
+                "data": {"badge": "DESKTOP + MOBILE // 60FPS", "title": f"{name} 全端无缝协同", "subtitle": p(1, "桌面宽屏与掌上移动视图同步自适应"), "desktop_key": hero_k, "mobile_key": mob_k, "url_bar": domain_str, "camera_angle": "auto"},
+            })
+        else:
+            scenes.append({
+                "id": "sc-2", "title": "02 3D 空间全景首屏", "type": "spatial_showcase", "theme": "dark", "duration_weight": 1.05, "transition_out": "optical-glass",
+                "data": {"title": f"{name} 旗舰视觉体验", "subtitle": p(1, subtitle), "asset_key": hero_k, "sat_left_key": feat_keys[0], "sat_right_key": feat_keys[-1], "badge": "RETINA 60FPS", "window_tag": "LIVE // WEB"},
+            })
+        macro_vid_k = next((k for k in m_keys if user_meta.get(k, {}).get("role") == "live_macro" or user_meta.get(k, {}).get("kind") == "video"), None)
+        focus_target_k = macro_vid_k or (feat_keys[0] if feat_keys else hero_k)
+        scenes.append({
+            "id": "sc-3", "title": f"03 微距交互 · {cap(focus_target_k)[:8]}", "type": "interactive_focus_zoom", "theme": "light", "duration_weight": 1.15, "transition_out": "zoom-morph",
+            "data": {"eyebrow": "INTERACTIVE // FOCUS", "title": cap(focus_target_k, t(0, "核心交互直达")), "callout_pill": f"✦ {p(0, '丝滑响应 · 一键开启高效体验')[:18]}", "asset_key": focus_target_k, "focus_preset": "auto", "zoom_scale": 1.88, "show_cursor": True},
+        })
+        if alt_k:
+            scenes.append({
+                "id": "sc-4", "title": "04 昼夜双态流光对比", "type": "theme_flip_compare", "theme": "dark", "duration_weight": 1.0, "transition_out": "optical-glass",
+                "data": {"title": f"{name} · 全天候视觉质感", "subtitle": "像素级色彩调校，明暗双态丝滑切换", "asset_left": alt_k, "asset_right": hero_k, "label_left": "ALTERNATE UI", "label_right": "PRIMARY UI"},
+            })
+        scenes.append({
+            "id": "sc-5", "title": "05 长网页丝滑漫游", "type": "webpage_scroll_tour", "theme": "light", "duration_weight": 1.1, "transition_out": "optical-glass",
+            "data": {"eyebrow": "FULLPAGE // TOUR", "title": f"{name} 核心脉络一览", "subtitle": p(2, "模块化清晰结构，每一屏皆为精品设计"), "asset_key": tall_k or feat_keys[-1], "url_bar": f"{domain_str}/features", "chapters": (short_tags[:3] if len(short_tags) >= 3 else ["首屏核心主张", "模块化能力矩阵", "一键极速交付"]), "camera_angle": "tilt-left"},
+        })
+        finale["data"]["cta_text"] = f"立即访问 {domain_str} →"
+        finale["data"]["website_url"] = src_u or f"https://{domain_str}"
+        scenes.append(finale)
+
+    elif goal == "brand_film":
         scenes = [
             opener,
             {
@@ -1074,6 +1223,7 @@ def _structured_plan(
             "product_showcase": "产品卖点展示",
             "social_sizzle": "社媒高燃快剪",
             "software_demo": "软件与界面演示",
+            "web_promo": "官网与网页发布会大片",
         }.get(goal, "专属素材大片")
         reason = f"已结合上传的 {len(m_keys)} 份真实素材，按「{goal_label}」叙事结构定制专属分镜"
     else:
@@ -1143,7 +1293,26 @@ def _structured_plan(
                 d["brand_name"] = name
                 d["brand_subtitle"] = sb["brand_subtitle"]
                 d["tagline"] = sb["tagline"]
+            elif stype == "browser_url_launch":
+                slug = re.sub(r"[^a-z0-9]+", "", name.lower()) or "product"
+                d["url_text"] = f"{slug}.studio"
+                d["title"] = f"{name} · {sb['brand_subtitle'][:12]}"
+                d["subtitle"] = phrases[0][:22] if phrases else d.get("subtitle", "")
+            elif stype == "device_duo_showcase":
+                d["title"] = f"{name} 全端无缝协同"
+                d["subtitle"] = phrases[1][:24] if len(phrases) > 1 else "桌面宽屏与掌上移动视图同步自适应"
+            elif stype == "interactive_focus_zoom":
+                d["title"] = short_tags[0][:14] if short_tags else f"{name} 核心交互"
+                d["callout_pill"] = f"✦ {(phrases[0][:18] if phrases else '毫秒级响应 · 所见即所得')}"
+            elif stype == "theme_flip_compare":
+                d["title"] = f"{name} · 全天候双态视觉"
+                d["subtitle"] = phrases[2][:24] if len(phrases) > 2 else "像素级色彩调校 · 昼夜切换皆出众"
+            elif stype == "webpage_scroll_tour":
+                d["title"] = f"{name} 完整脉络一览"
+                if len(short_tags) >= 3:
+                    d["chapters"] = short_tags[:3]
 
+    tts_engine.populate_storyboard_narration(sb, overwrite=False)
     comp = scan_storyboard_compliance(sb)
     return {
         "mode": "structured",
@@ -1155,6 +1324,599 @@ def _structured_plan(
         "compliance": comp,
     }
 
+
+
+# ---------------- Webpage URL Deconstructor & Standalone Interactive HTML Exporter ----------------
+@app.post("/api/url/ingest")
+def ingest_url_to_promo(req: UrlIngestRequest, request: Request) -> dict:
+    member = auth_billing.require_member(request)
+    uid = member["id"]
+    try:
+        ing = url_ingestor.ingest_webpage(req.url, UPLOADS_DIR, uid, record_interaction=req.record_interaction)
+    except ValueError as ve:
+        raise HTTPException(400, str(ve))
+    except Exception as exc:
+        raise HTTPException(502, f"网页解析失败：{exc}")
+
+    created_assets: list[dict] = ing.get("assets") or []
+    with _LOCK:
+        items = list(_read_json(ASSETS_FILE, []))  # type: ignore[arg-type]
+        for a in reversed(created_assets):
+            items.insert(0, a)
+        _write_json(ASSETS_FILE, items)
+
+    brand_kit = {
+        "url": ing["url"],
+        "domain": ing["domain"],
+        "page_theme": ing.get("page_theme", "dark"),
+        "brand_name": ing["brand_name"],
+        "brand_subtitle": ing["brand_subtitle"],
+        "tagline": ing["tagline"],
+        "cta_text": ing.get("cta_text") or f"访问 {ing['domain']}",
+        "selling_points": ing.get("selling_points") or [],
+        "metrics": ing.get("metrics") or [],
+        "palette": ing["palette"],
+        "engine": ing.get("engine", "playwright-retina"),
+    }
+
+    # Recommend ideal style based on detected webpage luminance & aesthetic
+    if req.style_id and req.style_id != "auto":
+        rec_style = req.style_id
+    else:
+        rec_style = "linear-obsidian" if brand_kit["page_theme"] == "dark" else "apple-keynote"
+
+    if not req.auto_storyboard:
+        return {
+            "ok": True,
+            "brand_kit": brand_kit,
+            "assets": created_assets,
+            "recommended_style": rec_style,
+            "storyboard": None,
+        }
+
+    asset_ids = [a["id"] for a in created_assets if a.get("kind") in ("image", "video")]
+    brief_joined = "，".join([brand_kit["brand_subtitle"], *brand_kit["selling_points"], *brand_kit["metrics"]])
+    ai_req = AIStoryboardRequest(
+        product_name=brand_kit["brand_name"],
+        product_brief=brief_joined,
+        style_id=rec_style,
+        content_type="web_product_promo",
+        auto_style=(req.style_id == "auto"),
+        asset_ids=asset_ids,
+        video_goal="web_promo",
+    )
+    pack = _builtin_pack()
+    user_assets, user_meta, m_keys, _ = _resolve_user_materials(asset_ids, uid, auth_billing.is_admin(member))
+    base_sb = json.loads(json.dumps(pack.get("default_storyboard", {}), ensure_ascii=False))
+    plan = _structured_plan(
+        ai_req,
+        base_sb,
+        rec_style,
+        "web_product_promo",
+        reason=f"已自动拆解网页 {ing['domain']}（提取品牌色 {ing['palette']['accent']} 与 {len(created_assets)} 份多端视图）生成发布会分镜",
+        note=f"🌐 已拆解 {ing['domain']} · 生成 {len(created_assets)} 份视网膜素材与专属网页大片（零扣费）",
+        user_assets=user_assets,
+        user_meta=user_meta,
+        m_keys=m_keys,
+        goal="web_promo",
+    )
+    sb = plan["storyboard"]
+    sb["brand_kit"] = brand_kit
+    sb["website_domain"] = ing["domain"]
+    sb["website_url"] = ing["url"]
+    tts_engine.populate_storyboard_narration(sb, overwrite=True)
+
+    sub_mode = "off"
+    rec_dur = None
+    if req.auto_voiceover:
+        vo_res = tts_engine.synthesize_storyboard_voiceover(
+            storyboard=sb,
+            work_dir=WORK_DIR,
+            voice_id=req.voice_id,
+            rate_pct=5,
+            base_duration_sec=26.25,
+            sync_timeline=True,
+        )
+        rec_dur = vo_res.get("recommended_duration_sec")
+        sub_mode = "apple-glass"
+
+    return {
+        "ok": True,
+        "recommended_duration_sec": rec_dur,
+        "brand_kit": brand_kit,
+        "assets": created_assets,
+        "recommended_style": rec_style,
+        "motion_options": {
+            **DEFAULT_MOTION_OPTIONS,
+            "brand_palette_mode": "extracted" if req.apply_brand_color else "auto",
+            "window_chrome_mode": "macos-glass",
+            "text_reveal_mode": "optical-blur",
+            "camera_relay": True,
+            "bezel_3d": True,
+            "subtitle_mode": sub_mode,
+        },
+        "note": plan["note"],
+        "storyboard": sb,
+    }
+
+
+def _inline_asset_to_data_uri(url_str: str) -> str:
+    if not url_str or not isinstance(url_str, str) or url_str.startswith("data:") or url_str.startswith("http"):
+        return url_str
+    clean = url_str.lstrip("./")
+    fpath: Path | None = None
+    if clean.startswith("defaults/"):
+        fpath = HERE / "assets" / clean
+    elif clean.startswith("api/assets/"):
+        aid = clean.split("/")[2]
+        items = list(_read_json(ASSETS_FILE, []))  # type: ignore[arg-type]
+        match = next((a for a in items if isinstance(a, dict) and a.get("id") == aid), None)
+        if match:
+            fpath = UPLOADS_DIR / str(match.get("stored_name", ""))
+    if fpath and fpath.exists() and fpath.is_file() and fpath.stat().st_size <= 15 * 1024 * 1024:
+        mime = mimetypes.guess_type(str(fpath))[0] or "image/webp"
+        b64 = base64.b64encode(fpath.read_bytes()).decode("ascii")
+        return f"data:{mime};base64,{b64}"
+    return url_str
+
+
+@app.post("/api/export/html")
+def export_interactive_web_promo(req: HtmlExportRequest, request: Request) -> HTMLResponse:
+    """Zero-credit export: bundle player + engine + Base64 assets into a single interactive 60fps HTML promo."""
+    auth_billing.require_member(request)
+    styles = _all_styles()
+    style = next((s for s in styles if s["id"] == req.style_id), styles[0])
+    sb = json.loads(json.dumps(req.storyboard or {}, ensure_ascii=False))
+    assets_map = sb.get("assets") if isinstance(sb.get("assets"), dict) else {}
+    for k, v in list(assets_map.items()):
+        if isinstance(v, str):
+            assets_map[k] = _inline_asset_to_data_uri(v)
+    for def_k, def_p in [
+        ("brand_logo", "./defaults/brand-icon.webp"),
+        ("hero_image", "./defaults/ai-director-bust.webp"),
+        ("ui_welcome", "./defaults/ui_welcome_dark.png"),
+        ("ui_docs", "./defaults/ui_docs_light.png"),
+        ("ui_breakdown", "./defaults/ui_breakdown_light.png"),
+        ("ui_start", "./defaults/ui_start_light.png"),
+        ("ui_room", "./defaults/ui_room_dark.png"),
+    ]:
+        if def_k not in assets_map:
+            assets_map[def_k] = _inline_asset_to_data_uri(def_p)
+    sb["assets"] = assets_map
+    meta_map = sb.get("asset_meta") if isinstance(sb.get("asset_meta"), dict) else {}
+    for _mk, mv in meta_map.items():
+        if isinstance(mv, dict) and isinstance(mv.get("poster_url"), str):
+            mv["poster_url"] = _inline_asset_to_data_uri(mv["poster_url"])
+    mo_export = {**DEFAULT_MOTION_OPTIONS, **(req.motion_options or {})}
+    if mo_export.get("custom_font_asset_id"):
+        mo_export["custom_font_url"] = _inline_asset_to_data_uri(f"./api/assets/{mo_export['custom_font_asset_id']}")
+    req.motion_options = mo_export
+
+    cfg_obj = {
+        "aspect": req.aspect,
+        "motion_options": {**DEFAULT_MOTION_OPTIONS, **(req.motion_options or {})},
+        "style": style,
+        "storyboard": sb,
+    }
+    web_dir = HERE / "web"
+    html_tpl = (web_dir / "player.html").read_text(encoding="utf-8")
+    shaders_js = (web_dir / "modules" / "shaders.js").read_text(encoding="utf-8")
+    particles_js = (web_dir / "modules" / "particles.js").read_text(encoding="utf-8")
+    transitions_js = (web_dir / "modules" / "transitions.js").read_text(encoding="utf-8")
+    engine_js = (web_dir / "engine.js").read_text(encoding="utf-8")
+
+    # Replace relative default image attributes in static HTML with inlined URIs
+    for def_rel in ("./defaults/brand-icon.webp", "./defaults/ui_welcome_dark.png", "./defaults/ui_docs_light.png", "./defaults/ui_breakdown_light.png", "./defaults/ui_start_light.png", "./defaults/ui_room_dark.png"):
+        html_tpl = html_tpl.replace(def_rel, _inline_asset_to_data_uri(def_rel))
+
+    safe_cfg_json = json.dumps(cfg_obj, ensure_ascii=False).replace("</", "<\\/")
+    runner_js = f"""
+<div id="standalone-hud" style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:999px; background:rgba(10,14,24,0.82); border:1px solid rgba(255,255,255,0.18); backdrop-filter:blur(16px); color:#f8fafc; font:600 12.5px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif; box-shadow:0 16px 40px rgba(0,0,0,0.5);">
+  <button id="sh-play" style="border:0; background:rgba(255,255,255,0.14); color:#fff; padding:5px 12px; border-radius:999px; cursor:pointer; font-weight:700;">⏸ 暂停</button>
+  <input id="sh-scrub" type="range" min="0" max="1575" value="0" style="width:180px; accent-color:#3b82f6; cursor:pointer;" />
+  <span id="sh-time" style="font-family:monospace; font-size:11.5px; opacity:0.82; min-width:74px;">0.0s</span>
+</div>
+<script>{shaders_js}</script>
+<script>{particles_js}</script>
+<script>{transitions_js}</script>
+<script>{engine_js}</script>
+<script>
+(() => {{
+  const PROJECT_CFG = {safe_cfg_json};
+  const dur = Number(PROJECT_CFG.style?.duration_sec || 26.25);
+  const totalF = Math.max(60, Math.round(dur * 60));
+  const scrub = document.getElementById("sh-scrub");
+  const btn = document.getElementById("sh-play");
+  const tm = document.getElementById("sh-time");
+  scrub.max = totalF;
+  let playing = true, frame = 0, last = 0;
+  btn.onclick = () => {{ playing = !playing; btn.textContent = playing ? "⏸ 暂停" : "▶ 播放"; }};
+  scrub.oninput = (e) => {{ playing = false; btn.textContent = "▶ 播放"; frame = Number(e.target.value); window.renderAt(frame, 60); tm.textContent = (frame/60).toFixed(1) + "s / " + dur.toFixed(1) + "s"; }};
+  window.loadProject(PROJECT_CFG).then(() => {{
+    function loop(now) {{
+      if (playing) {{
+        if (!last) last = now;
+        frame += Math.min(0.1, (now - last) / 1000) * 60;
+        if (frame >= totalF) frame = 0;
+        window.renderAt(Math.round(frame), 60);
+        scrub.value = Math.round(frame);
+        tm.textContent = (frame/60).toFixed(1) + "s / " + dur.toFixed(1) + "s";
+      }}
+      last = now;
+      requestAnimationFrame(loop);
+    }}
+    requestAnimationFrame(loop);
+  }});
+}})();
+</script>
+"""
+    bundled = re.sub(
+        r'<script src="\./modules/shaders\.js"></script>[\s\S]*?<script src="\./engine\.js"></script>',
+        lambda _: runner_js,
+        html_tpl,
+    )
+    bundled = bundled.replace("<title>Promo Studio Motion Player v4</title>", f"<title>{req.project_name} · Interactive Web Promo</title>")
+    safe_slug = re.sub(r"[^a-zA-Z0-9_\-\u4e00-\u9fa5]+", "-", req.project_name).strip("-") or "web-promo"
+    return HTMLResponse(
+        content=bundled,
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{urllib_quote(safe_slug)}.html"},
+    )
+
+
+# ---------------- v6/v7 AI Keynote Voiceover, Visual Critic & Cloud Review Share APIs ----------------
+@app.get("/api/tts/voices")
+def list_tts_voices() -> dict:
+    return {"ok": True, "edge_tts_ready": tts_engine.has_edge_tts(), "voices": tts_engine.VOICE_PRESETS}
+
+
+@app.post("/api/tts/script")
+def generate_tts_script(req: VoiceoverScriptRequest, request: Request) -> dict:
+    auth_billing.require_member(request)
+    sb = json.loads(json.dumps(req.storyboard or {}, ensure_ascii=False))
+    lines = tts_engine.populate_storyboard_narration(sb, overwrite=req.overwrite)
+    return {"ok": True, "lines": lines, "storyboard": sb}
+
+
+@app.post("/api/tts/synthesize")
+def synthesize_tts_voiceover(req: VoiceoverSynthesizeRequest, request: Request) -> dict:
+    auth_billing.require_member(request)
+    sb = json.loads(json.dumps(req.storyboard or {}, ensure_ascii=False))
+    return tts_engine.synthesize_storyboard_voiceover(
+        storyboard=sb,
+        work_dir=WORK_DIR,
+        voice_id=req.voice_id,
+        rate_pct=req.rate_pct,
+        base_duration_sec=req.base_duration_sec,
+        sync_timeline=req.sync_timeline,
+    )
+
+
+@app.get("/api/tts/audio/{vo_id}")
+def get_tts_audio(vo_id: str) -> FileResponse:
+    safe_id = re.sub(r"[^a-f0-9]", "", (vo_id or "").lower())[:20]
+    wav_path = WORK_DIR / f"vo_{safe_id}.wav"
+    if not safe_id or not wav_path.exists():
+        raise HTTPException(404, "Voiceover audio not found")
+    return FileResponse(wav_path, media_type="audio/wav")
+
+
+@app.post("/api/ai/visual-critic")
+def visual_critic_inspect(req: VisualCriticRequest, request: Request) -> dict:
+    """Inspect screenshot or video poster via Gemini Vision (or local CV saliency fallback) to pinpoint focal button & camera setup."""
+    auth_billing.require_member(request)
+    fpath: Path | None = None
+    caption = ""
+    target_aid = (req.asset_id or "").strip()
+
+    if not target_aid and req.asset_key and isinstance(req.storyboard, dict):
+        am = (req.storyboard.get("asset_meta") or {}).get(req.asset_key) or {}
+        target_aid = str(am.get("id") or "")
+        url_ref = str((req.storyboard.get("assets") or {}).get(req.asset_key) or "")
+        if not target_aid and "api/assets/" in url_ref:
+            target_aid = url_ref.split("api/assets/")[-1].split("/")[0]
+        elif not target_aid and "defaults/" in url_ref:
+            def_name = url_ref.split("defaults/")[-1]
+            cand = HERE / "assets" / "defaults" / def_name
+            if cand.exists():
+                fpath = cand
+
+    if target_aid:
+        items = list(_read_json(ASSETS_FILE, []))  # type: ignore[arg-type]
+        match = next((a for a in items if isinstance(a, dict) and a.get("id") == target_aid), None)
+        if match:
+            caption = str(match.get("caption") or match.get("name") or "")
+            if match.get("kind") == "video":
+                poster = UPLOADS_DIR / f"{target_aid}_poster.jpg"
+                if poster.exists():
+                    fpath = poster
+            else:
+                cand = UPLOADS_DIR / str(match.get("stored_name", ""))
+                if cand.exists():
+                    fpath = cand
+
+    if fpath is None:
+        fpath = HERE / "assets" / "defaults" / "ui_docs_light.png"
+
+    mime = mimetypes.guess_type(str(fpath))[0] or "image/png"
+    res = agy_client.inspect_visual_asset_with_critic(fpath.read_bytes(), mime_type=mime, caption=caption)
+
+    if target_aid:
+        with _LOCK:
+            items = list(_read_json(ASSETS_FILE, []))  # type: ignore[arg-type]
+            for a in items:
+                if isinstance(a, dict) and a.get("id") == target_aid:
+                    a["focus_x"] = res["focus_x"]
+                    a["focus_y"] = res["focus_y"]
+                    break
+            _write_json(ASSETS_FILE, items)
+
+    return res
+
+
+@app.post("/api/shares")
+def create_or_update_share(req: ShareCreateRequest, request: Request) -> dict:
+    member = auth_billing.require_member(request)
+    uid = member["id"]
+    styles = _all_styles()
+    style = next((s for s in styles if s["id"] == req.style_id), styles[0])
+
+    with _LOCK:
+        shares = list(_read_json(SHARES_FILE, []))  # type: ignore[arg-type]
+        existing = next(
+            (s for s in shares if isinstance(s, dict) and s.get("owner_id") == uid and req.project_id and s.get("project_id") == req.project_id),
+            None,
+        )
+        share_id = existing["id"] if existing else f"sh-{uuid.uuid4().hex[:10]}"
+        comments = existing.get("comments", []) if existing else []
+        mo = {**DEFAULT_MOTION_OPTIONS, **(req.motion_options or {})}
+        if mo.get("custom_font_asset_id"):
+            mo["custom_font_url"] = f"/api/assets/{mo['custom_font_asset_id']}"
+        rec = {
+            "id": share_id,
+            "owner_id": uid,
+            "owner_name": member.get("username") or "创作者",
+            "project_id": req.project_id,
+            "project_name": req.project_name.strip() or "未命名宣传片",
+            "style_id": style["id"],
+            "style": style,
+            "aspect": req.aspect,
+            "motion_options": mo,
+            "storyboard": req.storyboard,
+            "render_job_id": req.render_job_id,
+            "comments": comments,
+            "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        shares = [s for s in shares if isinstance(s, dict) and s.get("id") != share_id]
+        shares.insert(0, rec)
+        _write_json(SHARES_FILE, shares[:200])
+
+    base_origin = str(request.base_url).rstrip("/")
+    share_url = f"{base_origin}/share/{share_id}"
+    embed_html = f'<iframe src="{share_url}?embed=1" style="width:100%;max-width:960px;aspect-ratio:{req.aspect.replace(":","/")};border:0;border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,0.35);" allow="autoplay; fullscreen" loading="lazy"></iframe>'
+    return {"ok": True, "share_id": share_id, "share_url": share_url, "embed_html": embed_html, "share": rec}
+
+
+@app.get("/api/shares/{share_id}")
+def get_share_data(share_id: str) -> dict:
+    shares = list(_read_json(SHARES_FILE, []))  # type: ignore[arg-type]
+    match = next((s for s in shares if isinstance(s, dict) and s.get("id") == share_id), None)
+    if not match:
+        raise HTTPException(404, "分享链接不存在或已失效")
+    return match
+
+
+@app.post("/api/shares/{share_id}/comments")
+def add_share_comment(share_id: str, payload: ShareCommentRequest) -> dict:
+    txt = (payload.text or "").strip()[:280]
+    if not txt:
+        raise HTTPException(400, "请输入审片批注内容")
+    author = (payload.author or "审片嘉宾").strip()[:24] or "审片嘉宾"
+    t_sec = round(max(0.0, min(600.0, float(payload.time_sec or 0.0))), 1)
+    item = {
+        "id": f"cmt-{uuid.uuid4().hex[:8]}",
+        "author": author,
+        "time_sec": t_sec,
+        "text": txt,
+        "created_at": time.strftime("%m-%d %H:%M"),
+    }
+    with _LOCK:
+        shares = list(_read_json(SHARES_FILE, []))  # type: ignore[arg-type]
+        match = next((s for s in shares if isinstance(s, dict) and s.get("id") == share_id), None)
+        if not match:
+            raise HTTPException(404, "分享项目不存在")
+        cmts = list(match.get("comments") or [])
+        cmts.append(item)
+        cmts.sort(key=lambda c: float(c.get("time_sec") or 0.0))
+        match["comments"] = cmts[-80:]
+        _write_json(SHARES_FILE, shares)
+    return {"ok": True, "comment": item, "comments": match["comments"]}
+
+
+@app.delete("/api/shares/{share_id}/comments/{comment_id}")
+def delete_share_comment(share_id: str, comment_id: str, request: Request) -> dict:
+    member = auth_billing.require_member(request)
+    uid = member["id"]
+    admin = auth_billing.is_admin(member)
+    with _LOCK:
+        shares = list(_read_json(SHARES_FILE, []))  # type: ignore[arg-type]
+        match = next((s for s in shares if isinstance(s, dict) and s.get("id") == share_id), None)
+        if not match:
+            raise HTTPException(404, "分享项目不存在")
+        if match.get("owner_id") != uid and not admin:
+            raise HTTPException(403, "仅创建者可清理批注")
+        match["comments"] = [c for c in (match.get("comments") or []) if c.get("id") != comment_id]
+        _write_json(SHARES_FILE, shares)
+    return {"ok": True, "comments": match["comments"]}
+
+
+@app.get("/share/{share_id}")
+def view_cloud_review_page(share_id: str, embed: int = 0) -> HTMLResponse:
+    shares = list(_read_json(SHARES_FILE, []))  # type: ignore[arg-type]
+    match = next((s for s in shares if isinstance(s, dict) and s.get("id") == share_id), None)
+    if not match:
+        raise HTTPException(404, "该宣传片分享页不存在或已被移除")
+
+    # Normalize relative `./api/...` or `./defaults/...` URLs inside storyboard to root-relative `/api/...` & `/defaults/...`
+    sb = json.loads(json.dumps(match.get("storyboard") or {}, ensure_ascii=False))
+    assets_map = sb.get("assets") if isinstance(sb.get("assets"), dict) else {}
+    for k, v in list(assets_map.items()):
+        if isinstance(v, str) and v.startswith("./"):
+            assets_map[k] = "/" + v[2:]
+    vo_url = str((sb.get("voiceover") or {}).get("audio_url") or "")
+    if vo_url.startswith("./"):
+        vo_url = "/" + vo_url[2:]
+
+    cfg_payload = {
+        "aspect": match.get("aspect", "16:9"),
+        "motion_options": match.get("motion_options") or DEFAULT_MOTION_OPTIONS,
+        "style": match.get("style"),
+        "storyboard": sb,
+    }
+    safe_json = json.dumps(cfg_payload, ensure_ascii=False).replace("</", "<\\/")
+    safe_cmts = json.dumps(match.get("comments") or [], ensure_ascii=False).replace("</", "<\\/")
+    proj_title = re.sub(r"[<>]", "", str(match.get("project_name") or "宣传片审片页"))
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{proj_title} · 在线交互预览与审片中心</title>
+  <style>
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    html, body {{ height: 100%; background: #06080f; color: #f4f6fb; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif; }}
+    .wrap {{ display: grid; grid-template-columns: {'1fr' if embed else '1fr 340px'}; height: 100vh; overflow: hidden; }}
+    .stage-col {{ display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: {'0' if embed else '16px 20px'}; background: radial-gradient(circle at 50% 40%, #151e34 0%, #06080f 75%); min-height: 0; }}
+    .player-box {{ flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }}
+    .frame-shell {{ border-radius: {'0' if embed else '18px'}; overflow: hidden; border: {'0' if embed else '1px solid rgba(255,255,255,0.16)'}; box-shadow: 0 28px 80px rgba(0,0,0,0.7); background: #000; }}
+    iframe {{ width: 100%; height: 100%; border: 0; display: block; }}
+    .bar {{ width: 100%; max-width: 780px; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: rgba(13,18,30,0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; margin-top: 10px; {'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);z-index:40;' if embed else ''} }}
+    .btn {{ border: 1px solid rgba(255,255,255,0.2); background: #151d2e; color: #fff; padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }}
+    .btn-pri {{ background: linear-gradient(135deg, #2563eb, #7c3aed); border-color: transparent; }}
+    .side {{ background: #0c101a; border-left: 1px solid rgba(255,255,255,0.1); display: {'none' if embed else 'flex'}; flex-direction: column; overflow: hidden; }}
+    .side-hd {{ padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.09); font-weight: 800; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }}
+    .cmt-list {{ flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }}
+    .cmt {{ padding: 10px 12px; border-radius: 11px; background: #131927; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: .14s; }}
+    .cmt:hover {{ border-color: #60a5fa; }}
+    .cmt-form {{ padding: 12px; border-top: 1px solid rgba(255,255,255,0.09); display: flex; flex-direction: column; gap: 8px; background: #0a0e17; }}
+    input, textarea {{ width: 100%; background: #060911; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 9px; padding: 7px 10px; font-size: 12px; font-family: inherit; }}
+    @media (max-width: 900px) {{ .wrap {{ grid-template-columns: 1fr; height: auto; overflow: auto; }} .stage-col {{ height: 70vh; }} .side {{ height: 60vh; }} }}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage-col">
+    {'<div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:15px;">🎬 ' + proj_title + '</strong><a class="btn" href="/" target="_blank">✨ 用有剧大片工坊免费制作同款 ↗</a></div>' if not embed else ''}
+    <div class="player-box" id="pbox"><div class="frame-shell" id="fshell"><iframe id="pframe" src="/player.html"></iframe></div></div>
+    <div class="bar">
+      <button class="btn" id="b-play">⏸ 暂停</button>
+      <input type="range" id="scrub" min="0" max="1575" value="0" style="flex:1;accent-color:#3b82f6;cursor:pointer;border:0;padding:0;" />
+      <span id="t-lbl" style="font-family:monospace;font-size:12px;color:#cbd5e1;min-width:86px;text-align:right;">0.0s</span>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="side-hd"><span>💬 时间轴审片批注</span><span id="c-cnt" style="font-size:11px;color:#93c5fd;">0 条</span></div>
+    <div class="cmt-list" id="c-list"></div>
+    <div class="cmt-form">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#93c5fd;"><span>将在当前画面时间点打标：</span><strong id="pin-t">@ 0.0s</strong></div>
+      <input type="text" id="c-author" placeholder="你的称呼（如：产品经理 / 王总）" maxlength="24" />
+      <textarea id="c-text" rows="2" placeholder="输入对该镜头的修改建议，点击批注可直接跳帧…" maxlength="260"></textarea>
+      <button class="btn btn-pri" id="c-send" style="justify-content:center;">📌 提交当前帧批注</button>
+    </div>
+  </aside>
+</div>
+<audio id="vo-audio" preload="auto" src="{vo_url}"></audio>
+<script>
+(() => {{
+  const CFG = {safe_json};
+  let comments = {safe_cmts};
+  const dur = Number(CFG.style?.duration_sec || 26.25);
+  const totalF = Math.max(60, Math.round(dur * 60));
+  const pf = document.getElementById("pframe");
+  const scrub = document.getElementById("scrub");
+  const voEl = document.getElementById("vo-audio");
+  const hasVo = Boolean("{vo_url}" && CFG.storyboard?.voiceover?.enabled);
+  scrub.max = totalF;
+  let playing = true, frame = 0, last = 0;
+
+  function fit() {{
+    const box = document.getElementById("pbox"), sh = document.getElementById("fshell");
+    const r = CFG.aspect === "16:9" ? 16/9 : CFG.aspect === "1:1" ? 1 : 9/16;
+    let w = box.clientWidth, h = w / r;
+    if (h > box.clientHeight) {{ h = box.clientHeight; w = h * r; }}
+    sh.style.width = Math.max(180, Math.floor(w)) + "px";
+    sh.style.height = Math.max(180, Math.floor(h)) + "px";
+  }}
+  window.addEventListener("resize", fit); fit();
+
+  function sync(load = false) {{
+    if (pf.contentWindow) pf.contentWindow.postMessage({{ type: load ? "loadProject" : "renderFrame", payload: CFG, frame: Math.round(frame), fps: 60 }}, "*");
+    scrub.value = Math.round(frame);
+    const s = (frame / 60).toFixed(1);
+    document.getElementById("t-lbl").textContent = s + "s / " + dur.toFixed(1) + "s";
+    const pt = document.getElementById("pin-t"); if (pt) pt.textContent = "@ " + s + "s";
+  }}
+  pf.addEventListener("load", () => sync(true));
+  setTimeout(() => sync(true), 250);
+
+  document.getElementById("b-play").onclick = (e) => {{
+    playing = !playing;
+    e.target.textContent = playing ? "⏸ 暂停" : "▶ 播放";
+    if (hasVo) {{ if (playing) {{ voEl.currentTime = frame / 60; voEl.play().catch(()=>{{}}); }} else voEl.pause(); }}
+  }};
+  scrub.oninput = (e) => {{
+    playing = false; document.getElementById("b-play").textContent = "▶ 播放";
+    if (hasVo) voEl.pause();
+    frame = Number(e.target.value); sync(false);
+  }};
+
+  function drawComments() {{
+    const box = document.getElementById("c-list"), cnt = document.getElementById("c-cnt");
+    if (!box) return;
+    cnt.textContent = comments.length + " 条";
+    if (!comments.length) {{ box.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:24px 8px;">暂无审片意见，拖动进度条可在任意秒数打点批注。</div>'; return; }}
+    box.innerHTML = comments.map(c => `<div class="cmt" data-sec="${{c.time_sec}}"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><strong style="color:#93c5fd;">@ ${{Number(c.time_sec).toFixed(1)}}s · ${{c.author}}</strong><span style="color:#64748b;">${{c.created_at || ""}}</span></div><div style="font-size:12.5px;line-height:1.45;color:#e2e8f0;">${{c.text.replace(/</g,"&lt;")}}</div></div>`).join("");
+    box.querySelectorAll(".cmt").forEach(el => el.onclick = () => {{
+      playing = false; document.getElementById("b-play").textContent = "▶ 播放";
+      if (hasVo) voEl.pause();
+      frame = Math.min(totalF, Math.round(Number(el.dataset.sec) * 60));
+      sync(false);
+    }});
+  }}
+  drawComments();
+
+  document.getElementById("c-send")?.addEventListener("click", async () => {{
+    const txt = document.getElementById("c-text").value.trim();
+    if (!txt) return;
+    const author = document.getElementById("c-author").value.trim() || "审片嘉宾";
+    const r = await fetch("/api/shares/{share_id}/comments", {{
+      method: "POST", headers: {{"Content-Type": "application/json"}},
+      body: JSON.stringify({{ author, time_sec: Number((frame / 60).toFixed(1)), text: txt }})
+    }});
+    if (r.ok) {{
+      const d = await r.json();
+      comments = d.comments || [];
+      document.getElementById("c-text").value = "";
+      drawComments();
+    }}
+  }});
+
+  function loop(now) {{
+    if (playing) {{
+      if (!last) last = now;
+      frame += Math.min(0.1, (now - last) / 1000) * 60;
+      if (frame >= totalF) {{ frame = 0; if (hasVo) {{ voEl.currentTime = 0; voEl.play().catch(()=>{{}}); }} }}
+      sync(false);
+    }}
+    last = now;
+    requestAnimationFrame(loop);
+  }}
+  requestAnimationFrame(loop);
+}})();
+</script>
+</body>
+</html>"""
+    return HTMLResponse(content=page_html)
 
 # ---------------- Async Server Render Queue ----------------
 def _update_render(job_id: str, **fields: object) -> None:
@@ -1181,9 +1943,12 @@ def _run_render_job(job_id: str, req: RenderRequest, style: dict, owner_id: str,
                 custom_audio_path = UPLOADS_DIR / match["stored_name"]
 
         fps = 60 if req.fps >= 60 else 30
+        mo_job = {**DEFAULT_MOTION_OPTIONS, **(req.motion_options or {})}
+        if mo_job.get("custom_font_asset_id"):
+            mo_job["custom_font_url"] = f"./api/assets/{mo_job['custom_font_asset_id']}"
         cfg = {
             "aspect": req.aspect,
-            "motion_options": req.motion_options or dict(DEFAULT_MOTION_OPTIONS),
+            "motion_options": mo_job,
             "style": style,
             "storyboard": req.storyboard,
         }
@@ -1284,6 +2049,125 @@ def start_render(req: RenderRequest, request: Request) -> dict:
     return rec
 
 
+
+def _run_campaign_pack_job(job_id: str, req: RenderRequest, style: dict, owner_id: str, cost_micro: int) -> None:
+    try:
+        _update_render(job_id, status="running", progress=0.02, message="正在初始化三画幅全渠道渲染矩阵…")
+        out_zip = RENDERS_DIR / f"{job_id}_pack.zip"
+        out_mp4 = RENDERS_DIR / f"{job_id}.mp4"
+        out_poster = RENDERS_DIR / f"{job_id}.jpg"
+
+        custom_audio_path: Path | None = None
+        if req.custom_audio_id:
+            assets = list(_read_json(ASSETS_FILE, []))  # type: ignore[arg-type]
+            match = next((a for a in assets if a.get("id") == req.custom_audio_id), None)
+            if match:
+                custom_audio_path = UPLOADS_DIR / match["stored_name"]
+
+        fps = 60 if req.fps >= 60 else 30
+        mo_job = {**DEFAULT_MOTION_OPTIONS, **(req.motion_options or {})}
+        if mo_job.get("custom_font_asset_id"):
+            mo_job["custom_font_url"] = f"./api/assets/{mo_job['custom_font_asset_id']}"
+        cfg = {
+            "aspect": "16:9",
+            "motion_options": mo_job,
+            "style": style,
+            "storyboard": req.storyboard,
+        }
+        local_base = f"http://127.0.0.1:{PORT}"
+        info = render_campaign_pack(
+            job_id=job_id,
+            project_name=req.project_name,
+            base_url=local_base,
+            config=cfg,
+            out_zip=out_zip,
+            out_primary_mp4=out_mp4,
+            out_poster=out_poster,
+            work_dir=WORK_DIR,
+            fps=fps,
+            workers=2,
+            custom_audio_path=custom_audio_path,
+            on_progress=lambda p, m: _update_render(job_id, progress=round(p, 3), message=m),
+        )
+        auth_billing.record_usage(
+            owner_id,
+            "render_campaign_pack",
+            f"promo-pack-{fps}fps",
+            cost_micro,
+            f"全渠道三画幅包: {req.project_name[:22]} ({fps}fps)",
+        )
+        _update_render(
+            job_id,
+            status="succeeded",
+            progress=1.0,
+            charged=True,
+            is_pack=True,
+            message=f"三画幅矩阵包完成 · 16:9 + 9:16 + 1:1 @ {fps}fps + 发布文案",
+            info=info,
+            download_url=f"./api/renders/{job_id}/download",
+            pack_url=f"./api/renders/{job_id}/pack",
+            poster_url=f"./api/renders/{job_id}/poster",
+        )
+    except Exception as exc:
+        _update_render(job_id, status="failed", charged=False, message=f"矩阵包渲染失败（零扣费）: {exc}")
+
+
+@app.post("/api/renders/campaign-pack")
+def start_campaign_pack_render(req: RenderRequest, request: Request) -> dict:
+    member = auth_billing.require_member(request)
+    uid = member["id"]
+    styles = _all_styles()
+    style = next((s for s in styles if s["id"] == req.style_id), None)
+    if not style:
+        raise HTTPException(400, f"Unknown style_id: {req.style_id}")
+
+    fps = 60 if req.fps >= 60 else 30
+    if fps >= 60 and not auth_billing.is_admin(member):
+        tr = auth_billing.trial_status(member)
+        if tr.get("active"):
+            raise HTTPException(402, f"累计充值满 {auth_billing.TRIAL_UNLOCK_POINTS} 积分即可解锁 60FPS 旗舰矩阵包")
+
+    cost_micro = PRICE_PACK_60_MICRO if fps >= 60 else PRICE_PACK_30_MICRO
+    auth_billing.ensure_can_spend(member, cost_micro)
+
+    job_id = f"pak-{uuid.uuid4().hex[:10]}"
+    rec = {
+        "id": job_id,
+        "owner_id": uid,
+        "project_name": f"{req.project_name} [三画幅全渠道包]",
+        "style_id": style["id"],
+        "style_name": style["name"],
+        "aspect": "16:9+9:16+1:1",
+        "fps": fps,
+        "is_pack": True,
+        "cost_micro": cost_micro,
+        "cost_points": cost_micro / 1_000_000,
+        "charged": False,
+        "status": "queued",
+        "progress": 0.0,
+        "message": "全渠道三画幅任务已入队…",
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "download_url": None,
+        "pack_url": None,
+        "poster_url": None,
+    }
+    with _LOCK:
+        items = list(_read_json(RENDERS_FILE, []))  # type: ignore[arg-type]
+        items.insert(0, rec)
+        _write_json(RENDERS_FILE, items[:40])
+
+    t = threading.Thread(target=_run_campaign_pack_job, args=(job_id, req, style, uid, cost_micro), daemon=True)
+    t.start()
+    return rec
+
+
+@app.get("/api/renders/{job_id}/pack")
+def download_campaign_pack_zip(job_id: str) -> FileResponse:
+    zp = RENDERS_DIR / f"{job_id}_pack.zip"
+    if not zp.exists():
+        raise HTTPException(404, "Campaign pack ZIP not found")
+    return FileResponse(zp, media_type="application/zip", filename=f"youju-campaign-pack-{job_id}.zip")
+
 @app.get("/api/renders/{job_id}")
 def get_render(job_id: str) -> dict:
     items = list(_read_json(RENDERS_FILE, []))  # type: ignore[arg-type]
@@ -1322,6 +2206,7 @@ def delete_render(job_id: str, request: Request) -> dict:
         items = [r for r in items if r.get("id") != job_id]
         _write_json(RENDERS_FILE, items)
     (RENDERS_DIR / f"{job_id}.mp4").unlink(missing_ok=True)
+    (RENDERS_DIR / f"{job_id}_pack.zip").unlink(missing_ok=True)
     (RENDERS_DIR / f"{job_id}.jpg").unlink(missing_ok=True)
     return {"ok": True}
 
